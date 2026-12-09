@@ -11,6 +11,7 @@ import {
   type FinanceState,
   type FinancialTransaction,
 } from '@/domain/finance/model';
+import { currencyByJurisdiction } from '@/features/companies/company.service';
 import { minor, multiplyMinor } from '@/domain/finance/money';
 import type { FinanceWorkspace } from './finance-data';
 
@@ -38,6 +39,8 @@ type Command = {
   value: unknown;
   invoiceId?: string;
   allowDuplicate?: boolean;
+  documentLink?: { id: string; attach: boolean };
+  draftDocumentId?: string;
 };
 type Context = { actor: string; at: string; id: () => string; today: string };
 export interface FinanceRepository {
@@ -58,17 +61,34 @@ function upsert<T extends { id: string; companyId: string }>(rows: T[], item: T)
   return [...rows.filter((row) => row.id !== item.id || row.companyId !== item.companyId), item];
 }
 
+function validDocuments(
+  workspace: FinanceWorkspace,
+  ids: readonly string[],
+  registrationId: string | undefined,
+  previous: readonly string[],
+) {
+  return ids.every((id) =>
+    workspace.documents.some(
+      (doc) =>
+        doc.id === id &&
+        (!registrationId || doc.registrationId === registrationId) &&
+        (!doc.archived || previous.includes(id)),
+    ),
+  );
+}
+
 function validateTransaction(
   row: FinancialTransaction,
   workspace: FinanceWorkspace,
   previous?: FinancialTransaction,
   invoicePartyId?: string,
 ) {
-  const { state, documents } = workspace;
+  const { state } = workspace;
   const account = state.accounts.find(({ id }) => id === row.accountId);
   requireValid(
     account &&
       account.currency === row.currency &&
+      (!account.registrationId || account.registrationId === row.registrationId) &&
       account.id !== 'unassigned' &&
       (!account.archived || row.accountId === previous?.accountId),
     'ownership',
@@ -82,8 +102,10 @@ function validateTransaction(
   requireValid(
     !row.partyId ||
       state.parties.some(
-        ({ id, archived }) =>
-          id === row.partyId && (!archived || id === previous?.partyId || id === invoicePartyId),
+        ({ id, archived, registrationId }) =>
+          id === row.partyId &&
+          (!registrationId || registrationId === row.registrationId) &&
+          (!archived || id === previous?.partyId || id === invoicePartyId),
       ),
     'ownership',
   );
@@ -98,7 +120,7 @@ function validateTransaction(
     'ownership',
   );
   requireValid(
-    row.documentIds.every((id) => documents.some((document) => document.id === id)),
+    validDocuments(workspace, row.documentIds, row.registrationId, previous?.documentIds ?? []),
     'ownership',
   );
   requireValid((row.type !== 'income' && row.type !== 'expense') || row.type === row.direction);
@@ -197,6 +219,59 @@ export function changeFinance(
       after: normalize(after),
     });
   }
+  if (command.documentLink) {
+    requireValid(entity === 'transactions' || entity === 'invoices');
+    requireValid(
+      previous && 'documentIds' in previous && 'registrationId' in previous,
+      'ownership',
+    );
+    const { id, attach } = command.documentLink;
+    const before = previous.documentIds;
+    requireValid(
+      !attach ||
+        ((!('status' in previous) || previous.status !== 'cancelled') &&
+          (!('state' in previous) || previous.state !== 'cancelled')),
+      'locked',
+    );
+    requireValid(
+      validDocuments(workspace, [id], previous.registrationId, attach ? [] : before),
+      'ownership',
+    );
+    if (attach === before.includes(id)) return edits;
+    const documentIds = attach ? [...before, id] : before.filter((item) => item !== id);
+    record('documentLinked', before, documentIds);
+    const change = { ...edits, audit: [...edits.audit, ...audit] };
+    return entity === 'transactions'
+      ? {
+          ...change,
+          transactions: upsert(
+            edits.transactions,
+            transactionSchema.parse({ ...previous, documentIds }),
+          ),
+        }
+      : {
+          ...change,
+          invoices: upsert(edits.invoices, invoiceSchema.parse({ ...previous, documentIds })),
+        };
+  }
+  if (command.draftDocumentId) {
+    const id = command.draftDocumentId;
+    requireValid(
+      entity === 'transactions' &&
+        'status' in base &&
+        base.status === 'draft' &&
+        'documentIds' in base &&
+        base.documentIds.length === 1 &&
+        base.documentIds[0] === id,
+    );
+    requireValid(
+      !previous &&
+        !state.transactions.some(
+          (row) => row.status !== 'cancelled' && row.documentIds.includes(id),
+        ),
+      'duplicate',
+    );
+  }
   const action = previous ? 'edited' : 'created';
   let next = edits;
   switch (entity) {
@@ -210,6 +285,15 @@ export function changeFinance(
     case 'accounts': {
       const row = accountSchema.parse(base);
       requireValid(row.name && row.id !== 'unassigned');
+      requireValid(
+        !row.registrationId ||
+          state.registrations.some(
+            (registration) =>
+              registration.id === row.registrationId &&
+              currencyByJurisdiction[registration.jurisdiction] === row.currency,
+          ),
+        'ownership',
+      );
       const operations = state.transactions.filter(
         (item) => item.accountId === row.id || item.transfer?.destinationId === row.id,
       );
@@ -219,7 +303,11 @@ export function changeFinance(
           'locked',
         );
       requireValid(
-        operations.every((item) => item.date >= row.openingDate),
+        operations.every(
+          (item) =>
+            item.date >= row.openingDate &&
+            (!row.registrationId || row.registrationId === item.registrationId),
+        ),
         'opening',
       );
       next = { ...edits, accounts: upsert(edits.accounts, row) };
@@ -228,7 +316,18 @@ export function changeFinance(
     case 'parties': {
       const row = partySchema.parse(base);
       requireValid(
-        row.documentIds.every((id) => workspace.documents.some((item) => item.id === id)),
+        (!row.registrationId ||
+          state.registrations.some(
+            (registration) =>
+              registration.id === row.registrationId &&
+              registration.jurisdiction === row.jurisdiction,
+          )) &&
+          validDocuments(
+            workspace,
+            row.documentIds,
+            row.registrationId ?? workspace.primaryId,
+            previous && 'documentIds' in previous ? previous.documentIds : [],
+          ),
         'ownership',
       );
       const comparable = (value: string) => value.trim().normalize('NFKC').toLowerCase();
@@ -283,9 +382,12 @@ export function changeFinance(
       requireValid(
         state.registrations.some(({ id }) => id === row.registrationId) &&
           state.parties.some(
-            ({ id, archived }) => id === row.partyId && (!archived || id === old?.partyId),
+            ({ id, archived, registrationId }) =>
+              id === row.partyId &&
+              (!registrationId || registrationId === row.registrationId) &&
+              (!archived || id === old?.partyId),
           ) &&
-          row.documentIds.every((id) => workspace.documents.some((item) => item.id === id)),
+          validDocuments(workspace, row.documentIds, row.registrationId, old?.documentIds ?? []),
         'ownership',
       );
       requireValid(
@@ -415,12 +517,18 @@ export async function saveFinance(
   }
 }
 
-export function resetFinance(state: FinanceState, companyId: string): FinanceState {
+export function resetFinance(
+  state: FinanceState,
+  companyId: string,
+  documentRegistrationIds: ReadonlySet<string> = new Set(),
+): FinanceState {
   const outside = (row: { companyId: string }) => row.companyId !== companyId;
   return {
     ...state,
     resetLegacyCompanies: [...new Set([...state.resetLegacyCompanies, companyId])],
-    registrations: state.registrations.filter(outside),
+    registrations: state.registrations.filter(
+      (row) => outside(row) || documentRegistrationIds.has(row.id),
+    ),
     accounts: state.accounts.filter(outside),
     parties: state.parties.filter(outside),
     categories: state.categories.filter(outside),

@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { SectionHeader } from '@/components/ui/Headers';
 import type { DocumentStatus } from '@/domain/finance/ledger';
 import { QuickActions } from '@/features/quick-actions/components/QuickActions';
+import { documentHref } from '@/features/documents/model';
 import { Link } from '@/i18n/navigation';
 import type { DocumentItem } from '../types/dashboard.types';
 import { useFinanceFormat } from '@/components/financial/use-finance-format';
@@ -70,7 +71,7 @@ export function DocumentsOverview({ documents }: { documents: DocumentItem[] }) 
                   <div className="min-w-0">
                     <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
                       <Link
-                        href={'/documents#record-' + id}
+                        href={documentHref(id)}
                         className="max-w-full break-words font-medium hover:text-primary"
                       >
                         {title}

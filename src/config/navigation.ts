@@ -44,6 +44,7 @@ export const navigationGroups = [
     key: 'accounting',
     items: [
       { key: 'documents', href: '/documents', icon: Files },
+      { key: 'regulatoryLibrary', href: '/regulatory-library', icon: BookOpen },
       { key: 'ledger', href: '/accounting', icon: BookOpen },
       { key: 'taxes', href: '/taxes', icon: Calculator },
       { key: 'reports', href: '/reports', icon: ClipboardList },

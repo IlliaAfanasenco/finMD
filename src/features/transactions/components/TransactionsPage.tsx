@@ -31,6 +31,7 @@ import { AuditHistory } from '@/features/finance/components/AuditHistory';
 import { useFinanceLabels } from '@/features/finance/components/finance-labels';
 import type { FinanceError } from '@/features/finance/finance-service';
 import { useFinance, type FinanceSession } from '@/features/finance/use-finance';
+import { documentHref } from '@/features/documents/model';
 import { Link } from '@/i18n/navigation';
 import { downloadCsv } from '@/lib/csv';
 import {
@@ -385,10 +386,7 @@ function Journal({
                           <ul>
                             {active.documentIds.map((id) => (
                               <li key={id}>
-                                <Link
-                                  className="text-primary"
-                                  href={'/documents#record-' + encodeURIComponent(id)}
-                                >
+                                <Link className="text-primary" href={documentHref(id)}>
                                   {byId(documents, id)?.title ?? id}
                                 </Link>
                               </li>

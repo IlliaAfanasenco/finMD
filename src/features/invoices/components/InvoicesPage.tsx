@@ -22,6 +22,7 @@ import { AuditHistory } from '@/features/finance/components/AuditHistory';
 import { useFinanceLabels } from '@/features/finance/components/finance-labels';
 import { useFinance, type FinanceSession } from '@/features/finance/use-finance';
 import { TransactionForm } from '@/features/transactions/components/TransactionForm';
+import { documentHref } from '@/features/documents/model';
 import { Link } from '@/i18n/navigation';
 import { InvoiceForm } from './InvoiceForm';
 
@@ -266,10 +267,7 @@ function Invoices({
                             .filter(({ id }) => activeRow.documentIds.includes(id))
                             .map(({ id, title }) => (
                               <li key={id}>
-                                <Link
-                                  className="text-primary"
-                                  href={'/documents#record-' + encodeURIComponent(id)}
-                                >
+                                <Link className="text-primary" href={documentHref(id)}>
                                   {title}
                                 </Link>
                               </li>

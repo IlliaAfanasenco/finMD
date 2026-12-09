@@ -39,6 +39,9 @@ export type WorkspaceRecord = {
   description?: DemoDescription;
   counterparty?: string;
   operationStatus?: OperationStatus;
+  registrationId?: string;
+  archived?: boolean;
+  uploadedAt?: string;
   documentStatus?: DocumentStatus;
   documentType?: DocumentType;
   operationId?: string;

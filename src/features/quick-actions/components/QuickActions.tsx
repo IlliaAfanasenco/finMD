@@ -14,13 +14,11 @@ import {
 } from '@/features/workspace-records/record.service';
 import { saveRecord } from '@/features/workspace-records/use-workspace-records';
 import { Input } from '@/components/forms/Controls';
-import { FileUpload } from '@/components/forms/FileUpload';
+import { DocumentUploader } from '@/features/documents/components/DocumentUploadDialog';
 import { FormField } from '@/components/forms/Fields';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Overlays';
 import { Link } from '@/i18n/navigation';
-import { documentTypes } from '@/domain/finance/model';
-import { ChoiceField, choices } from '@/features/finance/components/FinanceFields';
 import { validateQuickAction } from '../quick-action.service';
 
 type Validation = ReturnType<typeof validateQuickAction>;
@@ -36,15 +34,12 @@ export function QuickActions({
 }) {
   const t = useTranslations('QuickActions');
   const shell = useTranslations('Shell');
-  const financeText = useTranslations('Finance');
-  const documentLabels = useTranslations('Dashboard.documentTypes');
   const finance = useFinance();
   const { company } = finance;
   const id = useId();
   const [open, setOpen] = useState(false);
   const [financialRecord, setFinancialRecord] = useState<{ id: string; href: string }>();
   const [kind, setKind] = useState<RecordKind>();
-  const [files, setFiles] = useState<File[]>([]);
   const [result, setResult] = useState<Validation>();
   const errorFor = (field: Validation['field']) =>
     result?.error && result.field === field ? t(result.error) : undefined;
@@ -53,23 +48,21 @@ export function QuickActions({
     setKind(undefined);
     setFinancialRecord(undefined);
     setResult(undefined);
-    setFiles([]);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (kind !== 'document' && kind !== 'task') return;
+    if (kind !== 'task') return;
     const next = validateQuickAction(
       kind,
       new FormData(event.currentTarget),
-      files[0],
+      undefined,
       company,
       crypto.randomUUID(),
       localDate(new Date()),
     );
     if (next.record) {
       saveRecord(next.record);
-      setFiles([]);
     }
     setResult(next);
   }
@@ -90,7 +83,7 @@ export function QuickActions({
     >
       {financialRecord || result?.record ? (
         <div className="grid gap-3">
-          <p role="status">{t(result?.record?.kind === 'document' ? 'documentSaved' : 'saved')}</p>
+          <p role="status">{t('saved')}</p>
           <Link
             className="flex min-h-11 items-center gap-2 font-semibold text-primary"
             href={
@@ -139,37 +132,26 @@ export function QuickActions({
         >
           {t('counterparty')}
         </Link>
+      ) : kind === 'document' ? (
+        <div className="grid gap-3">
+          <DocumentUploader key={company.id} session={finance} />
+          {!initialKind && (
+            <Button variant="ghost" onClick={reset}>
+              {t('back')}
+            </Button>
+          )}
+        </div>
       ) : kind ? (
         <form className="grid gap-4" onSubmit={submit} noValidate>
-          {kind === 'document' ? (
-            <>
-              <ChoiceField
-                name="documentType"
-                label={financeText('type')}
-                options={choices(documentTypes, documentLabels)}
-                defaultValue="file"
-              />
-              <FileUpload
-                label={t('file')}
-                description={t('fileHint')}
-                clearLabel={t('clearFile')}
-                files={files}
-                onFilesChange={setFiles}
-                accept=".pdf,.png,.jpg,.jpeg"
-                error={errorFor('file')}
-              />
-            </>
-          ) : (
-            <FormField id={id + '-title'} label={t('recordTitle')} error={errorFor('title')}>
-              {(field) => <Input {...field} name="title" required maxLength={200} />}
-            </FormField>
-          )}
+          <FormField id={id + '-title'} label={t('recordTitle')} error={errorFor('title')}>
+            {(field) => <Input {...field} name="title" required maxLength={200} />}
+          </FormField>
           <div className="flex flex-wrap justify-between gap-2">
             <Button variant="ghost" onClick={reset}>
               <ArrowLeft aria-hidden="true" />
               {t('back')}
             </Button>
-            <Button type="submit">{t(kind === 'document' ? 'saveMetadata' : 'save')}</Button>
+            <Button type="submit">{t('save')}</Button>
           </div>
         </form>
       ) : (

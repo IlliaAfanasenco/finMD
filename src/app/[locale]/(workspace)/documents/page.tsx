@@ -1,5 +1,9 @@
-import { RecordsPage } from '@/features/workspace-records/components/RecordsPage';
+import { DocumentsPage } from '@/features/documents/components/DocumentsPage';
 
-export default function Page() {
-  return <RecordsPage group="document" module="documents" />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ upload?: string }>;
+}) {
+  return <DocumentsPage upload={(await searchParams).upload === '1'} />;
 }

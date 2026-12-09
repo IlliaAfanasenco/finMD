@@ -23,6 +23,7 @@ export type CashFlow = {
   accounts: { key: AccountKey; balance: bigint; name?: string }[];
 };
 export type DocumentItem = {
+  uploadedAt?: string;
   id: string;
   title: string;
   date: string;

@@ -17,8 +17,9 @@ export function NotificationItem({
   onNavigate?: () => void;
 }) {
   const t = useTranslations('Notifications');
+  const documents = useTranslations('Documents.activity');
   const format = useFormatter();
-  const title = t(`titles.${item.category}`);
+  const title = item.documentTitle ?? t(`titles.${item.category}`);
   const mark = () => markNotificationsRead([item.id]);
   return (
     <li className="flex items-start gap-1 border-b border-border py-2 last:border-b-0">
@@ -37,11 +38,11 @@ export function NotificationItem({
               <span className="sr-only">{t('unread')}</span>
             </>
           )}
-          <span className="flex-1">{title}</span>
+          <span className="min-w-0 flex-1 break-words">{title}</span>
           <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         </span>
         <span className="mt-1 block text-xs text-muted-foreground">
-          {t(`details.${item.category}`)}
+          {item.documentActivity ? documents(item.documentActivity) : t(`details.${item.category}`)}
         </span>
         <time dateTime={item.createdAt} className="mt-1 block text-xs text-muted-foreground">
           {format.dateTime(new Date(item.createdAt), {

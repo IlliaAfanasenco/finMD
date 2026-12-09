@@ -1,10 +1,10 @@
-# Business OS — Phase 05
+# Business OS — Phase 06
 
 Локализованное рабочее пространство Business OS с финансовым обзором, журналом операций, финансовыми счетами, коммерческими счетами на оплату и справочниками.
 
 ## Запуск (macOS / Linux / Windows)
 
-Требуются Node.js >= 20.9 и pnpm 10. Установка зависимостей требует доступа к npm registry.
+Требуются Node.js >= 22.13 и pnpm 10. Установка зависимостей требует доступа к npm registry.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -41,6 +41,17 @@ pnpm dev
 
 Порядок работы и границы деморежима описаны в [финансовых модулях](docs/financial-modules.md). Схема связей приведена в [финансовой модели](docs/financial-data-model.md), правила остатков и оплат — в [политике денежных вычислений](docs/money-calculation-policy.md).
 
+## Документы
+
+[Реестр](http://localhost:3000/ru/documents) · [Быстрая загрузка](http://localhost:3000/ru/documents?upload=1) · [Нормативная библиотека](http://localhost:3000/ru/regulatory-library) · [Шаблоны отчётности](http://localhost:3000/ru/regulatory-library/templates)
+
+Документы можно загружать, проверять, версионировать и связывать с операциями и коммерческими счетами. Оригиналы и метаданные сохраняются в IndexedDB и доступны в этом браузере. Для просмотра PDF используется PDF.js. Загружайте только вымышленные файлы.
+
+- [Работа с документами и скриншоты](docs/document-management.md)
+- [Модель](docs/document-data-model.md)
+- [Проверка и Mock OCR](docs/document-processing.md)
+- [Хранение](docs/document-storage-policy.md)
+
 ## Нормативная база
 
 Начальный каталог хранится в [regulatory-data/pmr](regulatory-data/pmr/) и [regulatory-data/moldova](regulatory-data/moldova/). Для каждого контура есть свой реестр официальных источников, редакции документов и статусы проверки. Применимость правил определяется по регистрации и периоду. Одна компания может иметь регистрации в обоих контурах.
@@ -59,4 +70,5 @@ pnpm build
 ```
 
 Локальные браузерные проверки выполнялись в Chromium через Playwright. Если Turbopack не может открыть локальный порт во время сборки, выполните `pnpm build --webpack`. Поведение нативной клавиатуры и безопасных зон на физическом iPhone требует отдельной проверки.
+
 # finMD

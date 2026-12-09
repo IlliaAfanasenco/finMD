@@ -64,7 +64,7 @@ export function getFinanceWorkspace(
   const needsUnassigned = own.some(
     (row) => (row.kind === 'income' || row.kind === 'expense') && !row.account,
   );
-  const accounts = overlay(
+  const accounts = overlay<FinanceState['accounts'][number]>(
     [
       ...sampleAccounts,
       ...(needsUnassigned
@@ -93,7 +93,7 @@ export function getFinanceWorkspace(
   for (const row of own)
     if (row.counterparty && !names.has(row.counterparty))
       names.set(row.counterparty, 'party-' + row.counterparty);
-  const parties = overlay(
+  const parties = overlay<FinanceState['parties'][number]>(
     [...names].map(([name, id]) => ({
       id,
       companyId,
@@ -145,6 +145,8 @@ export function getFinanceWorkspace(
             title: row.title,
             type: row.documentType ?? 'file',
             originOperationId: row.operationId,
+            registrationId: row.registrationId ?? primaryId,
+            archived: row.archived,
           },
         ]
       : [],

@@ -14,6 +14,9 @@ import { useCompanies } from '@/features/companies/company-context';
 import { useUserPreferences } from '@/features/user-profile/user-preferences';
 import { listRecords } from '@/features/workspace-records/record.service';
 import { useCustomWorkspaceRecords } from '@/features/workspace-records/use-workspace-records';
+import { browserDocumentRepository } from '@/features/documents/storage';
+import { useDocumentStore } from '@/features/documents/document-store';
+import { mergeDocuments, projectDocuments } from '@/features/documents/document-service';
 import { createDemoStore } from '@/lib/demo-store';
 import { getFinanceWorkspace } from './finance-data';
 import { resetFinance, saveFinance, type FinanceRepository } from './finance-service';
@@ -43,11 +46,12 @@ function useFinanceSession() {
   const { companies, company } = useCompanies();
   const custom = useCustomWorkspaceRecords();
   const edits = store.useValue();
+  const documentStore = useDocumentStore();
   const { displayName } = useUserPreferences();
   const includeLegacy = !edits.resetLegacyCompanies.includes(company.id);
   const records = useMemo(() => {
-    const visible = (withLegacy: boolean) =>
-      listRecords(
+    const visible = (withLegacy: boolean) => {
+      const legacy = listRecords(
         company,
         withLegacy
           ? custom
@@ -55,16 +59,37 @@ function useFinanceSession() {
         undefined,
         today,
       );
-    return today ? { all: visible(true), restored: visible(false) } : { all: [], restored: [] };
-  }, [company, custom, today]);
+      const documents = mergeDocuments(
+        {
+          companyId: company.id,
+          registrationId: company.id + '-' + company.jurisdiction,
+          jurisdiction: company.jurisdiction,
+        },
+        legacy,
+        documentStore.rows,
+      );
+      return {
+        documents,
+        rows: [
+          ...legacy.filter((row) => row.kind !== 'document'),
+          ...projectDocuments(documents, legacy),
+        ],
+      };
+    };
+    const empty = { rows: [], documents: [] };
+    return today
+      ? { all: visible(true), restored: visible(false) }
+      : { all: empty, restored: empty };
+  }, [company, custom, today, documentStore.rows]);
   const resolve = (current: FinanceState) =>
     getFinanceWorkspace(
       company,
-      current.resetLegacyCompanies.includes(company.id) ? records.restored : records.all,
+      current.resetLegacyCompanies.includes(company.id) ? records.restored.rows : records.all.rows,
       current,
     );
   const workspace = useMemo(
-    () => getFinanceWorkspace(company, includeLegacy ? records.all : records.restored, edits),
+    () =>
+      getFinanceWorkspace(company, includeLegacy ? records.all.rows : records.restored.rows, edits),
     [company, edits, includeLegacy, records],
   );
   return {
@@ -73,7 +98,10 @@ function useFinanceSession() {
     company,
     companies,
     workspace,
-    records: includeLegacy ? records.all : records.restored,
+    records: includeLegacy ? records.all.rows : records.restored.rows,
+    documents: includeLegacy ? records.all.documents : records.restored.documents,
+    documentStatus: documentStore.status,
+    actor: displayName,
     save: (command: Parameters<typeof saveFinance>[2]) =>
       saveFinance(financeMockRepository, resolve, command, {
         today,
@@ -81,7 +109,13 @@ function useFinanceSession() {
         at: new Date().toISOString(),
         id: () => crypto.randomUUID(),
       }),
-    reset: () => financeMockRepository.update((state) => resetFinance(state, company.id)),
+    reset: async () => {
+      const current = await browserDocumentRepository.list();
+      const registrations = new Set(
+        current.filter((row) => row.companyId === company.id).map((row) => row.registrationId),
+      );
+      await financeMockRepository.update((state) => resetFinance(state, company.id, registrations));
+    },
   };
 }
 

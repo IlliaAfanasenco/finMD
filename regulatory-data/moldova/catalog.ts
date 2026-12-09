@@ -1,8 +1,10 @@
+import { smallBusinessDocuments } from './small-business';
 import { catalogDocument } from '../document';
 
 const observedOn = '2026-12-08';
 
 export const documents = [
+  ...smallBusinessDocuments,
   catalogDocument<'MOLDOVA'>(
     {
       id: 'MOLDOVA:tax-code',

@@ -38,6 +38,7 @@ export const registrationSchema = companyOwned.extend({
   name: short,
 });
 export const accountSchema = companyOwned.extend({
+  registrationId: id.optional(),
   currency,
   name,
   type: z.enum(accountTypes),
@@ -49,6 +50,7 @@ export const accountSchema = companyOwned.extend({
   ...archived,
 });
 export const partySchema = companyOwned.extend({
+  registrationId: id.optional(),
   name,
   role: z.enum(partyRoles),
   type: z.enum(partyTypes),
@@ -157,6 +159,8 @@ export type DocumentReference = {
   title: string;
   type: (typeof documentTypes)[number];
   originOperationId?: string;
+  registrationId?: string;
+  archived?: boolean;
 };
 export type AccountingPeriod = { start: string; end: string };
 

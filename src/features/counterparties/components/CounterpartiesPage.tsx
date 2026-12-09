@@ -17,10 +17,12 @@ import {
   DocumentPicker,
   TextField,
 } from '@/features/finance/components/FinanceFields';
+import { useFinanceLabels } from '@/features/finance/components/finance-labels';
 import { RegistryDialog } from '@/features/finance/components/RegistryDialog';
 import { AuditHistory } from '@/features/finance/components/AuditHistory';
 import { documentIds, fieldText } from '@/features/finance/form-values';
 import { useFinance, type FinanceSession } from '@/features/finance/use-finance';
+import { documentHref } from '@/features/documents/model';
 import { Link } from '@/i18n/navigation';
 
 const textNames = [
@@ -47,6 +49,8 @@ export function CounterpartyEditor({
   initialOpen?: boolean;
 }) {
   const t = useTranslations('Finance');
+  const labels = useFinanceLabels();
+  const [registrationId, setRegistration] = useState(party?.registrationId ?? '');
   const companies = useTranslations('Companies');
   const title = t(party ? 'edit' : 'newCounterparty');
   return (
@@ -68,6 +72,7 @@ export function CounterpartyEditor({
           ),
           id: party?.id ?? crypto.randomUUID(),
           companyId: session.company.id,
+          registrationId: fieldText(data, 'registrationId') || undefined,
           role: fieldText(data, 'role'),
           type: fieldText(data, 'type'),
           jurisdiction: fieldText(data, 'jurisdiction'),
@@ -77,6 +82,20 @@ export function CounterpartyEditor({
       })}
     >
       <FieldGroup className="sm:grid-cols-2">
+        <ChoiceField
+          name="registrationId"
+          label={t('registration')}
+          options={[
+            { value: '', label: t('none') },
+            ...session.workspace.state.registrations.map((row) => ({
+              value: row.id,
+              label: labels.registration(row),
+            })),
+          ]}
+          value={registrationId}
+          onChange={(event) => setRegistration(event.target.value)}
+        />
+
         <ChoiceField
           name="role"
           label={t('role')}
@@ -107,7 +126,11 @@ export function CounterpartyEditor({
           />
         ))}
       </FieldGroup>
-      <DocumentPicker documents={session.workspace.documents} initial={party?.documentIds} />
+      <DocumentPicker
+        registrationId={registrationId || session.workspace.primaryId}
+        documents={session.workspace.documents}
+        initial={party?.documentIds}
+      />
       <p className="text-sm text-muted-foreground">{t('accountNote')}</p>
     </RegistryDialog>
   );
@@ -326,7 +349,7 @@ function CounterpartyDetail({ session, party }: { session: FinanceSession; party
               <Link
                 className="text-sm wrap-anywhere hover:text-primary"
                 key={id}
-                href={'/documents#record-' + encodeURIComponent(id)}
+                href={documentHref(id)}
               >
                 {title}
               </Link>

@@ -16,4 +16,4 @@ export default function proxy(request: NextRequest) {
   return handleLocale(request);
 }
 
-export const config = { matcher: '/((?!api|trpc|_next|_vercel|.*\\..*).*)' };
+export const config = { matcher: '/((?!api|regulatory-original|trpc|_next|_vercel|.*\\..*).*)' };

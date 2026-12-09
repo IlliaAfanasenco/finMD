@@ -6,7 +6,7 @@ export function PageHeader({ title, description, actions, id }: HeaderProps) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 id={id} className="text-heading font-bold tracking-tight">
+        <h1 id={id} className="wrap-anywhere text-heading font-bold tracking-tight">
           {title}
         </h1>
         {description ? (

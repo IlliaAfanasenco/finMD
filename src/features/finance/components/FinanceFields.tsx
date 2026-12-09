@@ -72,27 +72,33 @@ export function ChoiceField({
 export function DocumentPicker({
   documents,
   initial = [],
+  registrationId,
 }: {
-  documents: readonly { id: string; title: string }[];
+  documents: readonly { id: string; title: string; registrationId?: string; archived?: boolean }[];
+  registrationId?: string;
   initial?: string[];
 }) {
   const t = useTranslations('Finance');
   const [selected, setSelected] = useState(initial);
+  const eligible = documents.filter(
+    (row) => !registrationId || row.registrationId === registrationId,
+  );
+  const scopedSelection = selected.filter((id) => eligible.some((row) => row.id === id));
   return (
     <div className="grid gap-1">
       <ChoiceField
         label={t('addDocument')}
         value=""
         blank={t('select')}
-        options={documents
-          .filter(({ id }) => !selected.includes(id))
+        options={eligible
+          .filter(({ id, archived }) => !archived && !selected.includes(id))
           .map(({ id, title }) => ({ value: id, label: title }))}
         onChange={(event) => {
           if (event.target.value) setSelected([...selected, event.target.value]);
         }}
       />
       <ul className="grid gap-1">
-        {selected.map((id) => (
+        {scopedSelection.map((id) => (
           <li className="flex items-center justify-between gap-2 text-sm" key={id}>
             <input type="hidden" name="documentIds" value={id} />
             <span className="wrap-anywhere">

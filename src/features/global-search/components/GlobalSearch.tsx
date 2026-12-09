@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Overlays';
 import { navigation } from '@/config/navigation';
 import { selectCompany, useCompanies } from '@/features/companies/company-context';
-import { recordRoutes } from '@/features/workspace-records/record.service';
+import { documentHref } from '@/features/documents/model';
 import { useFinance } from '@/features/finance/use-finance';
 import { useRouter } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
@@ -84,12 +84,14 @@ export function GlobalSearch() {
           group: 'counterparties',
           href: '/counterparties/' + encodeURIComponent(row.id),
         })),
-        ...workspace.documents.map((row): SearchEntry => ({
-          id: row.id,
-          title: row.title,
-          group: 'documents',
-          href: recordRoutes.document + '#record-' + row.id,
-        })),
+        ...workspace.documents
+          .filter((row) => !row.archived)
+          .map((row): SearchEntry => ({
+            id: row.id,
+            title: row.title,
+            group: 'documents',
+            href: documentHref(row.id),
+          })),
       ]
     : [];
   const hasQuery = query.trim().length > 0;

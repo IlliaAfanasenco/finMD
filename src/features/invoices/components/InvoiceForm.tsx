@@ -44,8 +44,13 @@ export function InvoiceForm({
   );
   const [error, setError] = useState<FinanceError>();
   const [busy, setBusy] = useState(false);
+  const [registrationId, setRegistration] = useState(
+    initial?.registrationId ?? workspace.primaryId,
+  );
   const parties = workspace.state.parties.filter(
-    ({ archived, id }) => !archived || id === initial?.partyId,
+    (row) =>
+      (!row.registrationId || row.registrationId === registrationId) &&
+      (!row.archived || row.id === initial?.partyId),
   );
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -105,7 +110,8 @@ export function InvoiceForm({
         <ChoiceField
           label={t('registration')}
           name="registration"
-          defaultValue={initial?.registrationId ?? workspace.primaryId}
+          value={registrationId}
+          onChange={(event) => setRegistration(event.target.value)}
           options={workspace.state.registrations.map((item) => ({
             value: item.id,
             label: labels.registration(item),
@@ -188,7 +194,11 @@ export function InvoiceForm({
           {t('newItem')}
         </Button>
       </fieldset>
-      <DocumentPicker documents={workspace.documents} initial={initial?.documentIds} />
+      <DocumentPicker
+        registrationId={registrationId}
+        documents={workspace.documents}
+        initial={initial?.documentIds}
+      />
       <TextField label={t('note')} name="note" multiline defaultValue={initial?.note} />
       {error && <FormError>{t(error === 'duplicate' ? 'duplicateNumber' : error)}</FormError>}
       <div className="flex flex-wrap gap-2">

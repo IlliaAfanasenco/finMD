@@ -17,11 +17,12 @@ export function summarizeWorkspace(
   operationsByDocument?: ReadonlyMap<string, string[]>,
 ) {
   const documents: DocumentItem[] = records
-    .filter((row) => row.kind === 'document')
-    .map(({ id, title, date, documentStatus, documentType, operationId }) => ({
+    .filter((row) => row.kind === 'document' && !row.archived)
+    .map(({ id, title, date, documentStatus, documentType, operationId, uploadedAt }) => ({
       id,
       title,
       date,
+      uploadedAt,
       status: documentStatus ?? 'new',
       type: documentType ?? 'file',
       operation: operationsByDocument
@@ -33,7 +34,10 @@ export function summarizeWorkspace(
           ? operations.get(operationId)
           : undefined,
     }))
-    .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    .sort(
+      (a, b) =>
+        (b.uploadedAt ?? b.date).localeCompare(a.uploadedAt ?? a.date) || b.id.localeCompare(a.id),
+    );
   const tasks = records.filter(({ kind }) => kind === 'task');
   const overdueTasks = tasks.filter(({ due }) => due && due < today);
   const invoicesDue = openInvoices.filter(

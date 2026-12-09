@@ -43,6 +43,7 @@ function AccountEditor({
   onSaved: () => void;
 }) {
   const t = useTranslations('Finance');
+  const labels = useFinanceLabels();
   const title = account ? t('edit') : t('newAccount');
   return (
     <RegistryDialog
@@ -60,6 +61,7 @@ function AccountEditor({
         value: {
           id: account?.id ?? crypto.randomUUID(),
           companyId: session.company.id,
+          registrationId: fieldText(data, 'registrationId') || undefined,
           name: fieldText(data, 'name'),
           type: fieldText(data, 'type'),
           currency: fieldText(data, 'currency'),
@@ -73,6 +75,19 @@ function AccountEditor({
       })}
     >
       <FieldGroup className="sm:grid-cols-2">
+        <ChoiceField
+          name="registrationId"
+          label={t('registration')}
+          options={[
+            { value: '', label: t('none') },
+            ...session.workspace.state.registrations.map((row) => ({
+              value: row.id,
+              label: labels.registration(row),
+            })),
+          ]}
+          defaultValue={account?.registrationId ?? ''}
+        />
+
         <TextField name="name" label={t('name')} required defaultValue={label} />
         <ChoiceField
           name="type"

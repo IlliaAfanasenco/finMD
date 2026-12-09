@@ -1,3 +1,5 @@
+import type { ActivityType } from '@/features/documents/model';
+
 export const notificationCategories = [
   'finance',
   'documents',
@@ -13,6 +15,8 @@ export type WorkspaceNotification = {
   category: NotificationCategory;
   createdAt: string;
   href: string;
+  documentTitle?: string;
+  documentActivity?: ActivityType;
 };
 export interface NotificationRepository {
   list(companyId: string): readonly WorkspaceNotification[];

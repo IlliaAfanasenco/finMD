@@ -78,13 +78,16 @@ export function TransactionForm({
         account.id === existing?.accountId ||
         account.id === existing?.transfer?.destinationId),
   );
-  const sources = invoice
-    ? accounts.filter(({ currency }) => currency === invoice.currency)
-    : accounts;
-  const [accountId, setAccount] = useState(
+  const sources = accounts.filter(
+    (row) =>
+      (!row.registrationId || row.registrationId === registrationId) &&
+      (!invoice || row.currency === invoice.currency),
+  );
+  const [selectedAccount, setAccount] = useState(
     sources.find(({ id }) => id === initial?.accountId)?.id ?? sources[0]?.id ?? '',
   );
-  const account = sources.find(({ id }) => id === accountId);
+  const account = sources.find(({ id }) => id === selectedAccount) ?? sources[0];
+  const accountId = account?.id ?? '';
   const destinations = accounts.filter(({ id }) => id !== accountId);
   const [destinationId, setDestination] = useState(initial?.transfer?.destinationId ?? '');
   const destination = destinations.find(({ id }) => id === destinationId);
@@ -104,7 +107,9 @@ export function TransactionForm({
   const effectiveDirection =
     type === 'income' || type === 'expense' ? type : type === 'transfer' ? 'expense' : direction;
   const parties = state.parties.filter(
-    (row) => !row.archived || row.id === existing?.partyId || row.id === invoice?.partyId,
+    (row) =>
+      (!row.registrationId || row.registrationId === registrationId) &&
+      (!row.archived || row.id === existing?.partyId || row.id === invoice?.partyId),
   );
   const categories = state.categories.filter(
     (row) =>
@@ -199,7 +204,16 @@ export function TransactionForm({
       }))}
       value={registrationId}
       disabled={Boolean(invoice)}
-      onChange={(event) => setRegistration(event.target.value)}
+      onChange={(event) => {
+        setRegistration(event.target.value);
+        if (
+          state.parties.some(
+            (row) =>
+              row.id === partyId && row.registrationId && row.registrationId !== event.target.value,
+          )
+        )
+          setParty('');
+      }}
     />
   );
   const partyField = (
@@ -355,7 +369,11 @@ export function TransactionForm({
               multiline
             />
           )}
-          <DocumentPicker documents={documents} initial={initial?.documentIds} />
+          <DocumentPicker
+            registrationId={registrationId}
+            documents={documents}
+            initial={initial?.documentIds}
+          />
           <TextField
             label={t('comment')}
             name="comment"
