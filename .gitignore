@@ -1,0 +1,24 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+.DS_Store
+
+# Local tooling and generated reports
+.idea/
+.cache/
+.pnpm-store/
+.turbo/
+.vercel/
+playwright-report/
+test-results/
+*.log
+*.tmp
+
+# Local copies of regulatory originals. The repository carries catalog metadata.
+/regulatory-data/**/*.pdf
+/regulatory-data/**/*.docx

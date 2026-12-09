@@ -1,0 +1,37 @@
+# Development rules
+
+- Use English identifiers; PascalCase components, kebab-case directories, camelCase functions. Keep TypeScript strict; avoid any and unchecked casts.
+- Route files compose features. Shared UI belongs to components/ui, domain-specific UI to features/<feature>/components. Avoid cross-feature internals and circular imports.
+- Keep calculations, validation, business rules and storage out of UI components. Define explicit repository contracts and inject implementations in services.
+- Use Tailwind and centralized semantic design tokens, not repeated hard-coded colors. Localize every visible string through messages/ru.json, ro.json and en.json.
+- Use accessible native controls, keyboard navigation and responsive layouts. Preserve empty, loading, error and success states.
+- Add only needed files and dependencies. Prefer small cohesive modules, not arbitrary line limits. Use @/ imports for cross-folder references.
+- Financial amounts must be exact (decimal strings/domain decimal arithmetic), never JS floating-point arithmetic for authoritative calculations. Keep currency, company, jurisdiction, reporting period and rule version explicit. Do not mix PMR and Moldova tax rules.
+- Client demo roles are not access control. Future server operations must enforce tenant and permission checks, validate inputs, audit changes and protect private documents.
+- Never invent legal rules or submit real tax forms without verified requirements, review and authorization. AI/OCR suggestions must be reviewed; deterministic engines own calculations.
+- Run lint, typecheck, tests and build before claiming readiness. Document unresolved checks. Commit and push only with separate authorization. Keep secrets and actual taxpayer data out of changes.
+
+## Regulatory data
+
+- Treat PMR and MOLDOVA as independent regulatory jurisdictions. Resolve obligations from an explicit company registration, regime, taxpayer category, reporting period and effective rule version. A company can have registrations in both jurisdictions. Address and currency are insufficient to determine applicable law.
+- Use traceable official sources for accounting, taxes, payroll, contributions, reporting, signatures and government integrations. Check publication, amendments, transitional provisions and scope with a qualified reviewer before using rules or forms for legal or financial operations.
+- Preserve historical versions and source attribution. Record unknown dates and versions as unknown. Keep originals outside source code, public assets and the client bundle. Follow the [regulatory data policy](docs/regulatory-data-policy.md) and [jurisdiction architecture](docs/jurisdiction-architecture.md).
+- Respect source access and reuse rules. Do not access taxpayer accounts or send user or financial data to government systems during research. Never simulate successful submission. AI answers on regulatory topics must cite applicable official sources. Only deterministic engines may perform authoritative financial calculations.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
