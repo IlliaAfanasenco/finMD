@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { EmptyState, ErrorState } from '@/components/feedback/States';
+import { DashboardAccountingPanel } from '@/features/accounting/components/AccountingDashboard';
 import { Button } from '@/components/ui/Button';
 import { QuickActions } from '@/features/quick-actions/components/QuickActions';
 import { useDashboard } from '../hooks/use-dashboard';
@@ -37,6 +38,7 @@ export function DashboardPage() {
         onChange={selectPeriod}
         snapshot={snapshot}
       />
+      <DashboardAccountingPanel />
       {result.status === 'error' && (
         <ErrorState title={t('error')} action={<Button onClick={retry}>{t('retry')}</Button>} />
       )}

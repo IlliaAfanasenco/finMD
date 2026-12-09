@@ -1,7 +1,9 @@
+import type { AccountingAuditEvent } from '@/domain/accounting/model';
 import type { ActivityType } from '@/features/documents/model';
 
 export const notificationCategories = [
   'finance',
+  'accounting',
   'documents',
   'taxes',
   'reports',
@@ -15,6 +17,7 @@ export type WorkspaceNotification = {
   category: NotificationCategory;
   createdAt: string;
   href: string;
+  accountingActivity?: AccountingAuditEvent['action'];
   documentTitle?: string;
   documentActivity?: ActivityType;
 };

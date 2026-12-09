@@ -1,0 +1,2 @@
+﻿"Account","Currency","Posting date","Description","Entry type","Debit","Credit","Financial transaction","Documents"
+"DEMO-P-A-CASH","PRB","2026-01-02","Owner contribution 150.30","From a financial transaction",150.30,0.00,"document-draft-ed2d0028-2bfb-45eb-b286-c90ad6def7e1","ed2d0028-2bfb-45eb-b286-c90ad6def7e1"

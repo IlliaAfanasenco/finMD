@@ -1,4 +1,4 @@
-# Business OS — Phase 06
+# Business OS — Phase 07
 
 Локализованное рабочее пространство Business OS с финансовым обзором, журналом операций, финансовыми счетами, коммерческими счетами на оплату и справочниками.
 
@@ -51,6 +51,17 @@ pnpm dev
 - [Модель](docs/document-data-model.md)
 - [Проверка и Mock OCR](docs/document-processing.md)
 - [Хранение](docs/document-storage-policy.md)
+
+## Учебная бухгалтерия
+
+`/ru/accounting`, `/ro/accounting`, `/en/accounting`. Выберите компанию и регистрацию, затем создайте отчётный период. В рабочем пространстве доступны учебный план счетов, очередь финансовых операций, журнал, главная книга, оборотно-сальдовая ведомость, внутреннее закрытие, сверка, реестр основных средств и учебные финансовые отчёты.
+
+- [Интерфейс и сценарий](docs/accounting-interface.md)
+- [Модель и связи](docs/accounting-data-model.md)
+- [План счетов](docs/chart-of-accounts.md)
+- [Политика проводок](docs/journal-entry-policy.md)
+- [Отчётные периоды](docs/accounting-periods.md)
+- [Архитектура правил](docs/accounting-rules-architecture.md)
 
 ## Нормативная база
 

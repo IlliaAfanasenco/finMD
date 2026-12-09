@@ -1,0 +1,139 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - link "Skip to content" [ref=f1e3] [cursor=pointer]:
+      - /url: "#main-content"
+    - complementary [ref=f1e4]:
+      - generic [ref=f1e5]:
+        - generic [ref=f1e6]:
+          - link "Business OS" [ref=f1e7] [cursor=pointer]:
+            - /url: /en/dashboard
+          - button "Collapse sidebar" [expanded] [ref=f1e20] [cursor=pointer]
+        - navigation "Main navigation" [ref=f1e24]:
+          - group "Workspace" [ref=f1e25]:
+            - button "Workspace" [expanded] [ref=f1e26] [cursor=pointer]
+            - link "Home" [ref=f1e31] [cursor=pointer]:
+              - /url: /en/dashboard
+          - group "Finance" [ref=f1e38]:
+            - button "Finance" [expanded] [ref=f1e39] [cursor=pointer]
+            - generic [ref=f1e43]:
+              - link "Finance overview" [ref=f1e44] [cursor=pointer]:
+                - /url: /en/finance
+              - link "Income" [ref=f1e49] [cursor=pointer]:
+                - /url: /en/income
+              - link "Expenses" [ref=f1e54] [cursor=pointer]:
+                - /url: /en/expenses
+              - link "All transactions" [ref=f1e59] [cursor=pointer]:
+                - /url: /en/transactions
+              - link "Invoices" [ref=f1e62] [cursor=pointer]:
+                - /url: /en/invoices
+              - link "Bank accounts & cash" [ref=f1e67] [cursor=pointer]:
+                - /url: /en/banking
+              - link "Counterparties" [ref=f1e71] [cursor=pointer]:
+                - /url: /en/counterparties
+              - link "Categories" [ref=f1e77] [cursor=pointer]:
+                - /url: /en/financial-categories
+          - group "Accounting" [ref=f1e82]:
+            - button "Accounting" [expanded] [ref=f1e83] [cursor=pointer]
+            - generic [ref=f1e87]:
+              - link "Documents" [ref=f1e88] [cursor=pointer]:
+                - /url: /en/documents
+              - link "Regulatory library" [ref=f1e94] [cursor=pointer]:
+                - /url: /en/regulatory-library
+              - link "Bookkeeping" [ref=f1e98] [cursor=pointer]:
+                - /url: /en/accounting
+              - link "Taxes" [ref=f1e102] [cursor=pointer]:
+                - /url: /en/taxes
+              - link "Reports" [ref=f1e106] [cursor=pointer]:
+                - /url: /en/reports
+              - link "Calendar" [ref=f1e111] [cursor=pointer]:
+                - /url: /en/calendar
+          - group "Management" [ref=f1e115]:
+            - button "Management" [expanded] [ref=f1e116] [cursor=pointer]
+            - generic [ref=f1e120]:
+              - link "Employees" [ref=f1e121] [cursor=pointer]:
+                - /url: /en/employees
+              - link "Tasks" [ref=f1e128] [cursor=pointer]:
+                - /url: /en/tasks
+          - group "Tools" [ref=f1e133]:
+            - button "Tools" [expanded] [ref=f1e134] [cursor=pointer]
+            - generic [ref=f1e138]:
+              - link "AI assistant" [ref=f1e139] [cursor=pointer]:
+                - /url: /en/assistant
+              - link "Support" [ref=f1e144] [cursor=pointer]:
+                - /url: /en/support
+          - group "System" [ref=f1e153]:
+            - button "System" [expanded] [ref=f1e154] [cursor=pointer]
+            - link "Settings" [ref=f1e159] [cursor=pointer]:
+              - /url: /en/settings
+        - link "Design System Playground" [ref=f1e165] [cursor=pointer]:
+          - /url: /en/design-system
+    - generic [ref=f1e173]:
+      - banner [ref=f1e174]:
+        - generic [ref=f1e175]:
+          - 'button "Company: IT Studio" [ref=f1e176] [cursor=pointer]':
+            - generic [aria-hidden] [ref=f1e177]: IS
+            - generic [ref=f1e178]: IT Studio
+          - button "Global search" [ref=f1e183] [cursor=pointer]
+          - button "Add" [ref=f1e188] [cursor=pointer]
+          - button "Notifications, 5 unread" [ref=f1e190] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e194]: "5"
+          - generic [ref=f1e195]:
+            - combobox "Language" [ref=f1e197] [cursor=pointer]:
+              - option "RU"
+              - option "RO"
+              - option "EN" [selected]
+            - button "Toggle theme" [ref=f1e198] [cursor=pointer]
+          - button "User menu" [ref=f1e205] [cursor=pointer]:
+            - img "Alex Morgan" [ref=f1e206]:
+              - generic [aria-hidden] [ref=f1e207]: AM
+      - main [ref=f1e208]:
+        - generic [ref=f1e209]:
+          - generic [ref=f1e211]:
+            - heading "Reporting periods" [level=1] [ref=f1e212]
+            - paragraph [ref=f1e213]: Training workspace for internal accounting practice.
+          - generic [ref=f1e214]:
+            - generic [ref=f1e215]:
+              - paragraph [ref=f1e216]: Company
+              - paragraph [ref=f1e217]: IT Studio
+            - generic [ref=f1e218]:
+              - text: Registration
+              - combobox "Registration" [ref=f1e220] [cursor=pointer]:
+                - option "PMR" [selected]
+            - generic [ref=f1e221]:
+              - text: Period
+              - combobox "Period" [disabled] [ref=f1e223]:
+                - option "No period selected. Create a reporting period to get started." [selected]
+            - generic [ref=f1e224]:
+              - text: Workspace view
+              - combobox "Workspace view" [ref=f1e226] [cursor=pointer]:
+                - option "Accountant" [selected]
+                - option "Entrepreneur"
+          - navigation "Accounting overview" [ref=f1e227]:
+            - link "Accounting overview" [ref=f1e228] [cursor=pointer]:
+              - /url: /en/accounting?registration=it-studio-pmr
+            - link "Chart of accounts" [ref=f1e234] [cursor=pointer]:
+              - /url: /en/accounting/chart?registration=it-studio-pmr
+            - link "Journal entries" [ref=f1e238] [cursor=pointer]:
+              - /url: /en/accounting/journal?registration=it-studio-pmr
+            - link "General ledger" [ref=f1e243] [cursor=pointer]:
+              - /url: /en/accounting/ledger?registration=it-studio-pmr
+            - link "Trial balance" [ref=f1e246] [cursor=pointer]:
+              - /url: /en/accounting/trial-balance?registration=it-studio-pmr
+            - link "Reporting periods" [ref=f1e250] [cursor=pointer]:
+              - /url: /en/accounting/periods?registration=it-studio-pmr
+            - link "Opening balances" [ref=f1e253] [cursor=pointer]:
+              - /url: /en/accounting/opening-balances?registration=it-studio-pmr
+            - link "Reconciliation" [ref=f1e256] [cursor=pointer]:
+              - /url: /en/accounting/reconciliation?registration=it-studio-pmr
+            - link "Fixed assets" [ref=f1e260] [cursor=pointer]:
+              - /url: /en/accounting/assets?registration=it-studio-pmr
+            - link "Balance sheet" [ref=f1e271] [cursor=pointer]:
+              - /url: /en/accounting/balance-sheet?registration=it-studio-pmr
+            - link "Profit and loss" [ref=f1e276] [cursor=pointer]:
+              - /url: /en/accounting/profit-and-loss?registration=it-studio-pmr
+            - link "Period closing" [ref=f1e280] [cursor=pointer]:
+              - /url: /en/accounting/closing?registration=it-studio-pmr
+          - status [ref=f1e286]: Loading accounting data…
+  - generic [ref=f1e289]:
+    - generic [ref=f1e290]: Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position.
+    - button "Open Next.js Dev Tools" [ref=f1e293]

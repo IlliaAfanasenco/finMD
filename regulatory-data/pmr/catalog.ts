@@ -1,9 +1,11 @@
+import { accountingDocuments } from './accounting';
 import { smallBusinessDocuments } from './small-business';
 import { catalogDocument } from '../document';
 
 const observedOn = '2026-12-08';
 
 export const documents = [
+  ...accountingDocuments,
   ...smallBusinessDocuments,
   catalogDocument<'PMR'>(
     {

@@ -1,9 +1,11 @@
+import { accountingDocuments } from './accounting';
 import { smallBusinessDocuments } from './small-business';
 import { catalogDocument } from '../document';
 
 const observedOn = '2026-12-08';
 
 export const documents = [
+  ...accountingDocuments,
   ...smallBusinessDocuments,
   catalogDocument<'MOLDOVA'>(
     {
@@ -122,6 +124,14 @@ export const documents = [
     },
     observedOn,
     {
+      'omf166-copy': {
+        referenceUrl: 'https://www.legis.md/cautare/downloadpdf/81624',
+        originalUrl: 'https://www.legis.md/cautare/downloadpdf/81624',
+        status: 'pending-review',
+        notes:
+          'Исторический текст с переходными положениями OMF166/2013. В источниках отдельно указаны публикации приказа и приложения.',
+        adoptedOn: '2013-08-06',
+      },
       'mf-copy': {
         referenceUrl: 'https://mf.gov.md/ro/contabilitate-%C8%99i-audit/acte-legislative',
         originalUrl:

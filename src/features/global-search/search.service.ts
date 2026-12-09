@@ -1,6 +1,7 @@
 export const searchGroups = [
   'sections',
   'transactions',
+  'accounting',
   'documents',
   'counterparties',
   'companies',

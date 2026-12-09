@@ -17,6 +17,7 @@ export function NotificationItem({
   onNavigate?: () => void;
 }) {
   const t = useTranslations('Notifications');
+  const accounting = useTranslations('Accounting.audit');
   const documents = useTranslations('Documents.activity');
   const format = useFormatter();
   const title = item.documentTitle ?? t(`titles.${item.category}`);
@@ -42,7 +43,11 @@ export function NotificationItem({
           <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         </span>
         <span className="mt-1 block text-xs text-muted-foreground">
-          {item.documentActivity ? documents(item.documentActivity) : t(`details.${item.category}`)}
+          {item.accountingActivity
+            ? accounting(item.accountingActivity)
+            : item.documentActivity
+              ? documents(item.documentActivity)
+              : t(`details.${item.category}`)}
         </span>
         <time dateTime={item.createdAt} className="mt-1 block text-xs text-muted-foreground">
           {format.dateTime(new Date(item.createdAt), {

@@ -6,6 +6,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Input } from '@/components/forms/Controls';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Overlays';
+import { accountingHref, accountingSections } from '@/features/accounting/navigation';
+import { useAccountingState } from '@/features/accounting/use-accounting';
 import { navigation } from '@/config/navigation';
 import { selectCompany, useCompanies } from '@/features/companies/company-context';
 import { documentHref } from '@/features/documents/model';
@@ -17,6 +19,8 @@ import { rememberSearch, useRecentSearches } from '../use-recent-searches';
 
 export function GlobalSearch() {
   const t = useTranslations('Search');
+  const accounting = useTranslations('Accounting');
+  const accountingState = useAccountingState();
   const nav = useTranslations('Navigation');
   const data = useTranslations('Dashboard.data');
   const shell = useTranslations('Shell');
@@ -58,6 +62,26 @@ export function GlobalSearch() {
           title: nav(key),
           group: 'sections' as const,
         })),
+        ...accountingSections
+          .filter((name) => name !== 'overview')
+          .map((name): SearchEntry => ({
+            id: 'accounting:' + name,
+            href: accountingHref(name),
+            title: accounting(`sections.${name}`),
+            group: 'sections',
+          })),
+        ...accountingState.entries
+          .filter((row) => row.companyId === company.id)
+          .map((row): SearchEntry => ({
+            id: row.id,
+            group: 'accounting',
+            title: row.memo,
+            href: accountingHref(row.kind.startsWith('opening') ? 'opening-balances' : 'journal', {
+              registration: row.registrationId,
+              period: row.periodId,
+              record: row.id,
+            }),
+          })),
         ...companies.map((item) => ({
           id: item.id,
           href: '/companies',
