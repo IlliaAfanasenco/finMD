@@ -2,118 +2,124 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { SearchInput, Select } from '@/components/forms/Controls';
 import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/Headers';
-import { DetailList } from '@/features/finance/components/FinanceFields';
 import { Link } from '@/i18n/navigation';
 import type { RegulatoryJurisdiction } from '@/domain/regulatory/catalog';
 import type { ReportingTemplate } from './catalog';
+import { TemplateDetails } from './TemplateDetails';
 
-export function ReportingTemplateCatalog({ items }: { items: ReportingTemplate[] }) {
+export function ReportingTemplateCatalog({
+  items,
+  selectedJurisdiction,
+}: {
+  items: ReportingTemplate[];
+  selectedJurisdiction?: RegulatoryJurisdiction;
+}) {
   const t = useTranslations('RegulatoryLibrary');
+  const r = useTranslations('Reporting');
   const [jurisdiction, setJurisdiction] = useState<RegulatoryJurisdiction>('PMR');
-  const unknown = t('unknown');
+  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<Record<string, string>>({});
+  const rows = items.filter((row) => row.jurisdiction === (selectedJurisdiction ?? jurisdiction));
+  const controls = [
+    { key: 'authority', label: r('authority'), value: (row: ReportingTemplate) => row.authority },
+    {
+      key: 'kind',
+      label: r('kind'),
+      value: (row: ReportingTemplate) => r(`kinds.${row.reportingKind}`),
+    },
+    {
+      key: 'availability',
+      label: r('availabilityLabel'),
+      value: (row: ReportingTemplate) => r(`availability.${row.availability}`),
+    },
+    {
+      key: 'review',
+      label: r('verification'),
+      value: (row: ReportingTemplate) => t(`statuses.${row.verificationStatus}`),
+    },
+  ];
+  const filtered = rows.filter(
+    (row) =>
+      controls.every(({ key, value }) => !filters[key] || filters[key] === value(row)) &&
+      [
+        row.officialTitle,
+        row.officialCode,
+        row.authority,
+        row.id,
+        row.revision,
+        row.effectiveFrom,
+        row.effectiveUntil,
+        row.fileFormat,
+        row.submissionFormat,
+        row.notes,
+        row.applicableRegistrationTypes?.join(' '),
+        row.applicableTaxRegimes?.join(' '),
+        row.reportingFrequency,
+        row.reportingYears?.first,
+        row.reportingYears?.last,
+        row.jurisdiction,
+      ]
+        .join(' ')
+        .toLocaleLowerCase()
+        .includes(query.trim().toLocaleLowerCase()),
+  );
   return (
     <div className="grid min-w-0 gap-4">
-      <PageHeader
-        title={t('templates')}
-        description={t('templatesDescription')}
-        actions={
-          <Link className="font-medium text-primary hover:underline" href="/regulatory-library">
-            {t('title')}
-          </Link>
-        }
-      />
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t('jurisdiction')}>
-        {(['PMR', 'MOLDOVA'] as const).map((value) => (
-          <Button
-            key={value}
-            aria-pressed={value === jurisdiction}
-            variant={value === jurisdiction ? 'primary' : 'outline'}
-            onClick={() => setJurisdiction(value)}
+      {!selectedJurisdiction && (
+        <PageHeader
+          title={t('templates')}
+          description={t('templatesDescription')}
+          actions={
+            <Link className="font-medium text-primary hover:underline" href="/regulatory-library">
+              {t('title')}
+            </Link>
+          }
+        />
+      )}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {!selectedJurisdiction && (
+          <Select
+            aria-label={t('jurisdiction')}
+            value={jurisdiction}
+            onChange={(e) => {
+              setJurisdiction(e.target.value === 'PMR' ? 'PMR' : 'MOLDOVA');
+              setFilters({});
+            }}
           >
-            {t(value)}
-          </Button>
+            <option value="PMR">{t('PMR')}</option>
+            <option value="MOLDOVA">{t('MOLDOVA')}</option>
+          </Select>
+        )}
+        <SearchInput
+          aria-label={r('searchCatalog')}
+          placeholder={r('searchCatalog')}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {controls.map(({ key, label, value }) => (
+          <Select
+            key={key}
+            aria-label={label}
+            value={filters[key] ?? ''}
+            onChange={(e) => setFilters({ ...filters, [key]: e.target.value })}
+          >
+            <option value="">{label}</option>
+            {[...new Set(rows.map(value))].sort().map((option) => (
+              <option key={option}>{option}</option>
+            ))}
+          </Select>
         ))}
       </div>
+      {!filtered.length && <p role="status">{r('noResults')}</p>}
       <div className="grid gap-3 xl:grid-cols-2">
-        {items
-          .filter((row) => row.jurisdiction === jurisdiction)
-          .map((row) => (
-            <Card key={row.id} className="grid min-w-0 content-start gap-2">
-              <h2 className="break-words font-semibold">{row.officialTitle}</h2>
-              <p className="text-sm text-muted-foreground">{row.authority}</p>
-              <Badge className="w-fit">{t(`statuses.${row.verificationStatus}`)}</Badge>
-              <DetailList
-                rows={[
-                  [t('number'), row.officialCode ?? unknown],
-                  [
-                    t('period'),
-                    (row.effectiveFrom ?? unknown) + ' → ' + (row.effectiveUntil ?? unknown),
-                  ],
-                  [
-                    t('frequency'),
-                    row.reportingFrequency === 'annual' ||
-                    row.reportingFrequency === 'monthly' ||
-                    row.reportingFrequency === 'quarterlyAnnual'
-                      ? t(row.reportingFrequency)
-                      : unknown,
-                  ],
-                  [t('fileFormat'), row.fileFormat ?? unknown],
-                  [t('registrationTypes'), row.applicableRegistrationTypes?.join(', ') ?? unknown],
-                  [t('taxRegimes'), row.applicableTaxRegimes?.join(', ') ?? unknown],
-                  [
-                    t('original'),
-                    row.originalFileReference ? (
-                      <a
-                        key="original"
-                        className="text-primary underline"
-                        href={row.originalFileReference}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {t('openSource')}
-                      </a>
-                    ) : (
-                      t('noOriginal')
-                    ),
-                  ],
-                  [
-                    t('legalReferences'),
-                    [...new Set(row.legalReferences)].map((url, index) => (
-                      <a
-                        key={url}
-                        className="me-2 text-primary underline"
-                        href={url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {t('reference', { number: index + 1 })}
-                      </a>
-                    )),
-                  ],
-                  [
-                    t('instructions'),
-                    row.fillingInstructions.length
-                      ? row.fillingInstructions.map(({ title, url }) => (
-                          <a
-                            key={url + title}
-                            className="block text-primary underline"
-                            href={url}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {title}
-                          </a>
-                        ))
-                      : unknown,
-                  ],
-                ]}
-              />
-            </Card>
-          ))}
+        {filtered.map((row) => (
+          <Card key={row.id} className="min-w-0">
+            <TemplateDetails row={row} />
+          </Card>
+        ))}
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import type { ReportingStatus } from '@/domain/reporting/model';
 import type { AccountingAuditEvent } from '@/domain/accounting/model';
 import type { ActivityType } from '@/features/documents/model';
 
@@ -17,6 +18,7 @@ export type WorkspaceNotification = {
   category: NotificationCategory;
   createdAt: string;
   href: string;
+  reportingStatus?: ReportingStatus;
   accountingActivity?: AccountingAuditEvent['action'];
   documentTitle?: string;
   documentActivity?: ActivityType;

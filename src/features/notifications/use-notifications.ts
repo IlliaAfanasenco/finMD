@@ -1,5 +1,7 @@
 'use client';
 
+import { useReportingState } from '@/features/reporting/reporting-store';
+import { reportingHref } from '@/features/reporting/navigation';
 import { accountingHref } from '@/features/accounting/navigation';
 import { useAccountingState } from '@/features/accounting/use-accounting';
 import { createDemoStore, isStringArray } from '@/lib/demo-store';
@@ -17,6 +19,7 @@ export function useNotifications(companyId: string) {
   const readIds = store.useValue();
   const session = useFinance();
   const state = useAccountingState();
+  const reporting = useReportingState();
   const updates = session.documents
     .flatMap<WorkspaceNotification>((document) => {
       if (document.companyId !== companyId) return [];
@@ -61,9 +64,41 @@ export function useNotifications(companyId: string) {
         ),
       };
     });
+  const reportUpdates = reporting.reports
+    .filter((report) => report.context.companyId === companyId)
+    .flatMap((report) =>
+      report.events
+        .filter((event) =>
+          [
+            'requiresReview',
+            'validationFailed',
+            'missingData',
+            'internallyApproved',
+            'exported',
+          ].includes(event.status),
+        )
+        .map<WorkspaceNotification>((event) => ({
+          id: event.id,
+          companyId,
+          category: 'reports',
+          createdAt: event.at,
+          reportingStatus: event.status,
+          href: reportingHref('archive', {
+            registration: report.context.registrationId,
+            period: report.context.periodId,
+            report: report.id,
+          }),
+        })),
+    )
+    .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 30);
   const items = [
-    ...[...updates, ...accounting].toSorted((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    ...getNotifications(companyId).filter(({ category }) => category !== 'documents'),
+    ...[...updates, ...accounting, ...reportUpdates].toSorted((a, b) =>
+      b.createdAt.localeCompare(a.createdAt),
+    ),
+    ...getNotifications(companyId).filter(
+      ({ category }) => category !== 'documents' && category !== 'reports' && category !== 'taxes',
+    ),
   ];
   return { items, readIds, unread: items.filter((item) => !readIds.includes(item.id)).length };
 }

@@ -26,6 +26,7 @@ const actions = [
 
 export function DashboardQuickActions() {
   const t = useTranslations('QuickActions');
+  const reporting = useTranslations('Reporting');
   return (
     <Card className="grid content-start gap-2">
       <SectionHeader title={t('title')} />
@@ -48,7 +49,7 @@ export function DashboardQuickActions() {
         ))}
         <li>
           <Link
-            href="/reports"
+            href="/taxes/builder"
             aria-describedby="dashboard-report-limitation"
             className="flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-primary hover:bg-muted sm:text-sm"
           >
@@ -58,7 +59,7 @@ export function DashboardQuickActions() {
         </li>
       </ul>
       <p id="dashboard-report-limitation" className="text-xs text-muted-foreground">
-        {t('reportUnavailable')}
+        {reporting('officialUnavailable')}
       </p>
     </Card>
   );

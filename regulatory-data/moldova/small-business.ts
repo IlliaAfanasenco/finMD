@@ -1,9 +1,10 @@
 import { catalogDocument } from '../document';
 
-const observed = '2026-12-09';
+const observed = '2026-12-10';
 const sfs = 'Serviciul Fiscal de Stat';
 const index = 'https://sfs.md/ro/formular/alte%20categorii';
-const unif25 = 'https://www.sfs.md/ro/intrebare-baza-de-date-generalizare/374';
+const unif25 = 'https://monitorul.gov.md/ro/monitor/3103';
+const simm20 = 'https://www.sfs.md/ro/document/ordinul-mf-nr-40-din-09032020';
 const simmOrder = 'https://www.legis.md/cautare/downloadpdf/146028';
 
 export const smallBusinessDocuments = [
@@ -32,7 +33,7 @@ export const smallBusinessDocuments = [
         originalUrl: null,
         status: 'pending-review',
         notes:
-          'SFS indică Monitorul Oficial nr. 309–312, art. 442. Catalogul SFS listează PDF-ul; descărcarea directă a catalogului a primit HTTP 403. Eligibilitatea și perioadele tranzitorii cer verificare.',
+          'SFS indică Monitorul Oficial nr. 309–312, art. 442. SFS indică perioada de declarare 2025 în catalog; cazurile tranzitorii și rectificative cer verificare. Descărcarea directă a catalogului a primit HTTP 403.',
       },
     },
   ),
@@ -77,6 +78,13 @@ export const smallBusinessDocuments = [
     },
     observed,
     {
+      'catalog-2023': {
+        referenceUrl: index,
+        originalUrl: null,
+        status: 'pending-review',
+        notes:
+          'Catalogul SFS listează o ediție pentru perioadele începând cu anul fiscal 2023. Numărul actului de modificare, anexele și ultima perioadă aplicabilă cer verificare.',
+      },
       'order-370-2020': {
         adoptedOn: '2020-07-24',
         revision: 'Ordinul SFS nr. 370/2020, anexa 1',
@@ -115,6 +123,67 @@ export const smallBusinessDocuments = [
   ),
   catalogDocument<'MOLDOVA'>(
     {
+      id: 'MOLDOVA:simm20',
+      jurisdiction: 'MOLDOVA',
+      sourceId: 'MOLDOVA:tax',
+      issuingAuthority: 'Ministerul Finanțelor',
+      title:
+        'Darea de seamă privind impozitul pe venitul agenților economici subiecți ai sectorului întreprinderilor mici și mijlocii',
+      number: 'SIMM20',
+      category: 'reporting-forms',
+      type: 'reporting-form',
+      originalLanguage: 'ro',
+      taxpayerCategories: ['Subiecți ai sectorului întreprinderilor mici și mijlocii'],
+      relatedDocumentIds: ['MOLDOVA:simm20-instructions', 'MOLDOVA:simm24'],
+    },
+    observed,
+    {
+      'catalog-2021': {
+        referenceUrl: index,
+        revision: null,
+        originalUrl: null,
+        status: 'superseded',
+        notes:
+          'Catalogul SFS listează o ediție de la perioada fiscală 2021. OMF143/2024 pct. 2 precizează ultima perioadă fiscală 2023. Anexele și actul consolidat nu au fost obținute.',
+      },
+      'omf-40-2020': {
+        referenceUrl: simm20,
+        revision: 'OMF40/2020, anexa 1',
+        adoptedOn: '2020-03-09',
+        originalUrl: null,
+        status: 'superseded',
+        notes:
+          'Ediția inițială listată pentru perioada fiscală 2020. A se verifica data intrării în vigoare și tratamentul rectificativelor.',
+      },
+    },
+  ),
+  catalogDocument<'MOLDOVA'>(
+    {
+      id: 'MOLDOVA:simm20-instructions',
+      jurisdiction: 'MOLDOVA',
+      sourceId: 'MOLDOVA:tax',
+      issuingAuthority: 'Ministerul Finanțelor',
+      title: 'Modul de completare a Dării de seamă (forma SIMM20)',
+      number: 'OMF40/2020',
+      category: 'instructions',
+      type: 'instruction',
+      originalLanguage: 'ro',
+      taxpayerCategories: null,
+      relatedDocumentIds: ['MOLDOVA:simm20'],
+    },
+    observed,
+    {
+      'omf-40-2020': {
+        referenceUrl: simm20,
+        originalUrl: null,
+        status: 'unavailable',
+        notes:
+          'Textul ordinului menționează anexa 2. Nu a fost obținut fișierul separat și nici versiunea consolidată.',
+      },
+    },
+  ),
+  catalogDocument<'MOLDOVA'>(
+    {
       id: 'MOLDOVA:simm24',
       jurisdiction: 'MOLDOVA',
       sourceId: 'MOLDOVA:legis',
@@ -126,7 +195,7 @@ export const smallBusinessDocuments = [
       type: 'reporting-form',
       originalLanguage: 'ro',
       taxpayerCategories: ['Subiecți ai sectorului întreprinderilor mici și mijlocii'],
-      relatedDocumentIds: ['MOLDOVA:tax-code', 'MOLDOVA:simm24-instructions'],
+      relatedDocumentIds: ['MOLDOVA:tax-code', 'MOLDOVA:simm24-instructions', 'MOLDOVA:simm20'],
     },
     observed,
     {

@@ -2,7 +2,7 @@ import { catalogDocument } from '../document';
 import type { RegulatoryDocument } from '@/domain/regulatory/catalog';
 
 const gisIndex = 'https://report.gospmr.org/docs/com/TemplatesListPDF.pdf';
-const observed = '2026-12-09';
+const observed = '2026-12-10';
 const economy = 'Министерство экономического развития ПМР';
 const order203 =
   'https://www.minjust.gospmr.org/oo/Publication.nsf/805c7c76d1c2ddb8c2258213005be80f/fc7a4b6c90ada44cc225838c002d61c4%21OpenDocument';
@@ -38,7 +38,7 @@ export const smallBusinessDocuments = [
         originalUrl: null,
         status: 'discovered',
         notes:
-          'Раздел 3, позиция 1. В перечне указаны квартальная и годовая периодичность. Редакция шаблона портала и отдельный пустой бланк не установлены.',
+          'Раздел 3, позиция 1. Перечень указывает квартальную и годовую периодичность и две даты подачи. Редакцию, переходные положения и применимость сроков предстоит проверить. Отдельный пустой бланк не получен.',
       },
     },
   ),

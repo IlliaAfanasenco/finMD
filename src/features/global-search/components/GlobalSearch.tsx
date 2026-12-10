@@ -6,6 +6,9 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Input } from '@/components/forms/Controls';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Overlays';
+import { latestSnapshot } from '@/domain/reporting/service';
+import { reportingHref, reportingSections } from '@/features/reporting/navigation';
+import { useReportingState } from '@/features/reporting/reporting-store';
 import { accountingHref, accountingSections } from '@/features/accounting/navigation';
 import { useAccountingState } from '@/features/accounting/use-accounting';
 import { navigation } from '@/config/navigation';
@@ -21,6 +24,8 @@ export function GlobalSearch() {
   const t = useTranslations('Search');
   const accounting = useTranslations('Accounting');
   const accountingState = useAccountingState();
+  const reporting = useTranslations('Reporting');
+  const reportingState = useReportingState();
   const nav = useTranslations('Navigation');
   const data = useTranslations('Dashboard.data');
   const shell = useTranslations('Shell');
@@ -69,6 +74,31 @@ export function GlobalSearch() {
             href: accountingHref(name),
             title: accounting(`sections.${name}`),
             group: 'sections',
+          })),
+        ...reportingSections.map((section): SearchEntry => ({
+          id: 'reporting:' + section,
+          group: 'sections',
+          title: reporting(`sections.${section}`),
+          href: reportingHref(section),
+        })),
+        ...reportingState.reports
+          .filter((row) => row.context.companyId === company.id)
+          .map((row): SearchEntry => ({
+            id: row.id,
+            group: 'reports',
+            title: [
+              reporting('demoTitle'),
+              row.context.jurisdiction.toUpperCase(),
+              row.context.start,
+              latestSnapshot(row).values.explanation,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            href: reportingHref('archive', {
+              registration: row.context.registrationId,
+              period: row.context.periodId,
+              report: row.id,
+            }),
           })),
         ...accountingState.entries
           .filter((row) => row.companyId === company.id)

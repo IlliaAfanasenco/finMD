@@ -18,6 +18,12 @@
 - Preserve historical versions and source attribution. Record unknown dates and versions as unknown. Keep originals outside source code, public assets and the client bundle. Follow the [regulatory data policy](docs/regulatory-data-policy.md) and [jurisdiction architecture](docs/jurisdiction-architecture.md).
 - Respect source access and reuse rules. Do not access taxpayer accounts or send user or financial data to government systems during research. Never simulate successful submission. AI answers on regulatory topics must cite applicable official sources. Only deterministic engines may perform authoritative financial calculations.
 
+## Reporting
+
+- Pin report snapshots to company, registration, jurisdiction, currency, reporting period and template version. Persist provenance and append a new snapshot when source values or fields change.
+- Treat official catalog entries, received originals, verified applicability and supported filing formats as independent facts. Keep training templates and mappings separate from official forms. Mark internal CSV and JSON exports `DEMO — NOT FOR OFFICIAL SUBMISSION`.
+- Internal validation and approval never establish a government status. A government status requires an authentic receipt for the submission and jurisdiction.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

@@ -1,4 +1,4 @@
-# Business OS — Phase 07
+# Business OS — Phase 08
 
 Локализованное рабочее пространство Business OS с финансовым обзором, журналом операций, финансовыми счетами, коммерческими счетами на оплату и справочниками.
 
@@ -62,6 +62,16 @@ pnpm dev
 - [Политика проводок](docs/journal-entry-policy.md)
 - [Отчётные периоды](docs/accounting-periods.md)
 - [Архитектура правил](docs/accounting-rules-architecture.md)
+
+## Налоги и отчётность
+
+[Обзор](http://localhost:3000/ru/taxes) · [Подготовка](http://localhost:3000/ru/taxes/builder) · [Каталог](http://localhost:3000/ru/reports) · [Календарь](http://localhost:3000/ru/taxes/calendar) · [Архив](http://localhost:3000/ru/taxes/archive) · [Центр отправки](http://localhost:3000/ru/taxes/submission)
+
+Учебные отчёты заполняются из проведённых записей Phase 07 по выбранной регистрации и периоду. Сохраняются версии, источники и история внутренней проверки. Подтверждённая версия доступна в демонстрационных CSV и JSON. Официальный каталог показывает доступность форм и инструкций. Юридически значимые расчёты и подготовка официальной отчётности заблокированы до проверки источников специалистом.
+
+- [Рабочее пространство и результаты проверок](docs/taxes-and-reporting.md)
+- [Учебный сценарий](docs/report-builder.md)
+- [Вопросы для PMR](docs/pmr-regulatory-questions.md) · [Вопросы для MOLDOVA](docs/moldova-regulatory-questions.md)
 
 ## Нормативная база
 

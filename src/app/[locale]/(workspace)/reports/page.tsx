@@ -1,2 +1,4 @@
-import { ModulePlaceholder } from '@/components/layout/ModulePlaceholder';
-export default function Page() { return <ModulePlaceholder module="reports"/>; }
+import { ReportingPage } from '@/features/reporting/reporting-page';
+export default function Page() {
+  return <ReportingPage section="catalog" />;
+}

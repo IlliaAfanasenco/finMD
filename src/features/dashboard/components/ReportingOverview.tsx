@@ -1,97 +1,49 @@
 import { useTranslations } from 'next-intl';
-import { EmptyState } from '@/components/feedback/States';
-import { StatusBadge, type StatusTone } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { SectionHeader } from '@/components/ui/Headers';
-import type { DashboardSnapshot, ReportStatus } from '../types/dashboard.types';
-import { useFinanceFormat } from '@/components/financial/use-finance-format';
+import type { ReportDraft } from '@/domain/reporting/model';
+import { latestEvent } from '@/domain/reporting/service';
+import { reportingHref } from '@/features/reporting/navigation';
+import { Link } from '@/i18n/navigation';
 import { PanelLink } from './PanelLink';
 
-const tones: Record<ReportStatus, StatusTone> = {
-  notStarted: 'neutral',
-  draft: 'neutral',
-  review: 'warning',
-  ready: 'primary',
-  sent: 'info',
-  accepted: 'success',
-  rejected: 'error',
-};
-const counts = ['prepared', 'draft', 'review'] as const;
-
-export function ReportingOverview({
-  reports,
-  reportingDue,
-  context,
-}: Pick<DashboardSnapshot, 'reports' | 'reportingDue' | 'context'>) {
-  const t = useTranslations('Dashboard');
-  const nav = useTranslations('Navigation');
-  const { date, locale, number } = useFinanceFormat();
-  const month = new Intl.DateTimeFormat(locale, {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(context.today));
-  const overview = {
-    prepared: reports.filter(({ history }) =>
-      ['ready', 'sent', 'accepted'].some((status) => status === history.at(-1)?.status),
-    ).length,
-    draft: reports.filter(({ history }) => history.at(-1)?.status === 'draft').length,
-    review: reports.filter(({ history }) => history.at(-1)?.status === 'review').length,
-  };
-
+export function ReportingOverview({ reports }: { reports: ReportDraft[] }) {
+  const t = useTranslations('Reporting');
   return (
     <Card className="grid content-start gap-3">
       <SectionHeader
-        title={t('reporting')}
-        description={t('reportingPeriod', { month })}
-        actions={<PanelLink href="/reports">{nav('reports')}</PanelLink>}
+        title={t('workspace')}
+        description={t('dashboardHint')}
+        actions={<PanelLink href="/taxes">{t('sections.overview')}</PanelLink>}
       />
-      <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
-        {t('reportingNotice')}
-      </p>
-      {reports.length ? (
-        <>
-          <dl className="grid grid-cols-3 gap-2">
-            {counts.map((key) => (
-              <div key={key} className="rounded-md bg-muted p-2">
-                <dt className="text-xs text-muted-foreground">{t(`reportCounts.${key}`)}</dt>
-                <dd className="text-lg font-bold tabular-nums">{number.format(overview[key])}</dd>
-              </div>
-            ))}
-          </dl>
-          {reportingDue && (
-            <p className="text-sm">{t('reportingDue', { date: date(reportingDue) })}</p>
-          )}
-          <ul className="divide-y divide-border">
-            {reports.map(({ key, history }) => {
-              const status = history.at(-1)?.status ?? 'notStarted';
-              return (
-                <li key={key}>
-                  <details>
-                    <summary className="min-h-10 cursor-pointer rounded-sm py-2 text-sm font-medium">
-                      <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 align-middle">
-                        {t(`reportNames.${key}`)}{' '}
-                        <StatusBadge tone={tones[status]}>
-                          {t(`reportStatuses.${status}`)}
-                        </StatusBadge>
-                      </span>
-                      <span className="sr-only"> {t('reportHistory')}</span>
-                    </summary>
-                    <ul className="mb-2 grid gap-1 pl-4 text-xs text-muted-foreground">
-                      {history.map((item) => (
-                        <li key={item.date}>
-                          {date(item.date)} · {t(`reportStatuses.${item.status}`)}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                </li>
-              );
-            })}
-          </ul>
-        </>
+      {!reports.length ? (
+        <p className="text-sm text-muted-foreground">{t('emptyReports')}</p>
       ) : (
-        <EmptyState title={t('noReports')} />
+        <ul className="grid gap-2">
+          {reports
+            .toSorted((a, b) => latestEvent(b).at.localeCompare(latestEvent(a).at))
+            .slice(0, 5)
+            .map((row) => (
+              <li
+                key={row.id}
+                className="grid gap-1 border-b border-border pb-2 text-sm last:border-0 last:pb-0"
+              >
+                <Link
+                  className="font-medium text-primary underline"
+                  href={reportingHref('archive', {
+                    registration: row.context.registrationId,
+                    period: row.context.periodId,
+                    report: row.id,
+                  })}
+                >
+                  {t('demoTitle')} · {row.context.jurisdiction.toUpperCase()}
+                </Link>
+                <span className="text-muted-foreground">
+                  {row.context.start} → {row.context.end} · {t(`status.${latestEvent(row).status}`)}
+                </span>
+              </li>
+            ))}
+        </ul>
       )}
     </Card>
   );
