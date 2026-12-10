@@ -1,5 +1,6 @@
 'use client';
 
+import { useFinance } from '@/features/finance/use-finance';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
@@ -18,6 +19,7 @@ export function CompaniesPage() {
   const t = useTranslations('Companies');
   const shell = useTranslations('Shell');
   const { companies, company } = useCompanies();
+  const session = useFinance();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<'invalid' | 'duplicate'>();
   const id = useId();
@@ -28,7 +30,10 @@ export function CompaniesPage() {
       setError(result.error);
       return;
     }
-    saveCompany(result.company);
+    if (!saveCompany(result.company, session.access.userId, company.id)) {
+      setError('invalid');
+      return;
+    }
     setOpen(false);
   }
   return (
@@ -37,50 +42,54 @@ export function CompaniesPage() {
         title={t('manage')}
         description={t('description')}
         actions={
-          <Dialog
-            responsive
-            open={open}
-            onOpenChange={(value) => {
-              setOpen(value);
-              setError(undefined);
-            }}
-            title={t('add')}
-            description={t('formDescription')}
-            closeLabel={shell('close')}
-            trigger={
-              <Button>
-                <Plus aria-hidden="true" />
-                {t('add')}
-              </Button>
-            }
-          >
-            <form onSubmit={submit} className="grid gap-4">
-              <FormField id={id + '-name'} label={t('name')}>
-                {(field) => <Input {...field} name="name" required maxLength={80} />}
-              </FormField>
-              {(
-                [
-                  { name: 'jurisdiction', options: jurisdictions },
-                  { name: 'industry', options: industries },
-                  { name: 'legalForm', options: legalForms },
-                ] as const
-              ).map(({ name, options }) => (
-                <FormField key={name} id={id + name} label={t(name)}>
-                  {(field) => (
-                    <Select {...field} name={name}>
-                      {options.map((option) => (
-                        <option key={option} value={option}>
-                          {t(option)}
-                        </option>
-                      ))}
-                    </Select>
-                  )}
+          session.access
+            .resolveAccessScope(session.target())
+            .some((row) => row.roleId === 'owner') && (
+            <Dialog
+              responsive
+              open={open}
+              onOpenChange={(value) => {
+                setOpen(value);
+                setError(undefined);
+              }}
+              title={t('add')}
+              description={t('formDescription')}
+              closeLabel={shell('close')}
+              trigger={
+                <Button>
+                  <Plus aria-hidden="true" />
+                  {t('add')}
+                </Button>
+              }
+            >
+              <form onSubmit={submit} className="grid gap-4">
+                <FormField id={id + '-name'} label={t('name')}>
+                  {(field) => <Input {...field} name="name" required maxLength={80} />}
                 </FormField>
-              ))}
-              {error && <FormError>{t(error)}</FormError>}
-              <Button type="submit">{t('add')}</Button>
-            </form>
-          </Dialog>
+                {(
+                  [
+                    { name: 'jurisdiction', options: jurisdictions },
+                    { name: 'industry', options: industries },
+                    { name: 'legalForm', options: legalForms },
+                  ] as const
+                ).map(({ name, options }) => (
+                  <FormField key={name} id={id + name} label={t(name)}>
+                    {(field) => (
+                      <Select {...field} name={name}>
+                        {options.map((option) => (
+                          <option key={option} value={option}>
+                            {t(option)}
+                          </option>
+                        ))}
+                      </Select>
+                    )}
+                  </FormField>
+                ))}
+                {error && <FormError>{t(error)}</FormError>}
+                <Button type="submit">{t('add')}</Button>
+              </form>
+            </Dialog>
+          )
         }
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -91,10 +100,17 @@ export function CompaniesPage() {
               <h2 className="min-w-0 break-words font-semibold">{item.name}</h2>
             </div>
             <dl className="grid gap-2 text-sm">
+              {session.access.getAccessibleRegistrations(item.id).map((registration) => (
+                <div key={registration.id} className="flex flex-wrap justify-between gap-x-2">
+                  <dt className="text-muted-foreground">{t('jurisdiction')}</dt>
+                  <dd>
+                    {registration.name || t(registration.jurisdiction)} ·{' '}
+                    {t(registration.jurisdiction === 'pmr' ? 'prb' : 'mdl')}
+                  </dd>
+                </div>
+              ))}
               {(
                 [
-                  { label: 'jurisdiction', value: item.jurisdiction },
-                  { label: 'currency', value: item.jurisdiction === 'pmr' ? 'prb' : 'mdl' },
                   { label: 'industry', value: item.industry },
                   { label: 'legalForm', value: item.legalForm },
                   { label: 'status', value: item.status },

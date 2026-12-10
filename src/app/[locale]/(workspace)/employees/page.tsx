@@ -1,2 +1,5 @@
-import { ModulePlaceholder } from '@/components/layout/ModulePlaceholder';
-export default function Page() { return <ModulePlaceholder module="employees"/>; }
+import { UsersPage } from '@/features/access-management/components/UsersPage';
+
+export default function Page() {
+  return <UsersPage />;
+}

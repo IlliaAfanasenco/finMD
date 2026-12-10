@@ -24,7 +24,7 @@ const positions = {
 };
 
 type DialogProps = {
-  trigger: ReactElement;
+  trigger?: ReactElement;
   title: string;
   description: string;
   closeLabel: string;
@@ -67,7 +67,7 @@ function DialogSurface({
 }: DialogProps & { position: keyof typeof positions }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
+      {trigger && <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>}
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className={backdrop} />
         <DialogPrimitive.Content

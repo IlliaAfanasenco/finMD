@@ -11,6 +11,12 @@
 - Never invent legal rules or submit real tax forms without verified requirements, review and authorization. AI/OCR suggestions must be reviewed; deterministic engines own calculations.
 - Run lint, typecheck, tests and build before claiming readiness. Document unresolved checks. Commit and push only with separate authorization. Keep secrets and actual taxpayer data out of changes.
 
+## Demo identity and permissions
+
+- Use the permission resolver for module visibility and scoped business reads and operations. Check persisted mutations and exports at the operation boundary. Derive resource ownership from existing entities and verify registration and period.
+- Use company and registration memberships for access and keep platform permissions independent. Profile switching is demo identity selection. Never use a workspace view or a profile label as a permission.
+- See [access architecture](docs/access-control-architecture.md) and [Phase 11 requirements](docs/backend-auth-requirements.md).
+
 ## Regulatory data
 
 - Treat PMR and MOLDOVA as independent regulatory jurisdictions. Resolve obligations from an explicit company registration, regime, taxpayer category, reporting period and effective rule version. A company can have registrations in both jurisdictions. Address and currency are insufficient to determine applicable law.

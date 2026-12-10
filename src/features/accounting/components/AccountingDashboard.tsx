@@ -137,6 +137,6 @@ export function AccountingDashboard({
 
 export function DashboardAccountingPanel() {
   const session = useAccounting();
-  if (!session.finance.ready) return null;
+  if (!session.finance.ready || !session.scope) return null;
   return <AccountingDashboard session={session} compact />;
 }

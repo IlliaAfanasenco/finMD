@@ -101,14 +101,18 @@ function DocumentsWorkspace({ session, upload }: { session: FinanceSession; uplo
         description={session.company.name}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link
-              href="/regulatory-library"
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
-            >
-              <BookOpen aria-hidden="true" className="size-4" />
-              {t('library')}
-            </Link>
-            <DocumentUploadDialog key={String(upload)} initialOpen={upload} />
+            {session.canInCompany('regulatory.read') && (
+              <Link
+                href="/regulatory-library"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
+              >
+                <BookOpen aria-hidden="true" className="size-4" />
+                {t('library')}
+              </Link>
+            )}
+            {session.canInCompany('documents.upload') && (
+              <DocumentUploadDialog key={String(upload)} initialOpen={upload} />
+            )}
           </div>
         }
       />

@@ -200,25 +200,27 @@ function FinanceOverview({ session }: { session: FinanceSession }) {
         </p>
       )}
       {resetState === 'error' && <FormError>{t('storage')}</FormError>}
-      <div>
-        <AlertDialog
-          trigger={<Button variant="outline">{t('reset')}</Button>}
-          title={t('reset')}
-          description={t('resetHint')}
-          cancelLabel={t('cancel')}
-          confirmLabel={t('reset')}
-          onConfirm={async () => {
-            try {
-              await session.reset();
-              setAccount('');
-              setRegistration('');
-              setResetState('saved');
-            } catch {
-              setResetState('error');
-            }
-          }}
-        />
-      </div>
+      {session.canCompany('settings.manage') && (
+        <div>
+          <AlertDialog
+            trigger={<Button variant="outline">{t('reset')}</Button>}
+            title={t('reset')}
+            description={t('resetHint')}
+            cancelLabel={t('cancel')}
+            confirmLabel={t('reset')}
+            onConfirm={async () => {
+              try {
+                await session.reset();
+                setAccount('');
+                setRegistration('');
+                setResetState('saved');
+              } catch {
+                setResetState('error');
+              }
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

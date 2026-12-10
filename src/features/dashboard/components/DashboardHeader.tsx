@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Headers';
 import { QuickActions } from '@/features/quick-actions/components/QuickActions';
 import { useUserPreferences } from '@/features/user-profile/user-preferences';
+import { useFinance } from '@/features/finance/use-finance';
 import { financialCsv, downloadFinancialCsv } from '../services/dashboard-csv';
 import { periodOptions, type PeriodSelection } from '../services/periods';
 import type { DashboardSnapshot } from '../types/dashboard.types';
@@ -36,8 +37,10 @@ export function DashboardHeader({
   const { displayName } = useUserPreferences();
   const { date } = useFinanceFormat();
   const range = snapshot?.period.current;
+  const session = useFinance();
   function exportFile() {
-    if (!snapshot) return;
+    if (!snapshot || !session.authorize('finance.export', session.target(), 'finance.export'))
+      return;
     const headings = [
       t('csv.company'),
       t('csv.companyId'),
@@ -65,6 +68,7 @@ export function DashboardHeader({
             <Button
               variant="outline"
               className="px-3 sm:px-4"
+              hidden={!session.canCompany('finance.export')}
               onClick={exportFile}
               disabled={!snapshot}
             >

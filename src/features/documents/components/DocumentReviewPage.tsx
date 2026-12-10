@@ -81,6 +81,9 @@ function Review({ document, session }: { document: BusinessDocument; session: Fi
     registrationId: document.registrationId,
     jurisdiction: document.jurisdiction,
   };
+  const target = session.target(document.registrationId, document.id, document.ownerId);
+  const review = session.access.can('documents.review', target);
+  const archive = session.access.can('documents.archive', target);
   const lastChange = document.activity.at(-1)?.id;
 
   async function perform(
@@ -120,7 +123,11 @@ function Review({ document, session }: { document: BusinessDocument; session: Fi
 
   async function update(command: Parameters<DocumentService['update']>[2]) {
     return perform(async () => {
-      await service.update(scope, document, command, session.actor);
+      const permission = command.action === 'archive' ? 'documents.archive' : 'documents.review';
+      await service.update(scope, document, command, session.actor, () =>
+        session.authorize(permission, target, 'documents.' + command.action),
+      );
+      session.log('documents.' + command.action, target, document.id);
       await publishDocuments();
     });
   }
@@ -208,7 +215,7 @@ function Review({ document, session }: { document: BusinessDocument; session: Fi
             <Button
               variant="outline"
               aria-pressed={document.favorite}
-              disabled={busy}
+              disabled={busy || !review}
               onClick={() => void update({ action: 'favorite' })}
             >
               <Star aria-hidden="true" className={document.favorite ? 'fill-current' : undefined} />
@@ -216,13 +223,13 @@ function Review({ document, session }: { document: BusinessDocument; session: Fi
             </Button>
             <Button
               variant="outline"
-              disabled={busy}
+              disabled={busy || !archive}
               onClick={() => void update({ action: 'archive' })}
             >
               <Archive aria-hidden="true" />
               {t(document.archived ? 'restore' : 'archive')}
             </Button>
-            {!document.archived && (
+            {!document.archived && review && session.access.can('documents.upload', target) && (
               <DocumentUploadDialog
                 previous={document}
                 trigger={<Button variant="outline">{t('addVersion')}</Button>}
@@ -271,7 +278,7 @@ function Review({ document, session }: { document: BusinessDocument; session: Fi
           id="document-original"
           className={cn('grid min-w-0 gap-4', pane !== 'original' && 'hidden lg:grid')}
         >
-          <DocumentViewer key={version?.id ?? document.id} version={version} />
+          <DocumentViewer key={version?.id ?? document.id} version={version} document={document} />
           <DocumentVersionHistory document={document} selected={version?.id} select={showVersion} />
           <DocumentActivityTimeline document={document} audit={session.workspace.state.audit} />
         </div>
@@ -280,7 +287,7 @@ function Review({ document, session }: { document: BusinessDocument; session: Fi
             key={(version?.id ?? document.id) + ':' + (lastChange ?? '')}
             document={document}
             parties={relations.parties}
-            busy={busy}
+            busy={busy || !review}
             save={(metadata, action) =>
               update({ action, metadata, partyIds: relations.parties.map(({ id }) => id) })
             }
@@ -288,7 +295,7 @@ function Review({ document, session }: { document: BusinessDocument; session: Fi
           <LinkedTransactionsPanel
             document={document}
             relations={relations}
-            busy={busy}
+            busy={busy || !review}
             onLink={({ entity, id, attach }) => {
               const row = relations[entity].find((item) => item.id === id);
               if (row)

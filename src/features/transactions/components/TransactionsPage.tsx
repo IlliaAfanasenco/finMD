@@ -166,6 +166,18 @@ function Journal({
     );
   }
   function exportRows() {
+    const selectedRows = module === 'transactions' ? chosen : rows;
+    if (
+      !selectedRows.length ||
+      !selectedRows.every((row) =>
+        session.authorize(
+          'finance.export',
+          session.target(row.registrationId, row.id),
+          'finance.export',
+        ),
+      )
+    )
+      return;
     const headings = [
       t('company'),
       t('registration'),
@@ -185,7 +197,7 @@ function Journal({
       t('amount'),
       t('currency'),
     ];
-    const csv = transactionCsv(headings, module === 'transactions' ? chosen : rows, (row) => [
+    const csv = transactionCsv(headings, selectedRows, (row) => [
       company.name,
       row.registrationId,
       row.date,
@@ -319,7 +331,7 @@ function Journal({
         description={company.name}
         actions={
           <div className="flex flex-wrap gap-2">
-            {module === 'transactions' && (
+            {module === 'transactions' && session.canInCompany('finance.create') && (
               <Button variant="outline" onClick={() => show({ mode: 'new', transfer: true })}>
                 {t('transfer')}
               </Button>
@@ -332,10 +344,12 @@ function Journal({
               description={company.name}
               closeLabel={shell('close')}
               trigger={
-                <Button>
-                  <Plus aria-hidden="true" />
-                  {t('newOperation')}
-                </Button>
+                session.canInCompany('finance.create') ? (
+                  <Button>
+                    <Plus aria-hidden="true" />
+                    {t('newOperation')}
+                  </Button>
+                ) : undefined
               }
             >
               {editor?.mode === 'details' && active ? (
@@ -399,27 +413,37 @@ function Journal({
                     ]}
                   />
                   <div className="flex flex-wrap gap-2">
-                    {active.status !== 'cancelled' && (
-                      <Button onClick={() => show({ mode: 'edit', id: active.id })}>
-                        {t('edit')}
+                    {active.status !== 'cancelled' &&
+                      session.access.can(
+                        'finance.update',
+                        session.target(active.registrationId, active.id),
+                      ) && (
+                        <Button onClick={() => show({ mode: 'edit', id: active.id })}>
+                          {t('edit')}
+                        </Button>
+                      )}
+                    {session.canInCompany('finance.create') && (
+                      <Button
+                        variant="outline"
+                        onClick={() => show({ mode: 'duplicate', id: active.id })}
+                      >
+                        {t('duplicate')}
                       </Button>
                     )}
-                    <Button
-                      variant="outline"
-                      onClick={() => show({ mode: 'duplicate', id: active.id })}
-                    >
-                      {t('duplicate')}
-                    </Button>
-                    {active.status !== 'cancelled' && (
-                      <AlertDialog
-                        trigger={<Button variant="destructive">{t('void')}</Button>}
-                        title={t('void')}
-                        description={t('voidHint')}
-                        cancelLabel={t('cancel')}
-                        confirmLabel={t('void')}
-                        onConfirm={() => void voidRecord(active)}
-                      />
-                    )}
+                    {active.status !== 'cancelled' &&
+                      session.access.can(
+                        'finance.archive',
+                        session.target(active.registrationId, active.id),
+                      ) && (
+                        <AlertDialog
+                          trigger={<Button variant="destructive">{t('void')}</Button>}
+                          title={t('void')}
+                          description={t('voidHint')}
+                          cancelLabel={t('cancel')}
+                          confirmLabel={t('void')}
+                          onConfirm={() => void voidRecord(active)}
+                        />
+                      )}
                   </div>
                   {error && (
                     <FormError>{t(error === 'duplicate' ? 'duplicateNumber' : error)}</FormError>
@@ -470,6 +494,7 @@ function Journal({
           <Button
             variant="outline"
             disabled={module === 'transactions' ? !chosen.length : !rows.length}
+            hidden={!session.canInCompany('finance.export')}
             onClick={exportRows}
           >
             <Download aria-hidden="true" />

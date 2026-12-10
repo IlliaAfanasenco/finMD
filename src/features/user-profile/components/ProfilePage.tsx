@@ -11,7 +11,6 @@ import { FormField } from '@/components/forms/Fields';
 import { LocaleSwitcher } from '@/components/navigation/LocaleSwitcher';
 import { ThemeSwitcher } from '@/components/navigation/ThemeSwitcher';
 import {
-  demoEmail,
   setDemoSignedOut,
   saveDisplayName,
   userInitials,
@@ -50,7 +49,8 @@ function AccountForm({ displayName }: { displayName: string }) {
 
 export function ProfilePage({ section }: { section: 'profile' | 'account' | 'security' }) {
   const t = useTranslations('Profile');
-  const { displayName } = useUserPreferences();
+  const access = useTranslations('Access');
+  const { displayName, profile } = useUserPreferences();
   return (
     <div className="grid max-w-2xl gap-5">
       <PageHeader title={t(section)} description={t('demo')} />
@@ -60,8 +60,10 @@ export function ProfilePage({ section }: { section: 'profile' | 'account' | 'sec
             <Avatar label={displayName} initials={userInitials(displayName)} />
             <div className="min-w-0 break-words">
               <h2 className="font-semibold">{displayName}</h2>
-              <p className="text-sm text-muted-foreground">{demoEmail}</p>
-              <p className="text-sm text-muted-foreground">{t('role')}</p>
+              <p className="text-sm text-muted-foreground">{profile?.email}</p>
+              <p className="text-sm text-muted-foreground">
+                {profile?.workspace ? access(`role.${profile.workspace}`) : null}
+              </p>
             </div>
           </div>
         )}

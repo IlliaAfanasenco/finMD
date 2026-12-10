@@ -270,6 +270,7 @@ export function JournalEntriesPage({
       )}
       <div>
         <ExportCsv
+          period={period}
           name={opening ? 'opening-balances' : 'journal'}
           headers={[
             ...headings,

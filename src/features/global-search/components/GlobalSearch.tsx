@@ -15,6 +15,7 @@ import { navigation } from '@/config/navigation';
 import { selectCompany, useCompanies } from '@/features/companies/company-context';
 import { documentHref } from '@/features/documents/model';
 import { useFinance } from '@/features/finance/use-finance';
+import { routeAllowed } from '@/features/access-management/route-access';
 import { useRouter } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { searchEntries, searchGroups, type SearchEntry } from '../search.service';
@@ -32,8 +33,8 @@ export function GlobalSearch() {
   const locale = useLocale();
   const router = useRouter();
   const { companies, company } = useCompanies();
-  const { workspace } = useFinance();
-  const recents = useRecentSearches(company.id);
+  const { workspace, access, canInCompany } = useFinance();
+  const recents = useRecentSearches(access.userId + ':' + company.id);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(-1);
@@ -61,26 +62,30 @@ export function GlobalSearch() {
 
   const entries: SearchEntry[] = open
     ? [
-        ...navigation.map(({ key, href }) => ({
-          id: key,
-          href,
-          title: nav(key),
-          group: 'sections' as const,
-        })),
+        ...navigation
+          .filter(({ href }) => routeAllowed(href, canInCompany))
+          .map(({ key, href }) => ({
+            id: key,
+            href,
+            title: nav(key),
+            group: 'sections' as const,
+          })),
         ...accountingSections
-          .filter((name) => name !== 'overview')
+          .filter((name) => name !== 'overview' && canInCompany('accounting.read'))
           .map((name): SearchEntry => ({
             id: 'accounting:' + name,
             href: accountingHref(name),
             title: accounting(`sections.${name}`),
             group: 'sections',
           })),
-        ...reportingSections.map((section): SearchEntry => ({
-          id: 'reporting:' + section,
-          group: 'sections',
-          title: reporting(`sections.${section}`),
-          href: reportingHref(section),
-        })),
+        ...reportingSections
+          .filter(() => canInCompany('reporting.read'))
+          .map((section): SearchEntry => ({
+            id: 'reporting:' + section,
+            group: 'sections',
+            title: reporting(`sections.${section}`),
+            href: reportingHref(section),
+          })),
         ...reportingState.reports
           .filter((row) => row.context.companyId === company.id)
           .map((row): SearchEntry => ({
@@ -165,7 +170,7 @@ export function GlobalSearch() {
     }
     const result = results[index];
     if (!result) return;
-    rememberSearch(company.id, query);
+    rememberSearch(access.userId + ':' + company.id, query);
     if (result.companyId) selectCompany(result.companyId);
     setOpen(false);
     updateQuery('');

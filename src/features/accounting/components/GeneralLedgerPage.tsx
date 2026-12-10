@@ -87,6 +87,7 @@ export function GeneralLedgerPage({
           </Select>
         </Field>
         <ExportCsv
+          period={period}
           name="general-ledger"
           headers={[t('account'), t('currency'), ...headers]}
           rows={movements.map(({ entry, line }) => [

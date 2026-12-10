@@ -154,6 +154,7 @@ export type Payment = z.infer<typeof paymentSchema>;
 export type AuditEvent = z.infer<typeof auditSchema>;
 export type Currency = z.infer<typeof currency>;
 export type DocumentReference = {
+  ownerId?: string;
   id: string;
   companyId: string;
   title: string;

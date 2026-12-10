@@ -192,6 +192,10 @@ function ReportEditor({
   const issues = saved && !dirty ? validateReport(context, saved, period) : [];
   const target = report && event ? { id: report.id, expected: event.id } : undefined;
   const status = event?.status ?? 'notStarted';
+  const scope = session.finance.target(period.registrationId, report?.id, undefined, period.id);
+  const allow = (
+    permission: 'reporting.create' | 'reporting.review' | 'reporting.approve' | 'reporting.export',
+  ) => session.finance.access.can(permission, scope);
 
   function autofill() {
     const result = mapTrialBalance(session.accountingState, period, session.sources);
@@ -278,10 +282,16 @@ function ReportEditor({
             </Field>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={!dirty || actions.busy || (!!saved && !reason.trim())}>
+            <Button
+              type="submit"
+              disabled={
+                !allow('reporting.create') || !dirty || actions.busy || (!!saved && !reason.trim())
+              }
+            >
               {saved ? t('saveVersion') : t('saveDraft')}
             </Button>
             {target &&
+              allow('reporting.review') &&
               ['draft', 'validated', 'missingData', 'validationFailed'].includes(status) && (
                 <Button
                   variant="outline"
@@ -291,7 +301,7 @@ function ReportEditor({
                   {t('validate')}
                 </Button>
               )}
-            {target && status === 'validated' && (
+            {target && allow('reporting.review') && status === 'validated' && (
               <Button
                 variant="outline"
                 disabled={dirty || actions.busy}
@@ -300,7 +310,7 @@ function ReportEditor({
                 {t('requestReview')}
               </Button>
             )}
-            {target && status === 'requiresReview' && (
+            {target && allow('reporting.approve') && status === 'requiresReview' && (
               <Button
                 variant="outline"
                 disabled={dirty || actions.busy}
@@ -310,6 +320,7 @@ function ReportEditor({
               </Button>
             )}
             {target &&
+              allow('reporting.export') &&
               ['internallyApproved', 'exported'].includes(status) &&
               (['csv', 'json'] as const).map((format) => (
                 <Button

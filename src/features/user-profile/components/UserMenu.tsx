@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { DropdownMenu } from '@/components/ui/DropdownMenu';
 import { useRouter } from '@/i18n/navigation';
-import { demoEmail, setDemoSignedOut, userInitials, useUserPreferences } from '../user-preferences';
+import { setDemoSignedOut, userInitials, useUserPreferences } from '../user-preferences';
 
 export function UserMenu() {
   const t = useTranslations('Profile');
   const router = useRouter();
-  const { displayName } = useUserPreferences();
+  const access = useTranslations('Access');
+  const { displayName, profile } = useUserPreferences();
   const destinations = [
     { id: 'profile', href: '/profile' },
     { id: 'account', href: '/profile/account' },
@@ -27,11 +28,14 @@ export function UserMenu() {
       heading={
         <>
           <p className="break-words font-semibold">{displayName}</p>
-          <p className="break-all text-xs text-muted-foreground">{demoEmail}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{t('role')}</p>
+          <p className="break-all text-xs text-muted-foreground">{profile?.email}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {profile?.workspace ? access(`role.${profile.workspace}`) : null}
+          </p>
         </>
       }
       items={[
+        { id: 'switch', label: access('switcher'), onSelect: () => router.push('/access') },
         ...destinations.map(({ id, href }) => ({
           id,
           label: t(id),

@@ -3,7 +3,7 @@
 import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown } from 'lucide-react';
-import type { NavigationGroup } from '@/config/navigation';
+import type { NavigationGroup, NavigationItem } from '@/config/navigation';
 import { cn } from '@/lib/utils';
 import { SidebarItem } from './SidebarItem';
 
@@ -15,7 +15,7 @@ export function SidebarGroup({
   onToggle,
   onNavigate,
 }: {
-  group: NavigationGroup;
+  group: { key: NavigationGroup['key']; items: readonly NavigationItem[] };
   compact: boolean;
   pathname: string;
   expanded: boolean;

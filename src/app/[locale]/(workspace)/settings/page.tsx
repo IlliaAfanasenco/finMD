@@ -1,2 +1,5 @@
-import { ModulePlaceholder } from '@/components/layout/ModulePlaceholder';
-export default function Page() { return <ModulePlaceholder module="settings"/>; }
+import { SettingsPage } from '@/features/access-management/components/SettingsPage';
+
+export default function Page() {
+  return <SettingsPage />;
+}

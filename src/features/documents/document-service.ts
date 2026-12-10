@@ -35,6 +35,9 @@ export class DocumentService {
     signal: AbortSignal;
     progress: (value: number) => void;
     previous?: BusinessDocument;
+    ownerId?: string;
+    intent?: 'receipt' | 'review';
+    authorize?: () => boolean;
   }) {
     const { file, scope, actor, signal, progress, previous } = input;
     const { version, bytes } = await prepareFile(file, signal, progress);
@@ -43,6 +46,7 @@ export class DocumentService {
     progress(90);
     const result = await this.repository.commit(
       (rows) => {
+        if (input.authorize && !input.authorize()) throw new DocumentError('denied');
         const duplicate = rows.find(
           (row) =>
             sameScope(row, scope) &&
@@ -66,20 +70,29 @@ export class DocumentService {
           };
         }
         const title = file.name.trim().slice(0, 200);
-        const category = new DocumentClassificationService().suggest(job) ?? 'file';
+        const category =
+          input.intent === 'receipt'
+            ? 'receipt'
+            : (new DocumentClassificationService().suggest(job) ?? 'file');
         const metadata = metadataSchema.safeParse({ ...emptyMetadata, title, category });
         if (!metadata.success) throw new DocumentError('invalid');
         return {
           ...scope,
           id,
           uploadedAt: version.addedAt,
+          ownerId: input.ownerId,
           metadata: metadata.data,
           processing,
-          status,
+          status: input.intent === 'review' && status !== 'invalid' ? 'review' : status,
           archived: false,
           favorite: false,
           versions: [version],
-          activity: [event('uploaded', actor)],
+          activity: [
+            event('uploaded', actor),
+            ...(input.intent === 'review' && status !== 'invalid'
+              ? [event('reviewed', actor)]
+              : []),
+          ],
         };
       },
       { id: version.id, bytes },
@@ -96,8 +109,10 @@ export class DocumentService {
       | { action: ReviewAction; metadata: Metadata; partyIds: readonly string[] }
       | { action: 'archive' | 'favorite' },
     actor: string,
+    authorize?: () => boolean,
   ) {
     return this.repository.commit((rows) => {
+      if (authorize && !authorize()) throw new DocumentError('denied');
       const current = this.current(rows, scope, previous);
       const append = (...types: ActivityType[]) => [
         ...current.activity,
@@ -169,6 +184,8 @@ export function mergeDocuments(
               {
                 ...scope,
                 id: row.id,
+                ownerId: row.ownerId,
+                registrationId: row.registrationId ?? scope.registrationId,
                 uploadedAt: row.date + 'T12:00:00.000Z',
                 metadata: {
                   ...emptyMetadata,
@@ -203,6 +220,7 @@ export function projectDocuments(
   return rows.map((row): WorkspaceRecord => ({
     id: row.id,
     companyId: row.companyId,
+    ownerId: row.ownerId,
     kind: 'document',
     title: row.metadata.title,
     registrationId: row.registrationId,

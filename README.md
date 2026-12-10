@@ -73,6 +73,12 @@ pnpm dev
 - [Учебный сценарий](docs/report-builder.md)
 - [Вопросы для PMR](docs/pmr-regulatory-questions.md) · [Вопросы для MOLDOVA](docs/moldova-regulatory-questions.md)
 
+## Пользователи и доступ · Phase 09
+
+[Демопрофили и рабочие пространства](docs/user-roles-and-permissions.md) · [Модель](docs/identity-data-model.md) · [Матрица](docs/permission-matrix.md) · [Архитектура проверок](docs/access-control-architecture.md) · [Рабочее пространство бухгалтеров](docs/accountant-workspace.md) · [Аудит](docs/audit-log-policy.md) · [Требования Phase 11](docs/backend-auth-requirements.md)
+
+Откройте `/ru/dashboard` для смены демопрофиля. Управление доступом находится в `/ru/users`, сравнение ролей — в `/ru/roles`, журнал — в `/ru/audit-log`, администрирование — в `/ru/platform-admin`. Все права проверяются в границах браузерной демонстрации.
+
 ## Нормативная база
 
 Начальный каталог хранится в [regulatory-data/pmr](regulatory-data/pmr/) и [regulatory-data/moldova](regulatory-data/moldova/). Для каждого контура есть свой реестр официальных источников, редакции документов и статусы проверки. Применимость правил определяется по регистрации и периоду. Одна компания может иметь регистрации в обоих контурах.
@@ -87,7 +93,7 @@ pnpm dev
 pnpm lint
 pnpm typecheck
 pnpm test
-pnpm build
+pnpm build --webpack
 ```
 
 Локальные браузерные проверки выполнялись в Chromium через Playwright. Production-сборка `pnpm build` использует webpack (`next build --webpack`): Turbopack запускает PostCSS в дочерних процессах, которые подключаются к нему через loopback TCP, а в изолированных средах сборки (например, Northflank) это соединение блокируется. `pnpm dev` по-прежнему использует Turbopack. `pnpm start` слушает `0.0.0.0` и порт из переменной `PORT` (по умолчанию 3000). Поведение нативной клавиатуры и безопасных зон на физическом iPhone требует отдельной проверки.

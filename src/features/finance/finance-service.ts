@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Permission } from '@/domain/access/permissions';
 import { invoiceBalance, invoiceTotal, paymentAmount } from '@/domain/finance/calculations';
 import {
   accountSchema,
@@ -33,7 +34,8 @@ export type FinanceError =
   | 'paymentLimit'
   | 'exchange'
   | 'opening'
-  | 'storage';
+  | 'storage'
+  | 'denied';
 type Command = {
   entity: FinanceEntity;
   value: unknown;
@@ -42,7 +44,13 @@ type Command = {
   documentLink?: { id: string; attach: boolean };
   draftDocumentId?: string;
 };
-type Context = { actor: string; at: string; id: () => string; today: string };
+type Context = {
+  actor: string;
+  at: string;
+  id: () => string;
+  today: string;
+  authorize?: (permission: Permission, registrationId?: string, resourceId?: string) => boolean;
+};
 export interface FinanceRepository {
   update(change: (edits: FinanceState) => FinanceState): Promise<void>;
 }
@@ -198,6 +206,52 @@ export function changeFinance(
   const base = parsed.data;
   requireValid(base.companyId === company.id, 'ownership');
   const previous = state[entity].find((item) => item.id === base.id);
+  const registration = (item: typeof base) =>
+    'registrationId' in item ? (item.registrationId ?? workspace.primaryId) : workspace.primaryId;
+  if (context.authorize) {
+    const authorize = context.authorize;
+    const requireAccess = (permission: Permission, item = base) =>
+      requireValid(authorize(permission, registration(item), item.id), 'denied');
+    if (entity === 'registrations') {
+      requireValid(authorize('settings.manage'), 'denied');
+    } else {
+      const action = previous ? 'finance.update' : 'finance.create';
+      requireAccess(action);
+      if (previous && registration(previous) !== registration(base))
+        requireAccess(action, previous);
+      if (
+        ('status' in base && base.status === 'posted') ||
+        ('state' in base && base.state === 'issued')
+      )
+        requireAccess('finance.confirm');
+      if (
+        ('archived' in base &&
+          base.archived !== (previous && 'archived' in previous ? previous.archived : false)) ||
+        ('status' in base && base.status === 'cancelled') ||
+        ('state' in base && base.state === 'cancelled')
+      )
+        requireAccess('finance.archive', previous ?? base);
+      const oldLinks = previous && 'documentIds' in previous ? previous.documentIds : [];
+      const newLinks = 'documentIds' in base ? base.documentIds : [];
+      const changedLinks = command.documentLink
+        ? [command.documentLink.id]
+        : [
+            ...oldLinks.filter((id) => !newLinks.includes(id)),
+            ...newLinks.filter((id) => !oldLinks.includes(id)),
+          ];
+      for (const id of changedLinks)
+        requireValid(authorize('documents.review', registration(base), id), 'denied');
+      if ('accountId' in base) {
+        const ids = new Set([base.accountId, base.transfer?.destinationId]);
+        for (const row of state.accounts.filter(({ id }) => ids.has(id)))
+          requireAccess('finance.read', row);
+      }
+      if ('partyId' in base && base.partyId) {
+        const party = state.parties.find(({ id }) => id === base.partyId);
+        if (party) requireAccess('finance.read', party);
+      }
+    }
+  }
   const audit: AuditEvent[] = [];
   function record(
     action: AuditEvent['action'],

@@ -54,7 +54,10 @@ export const navigationGroups = [
   {
     key: 'management',
     items: [
-      { key: 'employees', href: '/employees', icon: Users },
+      { key: 'employees', href: '/users', icon: Users },
+      { key: 'roles', href: '/roles', icon: Shield },
+      { key: 'auditLog', href: '/audit-log', icon: List },
+      { key: 'platformAdmin', href: '/platform-admin', icon: SlidersHorizontal },
       { key: 'tasks', href: '/tasks', icon: ListTodo },
     ],
   },

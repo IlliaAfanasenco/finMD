@@ -7,17 +7,25 @@ import { useAccountingState } from '@/features/accounting/use-accounting';
 import { createDemoStore, isStringArray } from '@/lib/demo-store';
 import { useFinance } from '@/features/finance/use-finance';
 import { documentHref } from '@/features/documents/model';
+import { routeAllowed } from '@/features/access-management/route-access';
+import { getActiveUserId } from '@/features/access-management/access-session';
 import { getNotifications, type WorkspaceNotification } from './notification.service';
 
 const store = createDemoStore<string[]>('read-notifications', [], isStringArray);
 
 export function markNotificationsRead(ids: readonly string[]) {
-  store.update((previous) => [...new Set([...previous, ...ids])]);
+  store.update((previous) => [
+    ...new Set([...previous, ...ids.map((id) => getActiveUserId() + ':' + id)]),
+  ]);
 }
 
 export function useNotifications(companyId: string) {
-  const readIds = store.useValue();
   const session = useFinance();
+  const prefix = session.access.userId + ':';
+  const readIds = store
+    .useValue()
+    .filter((id) => id.startsWith(prefix))
+    .map((id) => id.slice(prefix.length));
   const state = useAccountingState();
   const reporting = useReportingState();
   const updates = session.documents
@@ -97,7 +105,12 @@ export function useNotifications(companyId: string) {
       b.createdAt.localeCompare(a.createdAt),
     ),
     ...getNotifications(companyId).filter(
-      ({ category }) => category !== 'documents' && category !== 'reports' && category !== 'taxes',
+      ({ category, href }) =>
+        session.canCompany('finance.read') &&
+        category !== 'documents' &&
+        category !== 'reports' &&
+        category !== 'taxes' &&
+        routeAllowed(href, session.canInCompany),
     ),
   ];
   return { items, readIds, unread: items.filter((item) => !readIds.includes(item.id)).length };

@@ -10,6 +10,8 @@ import { AccountingError } from '@/domain/accounting/validation';
 import { type AccountingCommand } from '@/domain/accounting/service';
 import type { AccountingPeriod } from '@/domain/accounting/model';
 import { Link } from '@/i18n/navigation';
+import { useFinance } from '@/features/finance/use-finance';
+import { AccessError } from '@/features/access-management/access-session';
 import { csvText, downloadCsv } from '@/lib/csv';
 import { formatMoney } from '@/lib/financial-format';
 import { accountingHref, type AccountingSection } from '../navigation';
@@ -123,19 +125,25 @@ export function useAccountingMoney(currency: string) {
 
 export function ExportCsv({
   name,
+  period,
   headers,
   rows,
 }: {
   name: string;
+  period: { registrationId: string; id: string };
   headers: readonly string[];
   rows: readonly (readonly (string | bigint)[])[];
 }) {
   const t = useTranslations('Accounting');
+  const finance = useFinance();
+  const scope = finance.target(period.registrationId, undefined, undefined, period.id);
+  if (!finance.access.can('accounting.export', scope)) return null;
   return (
     <Button
       variant="outline"
       type="button"
-      onClick={() =>
+      onClick={() => {
+        if (!finance.authorize('accounting.export', scope, 'accounting.export')) return;
         downloadCsv(
           '\uFEFF' +
             [headers, ...rows]
@@ -146,8 +154,8 @@ export function ExportCsv({
               )
               .join('\r\n'),
           name + '.csv',
-        )
-      }
+        );
+      }}
     >
       <Download aria-hidden="true" />
       {t('export')}
@@ -156,7 +164,7 @@ export function ExportCsv({
 }
 
 export function useAccountingAction(session: AccountingSession) {
-  const [notice, setNotice] = useState<{ issue?: AccountingError['issue'] }>();
+  const [notice, setNotice] = useState<{ issue?: AccountingError['issue'] | 'denied' }>();
   const [busy, setBusy] = useState(false);
   async function run(command: AccountingCommand, success?: () => void) {
     if (busy) return;
@@ -167,7 +175,14 @@ export function useAccountingAction(session: AccountingSession) {
       setNotice({});
       success?.();
     } catch (error) {
-      setNotice({ issue: error instanceof AccountingError ? error.issue : 'storage' });
+      setNotice({
+        issue:
+          error instanceof AccessError
+            ? 'denied'
+            : error instanceof AccountingError
+              ? error.issue
+              : 'storage',
+      });
     } finally {
       setBusy(false);
     }
@@ -181,10 +196,11 @@ export function ActionNotice({
   notice: ReturnType<typeof useAccountingAction>['notice'];
 }) {
   const t = useTranslations('Accounting');
+  const access = useTranslations('Access');
   if (!notice) return null;
   return notice.issue ? (
     <p role="alert" className="rounded-md bg-error-surface px-3 py-2 text-sm text-error">
-      {t(`errors.${notice.issue}`)}
+      {notice.issue === 'denied' ? access('denied') : t(`errors.${notice.issue}`)}
     </p>
   ) : (
     <p role="status" className="rounded-md bg-muted px-3 py-2 text-sm">

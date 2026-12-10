@@ -176,8 +176,10 @@ export function DocumentUploader({
   session,
   previous,
   onVersion,
+  intent,
 }: {
   session: FinanceSession;
+  intent?: 'receipt' | 'review';
   previous?: BusinessDocument;
   onVersion?: () => void;
 }) {
@@ -191,7 +193,9 @@ export function DocumentUploader({
   const pending = useRef(new Map<string, AbortController>());
   const locked = useRef(false);
   const registration = session.workspace.state.registrations.find(
-    ({ id }) => id === registrationId,
+    ({ id }) =>
+      id === registrationId &&
+      session.access.can('documents.upload', session.target(id, previous?.id, previous?.ownerId)),
   );
   const busy = rows.some(({ status }) => status === 'queued' || status === 'uploading');
   const complete = previous && rows.some(({ status }) => status === 'done');
@@ -231,10 +235,25 @@ export function DocumentUploader({
               scope: row.scope,
               actor: session.actor,
               previous,
+              ownerId: session.access.userId,
+              intent,
+              authorize: () =>
+                session.authorize(
+                  'documents.upload',
+                  session.target(row.scope.registrationId, previous?.id, previous?.ownerId),
+                  'documents.upload',
+                ) &&
+                (!previous ||
+                  session.authorize(
+                    'documents.review',
+                    session.target(row.scope.registrationId, previous.id, previous.ownerId),
+                    'documents.version',
+                  )),
               signal: controller.signal,
               progress: (progress) => patch(row.id, { progress }),
             });
           const saved = await (previous ? withDocumentLock(previous.id, upload) : upload());
+          session.log('documents.upload', session.target(saved.registrationId, saved.id), saved.id);
           await publishDocuments();
           patch(row.id, { status: 'done', documentId: saved.id });
           onVersion?.();
@@ -252,6 +271,14 @@ export function DocumentUploader({
 
   function add(files: File[]) {
     if (locked.current || !registration || !files.length) return;
+    if (
+      !session.authorize(
+        'documents.upload',
+        session.target(registrationId, previous?.id, previous?.ownerId),
+        'documents.upload',
+      )
+    )
+      return;
     const scope = {
       companyId: session.company.id,
       registrationId,
@@ -282,11 +309,13 @@ export function DocumentUploader({
             disabled={busy}
             onChange={(event) => setRegistration(event.target.value)}
           >
-            {session.workspace.state.registrations.map((item) => (
-              <option key={item.id} value={item.id}>
-                {labels.registration(item)}
-              </option>
-            ))}
+            {session.workspace.state.registrations
+              .filter(({ id }) => session.access.can('documents.upload', session.target(id)))
+              .map((item) => (
+                <option key={item.id} value={item.id}>
+                  {labels.registration(item)}
+                </option>
+              ))}
           </Select>
         </label>
       )}
@@ -325,16 +354,19 @@ export function DocumentUploadDialog({
   trigger,
   onVersion,
   initialOpen,
+  intent,
 }: {
   previous?: BusinessDocument;
   trigger?: ReactElement;
   onVersion?: () => void;
   initialOpen?: boolean;
+  intent?: 'receipt' | 'review';
 }) {
   const t = useTranslations('Documents');
   const close = useTranslations('Shell')('close');
   const session = useFinance();
   const [open, setOpen] = useState(initialOpen ?? false);
+  if (!session.canInCompany('documents.upload')) return null;
   return (
     <Dialog
       responsive
@@ -356,6 +388,7 @@ export function DocumentUploadDialog({
         key={session.company.id}
         session={session}
         previous={previous}
+        intent={intent}
         onVersion={onVersion}
       />
     </Dialog>

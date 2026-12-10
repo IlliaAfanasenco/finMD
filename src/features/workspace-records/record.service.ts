@@ -26,6 +26,7 @@ export const recordKinds = [
 export type RecordKind = (typeof recordKinds)[number];
 export type WorkspaceRecordKind = RecordKind | 'transfer';
 export type WorkspaceRecord = {
+  ownerId?: string;
   id: string;
   companyId: string;
   kind: WorkspaceRecordKind;

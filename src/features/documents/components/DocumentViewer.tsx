@@ -8,12 +8,28 @@ import { Card } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Overlays';
 import { FormError } from '@/components/forms/Fields';
 import { browserDocumentRepository } from '../storage';
-import type { DocumentVersion } from '../model';
+import { useFinance } from '@/features/finance/use-finance';
+import { checkAccess } from '@/features/access-management/access-session';
+import { readDirectory } from '@/features/companies/company-context';
+import { resourceTarget } from '@/domain/access/targets';
+import type { BusinessDocument, DocumentVersion } from '../model';
 import { PdfPreview } from './PdfPreview';
 
 type Original = { file: Blob; url: string };
 
-export function DocumentViewer({ version }: { version?: DocumentVersion }) {
+export function DocumentViewer({
+  version,
+  document,
+}: {
+  version?: DocumentVersion;
+  document: BusinessDocument;
+}) {
+  const { access, authorize, target } = useFinance();
+  const scope = target(document.registrationId, document.id, document.ownerId);
+  const download = access.can('documents.download', scope);
+  const { userId } = access;
+  const { id, companyId, registrationId, ownerId } = document;
+  const readPermission = access.can('documents.read', scope) ? 'documents.read' : 'documents.own';
   const t = useTranslations('Documents');
   const close = useTranslations('Shell')('close');
   const format = useFormatter();
@@ -31,6 +47,16 @@ export function DocumentViewer({ version }: { version?: DocumentVersion }) {
 
   useEffect(() => {
     if (!versionId) return;
+    if (
+      !checkAccess(
+        readDirectory(),
+        userId,
+        readPermission,
+        resourceTarget(companyId, registrationId, id, ownerId),
+        'documents.preview',
+      )
+    )
+      return;
     let active = true;
     let url: string | undefined;
     void browserDocumentRepository
@@ -51,7 +77,7 @@ export function DocumentViewer({ version }: { version?: DocumentVersion }) {
       active = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [versionId]);
+  }, [versionId, readPermission, companyId, registrationId, id, ownerId, userId]);
 
   function fullScreen() {
     if (surface.current?.requestFullscreen) {
@@ -119,14 +145,20 @@ export function DocumentViewer({ version }: { version?: DocumentVersion }) {
                   </IconButton>
                 </>
               )}
-              <a
-                href={original.url}
-                download={version.originalName}
-                className="inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-muted"
-              >
-                <Download aria-hidden="true" className="size-4" />
-                {t('download')}
-              </a>
+              {download && (
+                <a
+                  onClick={(event) => {
+                    if (!authorize('documents.download', scope, 'documents.download', document.id))
+                      event.preventDefault();
+                  }}
+                  href={original.url}
+                  download={version.originalName}
+                  className="inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-muted"
+                >
+                  <Download aria-hidden="true" className="size-4" />
+                  {t('download')}
+                </a>
+              )}
             </div>
           )}
         </div>

@@ -80,6 +80,7 @@ export type DocumentVersion = {
 };
 export type DocumentActivity = { id: string; type: ActivityType; at: string; actor: string };
 export type BusinessDocument = DocumentScope & {
+  ownerId?: string;
   id: string;
   metadata: Metadata;
   uploadedAt: string;
@@ -102,7 +103,8 @@ export type DocumentErrorCode =
   | 'ownership'
   | 'locked'
   | 'stale'
-  | 'opening';
+  | 'opening'
+  | 'denied';
 export class DocumentError extends Error {
   constructor(
     readonly code: DocumentErrorCode,

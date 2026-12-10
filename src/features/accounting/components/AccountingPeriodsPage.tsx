@@ -23,33 +23,41 @@ export function AccountingPeriodsPage({ session }: { session: AccountingSession 
   const action = useAccountingAction(session);
   const start = firstOfMonth(session.finance.today);
   const end = addDays(firstOfMonth(session.finance.today, 1), -1);
+  const allowCreate =
+    session.scope &&
+    session.finance.access.can(
+      'accounting.create',
+      session.finance.target(session.scope.registrationId),
+    );
   return (
     <div className="grid gap-4">
       <ActionNotice notice={action.notice} />
-      <Card>
-        <form
-          className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const form = new FormData(event.currentTarget);
-            void action.run({
-              type: 'createPeriod',
-              start: String(form.get('start')),
-              end: String(form.get('end')),
-            });
-          }}
-        >
-          <Field label={t('start')}>
-            <DatePicker required name="start" defaultValue={start} />
-          </Field>
-          <Field label={t('end')}>
-            <DatePicker required name="end" defaultValue={end} />
-          </Field>
-          <Button type="submit" disabled={action.busy}>
-            {t('createPeriod')}
-          </Button>
-        </form>
-      </Card>
+      {allowCreate && (
+        <Card>
+          <form
+            className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              void action.run({
+                type: 'createPeriod',
+                start: String(form.get('start')),
+                end: String(form.get('end')),
+              });
+            }}
+          >
+            <Field label={t('start')}>
+              <DatePicker required name="start" defaultValue={start} />
+            </Field>
+            <Field label={t('end')}>
+              <DatePicker required name="end" defaultValue={end} />
+            </Field>
+            <Button type="submit" disabled={action.busy}>
+              {t('createPeriod')}
+            </Button>
+          </form>
+        </Card>
+      )}
       <AccountingTable
         label={t('sections.periods')}
         headers={[t('start'), t('end'), t('status'), t('chartVersion'), t('action')]}
@@ -148,7 +156,17 @@ export function PeriodClosingPage({
               </li>
             ))}
           </ol>
-          <fieldset disabled={!writeable || action.busy} className="grid gap-3 text-sm">
+          <fieldset
+            disabled={
+              !writeable ||
+              action.busy ||
+              !session.finance.access.can(
+                'periods.close',
+                session.finance.target(period.registrationId, undefined, undefined, period.id),
+              )
+            }
+            className="grid gap-3 text-sm"
+          >
             <legend className="pb-2 font-semibold">{t('manualReview')}</legend>
             {checkItems.map((key) => (
               <label key={key} className="flex items-center gap-2">
@@ -194,7 +212,17 @@ export function PeriodClosingPage({
           </p>
           <div className="flex flex-wrap gap-2">
             {period.status === 'open' && (
-              <Button disabled={!writeable || action.busy} onClick={() => update('review')}>
+              <Button
+                disabled={
+                  !writeable ||
+                  action.busy ||
+                  !session.finance.access.can(
+                    'periods.close',
+                    session.finance.target(period.registrationId, undefined, undefined, period.id),
+                  )
+                }
+                onClick={() => update('review')}
+              >
                 {t('beginReview')}
               </Button>
             )}
@@ -208,7 +236,19 @@ export function PeriodClosingPage({
                 </Button>
                 <Button
                   variant="outline"
-                  disabled={!writeable || action.busy}
+                  disabled={
+                    !writeable ||
+                    action.busy ||
+                    !session.finance.access.can(
+                      'periods.close',
+                      session.finance.target(
+                        period.registrationId,
+                        undefined,
+                        undefined,
+                        period.id,
+                      ),
+                    )
+                  }
                   onClick={() => update('open')}
                 >
                   {t('backToOpen')}
@@ -218,7 +258,21 @@ export function PeriodClosingPage({
             {period.status === 'ready' && (
               <>
                 <Button
-                  disabled={action.busy || !documentsReady || !data.ready || earlierOpen}
+                  disabled={
+                    action.busy ||
+                    !documentsReady ||
+                    !data.ready ||
+                    earlierOpen ||
+                    !session.finance.access.can(
+                      'periods.close',
+                      session.finance.target(
+                        period.registrationId,
+                        undefined,
+                        undefined,
+                        period.id,
+                      ),
+                    )
+                  }
                   onClick={() => update('closed')}
                 >
                   {t('closePeriod')}
@@ -229,30 +283,34 @@ export function PeriodClosingPage({
               </>
             )}
           </div>
-          {period.status === 'closed' && (
-            <form
-              className="grid gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                update('open', reason);
-              }}
-            >
-              <Field label={t('reason')}>
-                <Textarea
-                  required
-                  maxLength={2000}
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-              </Field>
-              <div>
-                <Button type="submit" disabled={action.busy || laterClosed || !reason.trim()}>
-                  {t('reopen')}
-                </Button>
-              </div>
-              {laterClosed && <p className="text-sm text-muted-foreground">{t('laterClosed')}</p>}
-            </form>
-          )}
+          {period.status === 'closed' &&
+            session.finance.access.can(
+              'periods.reopen',
+              session.finance.target(period.registrationId, undefined, undefined, period.id),
+            ) && (
+              <form
+                className="grid gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  update('open', reason);
+                }}
+              >
+                <Field label={t('reason')}>
+                  <Textarea
+                    required
+                    maxLength={2000}
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                </Field>
+                <div>
+                  <Button type="submit" disabled={action.busy || laterClosed || !reason.trim()}>
+                    {t('reopen')}
+                  </Button>
+                </div>
+                {laterClosed && <p className="text-sm text-muted-foreground">{t('laterClosed')}</p>}
+              </form>
+            )}
         </Card>
       </div>
       <Card>

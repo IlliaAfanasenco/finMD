@@ -36,6 +36,16 @@ export function QuickActions({
   const shell = useTranslations('Shell');
   const finance = useFinance();
   const { company } = finance;
+  const allowedKinds = recordKinds.filter((kind) =>
+    finance.canInCompany(
+      kind === 'document'
+        ? 'documents.upload'
+        : kind === 'task'
+          ? 'tasks.create'
+          : 'finance.create',
+    ),
+  );
+  const report = includeReport && finance.canInCompany('reporting.create');
   const id = useId();
   const [open, setOpen] = useState(false);
   const [financialRecord, setFinancialRecord] = useState<{ id: string; href: string }>();
@@ -62,11 +72,21 @@ export function QuickActions({
       localDate(new Date()),
     );
     if (next.record) {
-      saveRecord(next.record);
+      if (
+        !saveRecord(
+          next.record,
+          finance.directory,
+          finance.access.userId,
+          finance.workspace.primaryId,
+        )
+      )
+        return;
     }
     setResult(next);
   }
 
+  if (initialKind ? !allowedKinds.includes(initialKind) : !allowedKinds.length && !report)
+    return null;
   return (
     <Dialog
       responsive
@@ -156,7 +176,7 @@ export function QuickActions({
         </form>
       ) : (
         <ul className="grid gap-1">
-          {recordKinds.map((item) => (
+          {allowedKinds.map((item) => (
             <li key={item}>
               <Button
                 variant="ghost"
@@ -168,7 +188,7 @@ export function QuickActions({
               </Button>
             </li>
           ))}
-          {includeReport && (
+          {report && (
             <li>
               <Link
                 href="/reports"

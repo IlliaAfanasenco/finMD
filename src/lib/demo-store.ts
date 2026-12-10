@@ -43,6 +43,7 @@ export function createDemoStore<T>(
   }
 
   return {
+    read: getSnapshot,
     useValue: () => useSyncExternalStore(subscribe, getSnapshot, () => initial),
     update(updater: (value: T) => T) {
       const next = updater(getSnapshot());

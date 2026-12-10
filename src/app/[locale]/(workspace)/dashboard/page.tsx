@@ -1,2 +1,5 @@
-import { DashboardPage } from '@/features/dashboard/components/DashboardPage';
-export default function Page() { return <DashboardPage />; }
+import { RoleWorkspace } from '@/features/access-management/components/RoleWorkspace';
+
+export default function Page() {
+  return <RoleWorkspace />;
+}

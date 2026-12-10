@@ -1,7 +1,7 @@
-import { csvText } from '@/lib/csv';
+import { csvText, demoWatermark } from '@/lib/csv';
 import { reportFieldIds, type ReportDraft, type ReportSnapshot } from './model';
 
-export const demoWatermark = 'DEMO — NOT FOR OFFICIAL SUBMISSION';
+export { demoWatermark };
 export type DemoExportFormat = 'csv' | 'json';
 export type OfficialExportAdapter = {
   format: 'pdf' | 'xlsx' | 'xml' | (string & {});

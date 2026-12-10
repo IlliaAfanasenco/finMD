@@ -22,8 +22,9 @@ export function CompanyMark({ company }: { company: Company }) {
 
 export function CompanySwitcher() {
   const t = useTranslations('Companies');
-  const { companies, company } = useCompanies();
+  const { companies, company, access } = useCompanies();
   const [open, setOpen] = useState(false);
+  if (!company.id) return null;
   return (
     <Popover
       open={open}
@@ -58,7 +59,10 @@ export function CompanySwitcher() {
               <span className="min-w-0 flex-1 truncate">
                 {item.name}
                 <span className="block truncate text-xs font-normal text-muted-foreground">
-                  {t(item.jurisdiction)} · {t(item.jurisdiction === 'pmr' ? 'prb' : 'mdl')}
+                  {access
+                    .getAccessibleRegistrations(item.id)
+                    .map(({ jurisdiction }) => t(jurisdiction))
+                    .join(' · ')}
                 </span>
               </span>
               {item.id === company.id && <Check aria-hidden="true" />}

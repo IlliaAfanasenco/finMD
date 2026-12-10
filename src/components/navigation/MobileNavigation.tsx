@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { financeNavigation, mobileDestinations, pathIsActive } from '@/config/navigation';
 import { QuickActions } from '@/features/quick-actions/components/QuickActions';
 import { Link, usePathname } from '@/i18n/navigation';
+import { useFinance } from '@/features/finance/use-finance';
+import { routeAllowed } from '@/features/access-management/route-access';
 import { cn } from '@/lib/utils';
 import { MobileMenu } from './MobileMenu';
 
@@ -13,11 +15,13 @@ const itemClass =
 
 export function MobileNavigation() {
   const t = useTranslations('Mobile');
+  const { canInCompany } = useFinance();
   const pathname = usePathname();
   const currentFinance = financeNavigation.some(({ href }) => pathIsActive(pathname, href));
 
   function destination(key: keyof typeof mobileDestinations) {
     const { href, icon: Icon } = mobileDestinations[key];
+    if (!routeAllowed(href, canInCompany)) return null;
     const active = pathname === href || (key === 'financeOverview' && currentFinance);
     return (
       <Link
@@ -36,7 +40,7 @@ export function MobileNavigation() {
       aria-label={t('label')}
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card ps-[max(0.25rem,env(safe-area-inset-left))] pe-[max(0.25rem,env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <div className="mx-auto grid max-w-xl grid-cols-5 gap-0.5">
+      <div className="mx-auto flex max-w-xl gap-0.5 [&>*]:flex-1">
         {destination('dashboard')}
         {destination('financeOverview')}
         <QuickActions

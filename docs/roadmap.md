@@ -6,11 +6,11 @@
 4. Dashboard: demo summaries, charts, activity and tasks.
 5. Financial modules: transactions, counterparties, invoices, bank operations.
 6. Documents: uploads (mock), metadata, preview, OCR review UI.
-7. Taxes / reporting / calendar: demo workflows, no invented rules.
-8. User roles: entrepreneur, accountant, platform admin; inspector concept only if authorized.
-9. Frontend testing: real device and Playwright coverage.
-10. Backend: PostgreSQL, Prisma, auth, tenant isolation, storage, audit, backups.
-11. Accounting / tax / reporting engines: exact amounts and versioned jurisdiction rules, validated by domain experts.
+7. Accounting: teaching ledgers and period closing.
+8. Taxes / reporting / calendar: demo workflows, with legal calculations and filing gated by verified requirements.
+9. User roles and permissions: scoped demo members, invitations, access audit and role workspaces. See [Phase 09](user-roles-and-permissions.md).
+10. Frontend testing: real devices and broader Playwright coverage.
+11. Backend: PostgreSQL, Prisma, auth, tenant isolation, storage, audit, backups. See [authorization requirements](backend-auth-requirements.md).
 12. AI/OCR and government integrations: subject to feasibility, legal review and authorization; pilot program.
 
 ## Deferred decisions

@@ -78,6 +78,7 @@ export function TrialBalancePage({
           </Select>
         </Field>
         <ExportCsv
+          period={period}
           name="trial-balance"
           headers={[...titles, t('currency')]}
           rows={rows.map((row) => [

@@ -4,6 +4,8 @@ import { Boxes } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { navigationGroups, utilityNavigation } from '@/config/navigation';
+import { useFinance } from '@/features/finance/use-finance';
+import { routeAllowed } from '@/features/access-management/route-access';
 import { cn } from '@/lib/utils';
 import { SidebarGroup } from './SidebarGroup';
 import { SidebarItem } from './SidebarItem';
@@ -21,6 +23,14 @@ export function Sidebar({
   const t = useTranslations('Shell');
   const pathname = usePathname();
   const state = useSidebarState();
+  const { canInCompany } = useFinance();
+  const groups = navigationGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => routeAllowed(item.href, canInCompany)),
+    }))
+    .filter((group) => group.items.length);
+  const utilities = utilityNavigation.filter((item) => routeAllowed(item.href, canInCompany));
   const compact = state.compact && !mobile;
   return (
     <div className={cn('flex min-h-0 flex-col', mobile ? 'gap-2' : 'h-full bg-card')}>
@@ -53,7 +63,7 @@ export function Sidebar({
           compact && 'gap-1.5',
         )}
       >
-        {navigationGroups.map((group) => (
+        {groups.map((group) => (
           <SidebarGroup
             key={group.key}
             group={group}
@@ -65,7 +75,7 @@ export function Sidebar({
           />
         ))}
         {mobile &&
-          utilityNavigation.map((item) => (
+          utilities.map((item) => (
             <SidebarItem key={item.key} item={item} pathname={pathname} onNavigate={onNavigate} />
           ))}
       </nav>
@@ -74,12 +84,12 @@ export function Sidebar({
           <SidebarCollapseButton compact onToggle={toggleSidebar} />
         </div>
       )}
-      {!mobile && !compact && (
+      {!mobile && !compact && canInCompany('settings.manage') && (
         <div className="shrink-0 border-t border-border px-3 py-2">
           <SidebarItem item={utilityNavigation[5]} pathname={pathname} />
         </div>
       )}
-      {!mobile && compact && (
+      {!mobile && compact && canInCompany('settings.manage') && (
         <div className="px-2 pb-2">
           <SidebarItem item={utilityNavigation[5]} pathname={pathname} compact />
         </div>
