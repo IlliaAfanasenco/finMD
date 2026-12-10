@@ -137,7 +137,13 @@ export function PeriodClosingPage({
               >
                 {t(`checks.${key}`)}
                 <strong className={data.checks[key] ? 'text-foreground' : 'text-error'}>
-                  {t(data.checks[key] ? 'passed' : 'blocked')}
+                  {t(
+                    !data.applicableChecks[key]
+                      ? 'notApplicable'
+                      : data.checks[key]
+                        ? 'passed'
+                        : 'blocked',
+                  )}
                 </strong>
               </li>
             ))}
@@ -153,7 +159,7 @@ export function PeriodClosingPage({
                     void action.run({
                       type: 'checklist',
                       periodId: period.id,
-                      checks: { ...period.checks, [key]: e.target.checked },
+                      checks: { [key]: e.target.checked },
                     })
                   }
                 />

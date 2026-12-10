@@ -86,6 +86,16 @@ export const documents = [
     },
     observedOn,
     {
+      'omf146-copy': {
+        referenceUrl: 'https://www.legis.md/cautare/downloadpdf/130801',
+        originalUrl: 'https://www.legis.md/cautare/downloadpdf/130801',
+        status: 'pending-review',
+        notes:
+          'Реестр показывает приказ с изменениями № 146/2013, перечень СНС и методические указания. Для текста стандартов используется отдельная копия Минфина.',
+        adoptedOn: '2013-08-06',
+        publishedOn: '2013-08-16',
+        revisionAsOf: '2013-10-18',
+      },
       'mf-copy': {
         referenceUrl: 'https://mf.gov.md/ro/contabilitate-%C8%99i-audit/acte-legislative',
         originalUrl:
@@ -131,6 +141,16 @@ export const documents = [
         notes:
           'Исторический текст с переходными положениями OMF166/2013. В источниках отдельно указаны публикации приказа и приложения.',
         adoptedOn: '2013-08-06',
+      },
+      'omf111-copy': {
+        referenceUrl: 'https://www.legis.md/cautare/downloadpdf/130818',
+        originalUrl: 'https://www.legis.md/cautare/downloadpdf/130818',
+        status: 'pending-review',
+        notes:
+          'Государственный реестр указывает OMF111/2021 и дату действия 17.09.2021. PDF фиксирует ссылку на приложение. Прямая загрузка 10.12.2026 вернула HTTP 403.',
+        adoptedOn: '2013-08-06',
+        revisionAsOf: '2021-09-17',
+        effectiveFrom: '2021-09-17',
       },
       'mf-copy': {
         referenceUrl: 'https://mf.gov.md/ro/contabilitate-%C8%99i-audit/acte-legislative',

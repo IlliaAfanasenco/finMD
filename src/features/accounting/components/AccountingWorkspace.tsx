@@ -163,6 +163,7 @@ export function AccountingWorkspace({ section }: { section: AccountingSection })
         <Field label={t('registration')}>
           <Select
             value={registration}
+            disabled={!finance.ready}
             onChange={(e) => {
               selectAccountingContext(finance.company.id, e.target.value);
               router.push(accountingHref(section, { registration: e.target.value }));
@@ -176,26 +177,34 @@ export function AccountingWorkspace({ section }: { section: AccountingSection })
             ))}
           </Select>
         </Field>
-        <Field label={t('period')}>
-          <Select
-            value={period?.id ?? ''}
-            disabled={!periods.length}
-            onChange={(e) => {
-              selectAccountingContext(finance.company.id, registration, e.target.value);
-              router.push(accountingHref(section, { registration, period: e.target.value }));
-            }}
-          >
-            {!periods.length && <option value="">{t('select')}</option>}
-            {periods.map((row) => (
-              <option key={row.id} value={row.id}>
-                {row.start} → {row.end} · {t(`periodStatuses.${row.status}`)}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <div className="relative min-w-0">
+          <Field label={t('period')}>
+            <Select
+              value={period?.id ?? ''}
+              disabled={!finance.ready || !periods.length}
+              onChange={(e) => {
+                selectAccountingContext(finance.company.id, registration, e.target.value);
+                router.push(accountingHref(section, { registration, period: e.target.value }));
+              }}
+            >
+              {!periods.length && <option value="">{t('select')}</option>}
+              {periods.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.start === row.end ? row.start : row.start + ' → ' + row.end}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {period && (
+            <span className="pointer-events-none absolute right-0 top-0 text-right text-xs leading-5 text-muted-foreground">
+              {t(`periodStatuses.${period.status}`)}
+            </span>
+          )}
+        </div>
         <Field label={t('workspaceMode')}>
           <Select
             value={mode}
+            disabled={!finance.ready}
             onChange={(e) => {
               const next = e.target.value === 'entrepreneur' ? 'entrepreneur' : 'accountant';
               setMode(next);
@@ -211,6 +220,7 @@ export function AccountingWorkspace({ section }: { section: AccountingSection })
         <Field label={t('sectionNavigation')}>
           <Select
             value={section}
+            disabled={!finance.ready}
             onChange={(event) => {
               const selected = sections.find((name) => name === event.target.value);
               if (selected) router.push(accountingHref(selected, query));

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Select } from '@/components/forms/Controls';
 import { entryKinds, type AccountingPeriod } from '@/domain/accounting/model';
 import { buildRegisters } from '@/domain/accounting/registers';
+import { transactionTypes } from '@/domain/finance/model';
 import { minor } from '@/domain/finance/money';
 import type { AccountingSession } from '../use-accounting';
 import {
@@ -29,10 +30,22 @@ export function GeneralLedgerPage({
   const t = useTranslations('Accounting');
   const money = useAccountingMoney(period.currency);
   const [selected, setSelected] = useState(account);
-  const [kind, setKind] = useState('');
+  const finance = useTranslations('Finance');
+  const [operation, setOperation] = useState('');
   const { registers } = buildRegisters(session.state, period);
   const row = registers.find(({ account }) => account.id === selected) ?? registers[0];
-  const movements = row?.movements.filter(({ entry }) => !kind || entry.kind === kind) ?? [];
+  const transactions = new Map(
+    session.sources.transactions.map((transaction) => [transaction.id, transaction]),
+  );
+  const movements =
+    row?.movements.filter(({ entry }) => {
+      const source = entry.transactionId ? transactions.get(entry.transactionId) : undefined;
+      return (
+        !operation ||
+        operation === 'entry:' + entry.kind ||
+        (source && operation === 'finance:' + source.type)
+      );
+    }) ?? [];
   const headers = [
     t('postingDate'),
     t('memo'),
@@ -54,14 +67,23 @@ export function GeneralLedgerPage({
             ))}
           </Select>
         </Field>
-        <Field label={t('kind')}>
-          <Select value={kind} onChange={(e) => setKind(e.target.value)}>
+        <Field label={t('operationType')}>
+          <Select value={operation} onChange={(e) => setOperation(e.target.value)}>
             <option value="">{t('all')}</option>
-            {entryKinds.map((value) => (
-              <option key={value} value={value}>
-                {t(`kinds.${value}`)}
-              </option>
-            ))}
+            <optgroup label={t('kind')}>
+              {entryKinds.map((value) => (
+                <option key={value} value={'entry:' + value}>
+                  {t(`kinds.${value}`)}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={t('transactions')}>
+              {transactionTypes.map((value) => (
+                <option key={value} value={'finance:' + value}>
+                  {finance(value)}
+                </option>
+              ))}
+            </optgroup>
           </Select>
         </Field>
         <ExportCsv
@@ -112,8 +134,7 @@ export function GeneralLedgerPage({
             <td>
               {entry.transactionId ? (
                 <SourceLink kind="transactions" id={entry.transactionId}>
-                  {session.sources.transactions.find((item) => item.id === entry.transactionId)
-                    ?.number ?? entry.transactionId}
+                  {transactions.get(entry.transactionId)?.number ?? entry.transactionId}
                 </SourceLink>
               ) : (
                 '—'

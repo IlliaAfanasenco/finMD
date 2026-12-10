@@ -1101,6 +1101,8 @@
     "start": "Start date",
     "end": "End date",
     "closingHint": "Use this internal training checklist to review and close the period.",
+    "notApplicable": "Not applicable",
+    "operationType": "Operation type",
     "checklist": "Closing checklist",
     "passed": "Complete",
     "blocked": "Pending",

@@ -48,6 +48,64 @@ export const accountingDocuments = [
   ),
   catalogDocument<'PMR'>(
     {
+      id: 'PMR:chart-amendments-1205-2024',
+      jurisdiction,
+      sourceId: 'PMR:justice-publication',
+      issuingAuthority: economy,
+      originalLanguage,
+      title:
+        'О внесении изменений и дополнений в Приказ Министерства экономического развития Приднестровской Молдавской Республики от 19 октября 2011 года № 182 «Об утверждении Плана счетов бухгалтерского учета финансово-хозяйственной деятельности организаций и Инструкции по применению счетов бухгалтерского учета»',
+      number: '1205',
+      category: 'accounting-standards',
+      type: 'regulation',
+      taxpayerCategories: null,
+      relatedDocumentIds: ['PMR:chart-of-accounts'],
+    },
+    '2026-12-10',
+    {
+      publication: {
+        referenceUrl:
+          'https://www.minjust.org/web.nsf/All/publication2%21OpenDocument%26Start%3D2.12%26Count%3D200%26Expand%3D3.1',
+        originalUrl: null,
+        status: 'discovered',
+        adoptedOn: '2024-12-05',
+        publishedOn: '2024-12-24',
+        notes:
+          'Индекс официального опубликования Минюста, запись 2024002567. Дата действия и официальный файл с приложениями требуют сверки.',
+      },
+    },
+  ),
+  catalogDocument<'PMR'>(
+    {
+      id: 'PMR:chart-amendments-125-2026',
+      jurisdiction,
+      sourceId: 'PMR:justice-publication',
+      issuingAuthority: economy,
+      originalLanguage,
+      title:
+        'О внесении изменений в Приказ Министерства экономического развития Приднестровской Молдавской Республики от 19 октября 2011 года № 182 «Об утверждении Плана счетов бухгалтерского учета финансово-хозяйственной деятельности организаций и Инструкции по применению счетов бухгалтерского учета»',
+      number: '125',
+      category: 'accounting-standards',
+      type: 'regulation',
+      taxpayerCategories: null,
+      relatedDocumentIds: ['PMR:chart-of-accounts', 'PMR:chart-amendments-1205-2024'],
+    },
+    '2026-12-10',
+    {
+      publication: {
+        referenceUrl:
+          'https://minjust.org/oo/Publication.nsf/9306298df912e905c2258221004d4624/4f11680c4768e55dc2258dae002d9f4f%21OpenDocument',
+        originalUrl: null,
+        status: 'unavailable',
+        adoptedOn: '2026-02-13',
+        publishedOn: '2026-03-02',
+        notes:
+          'Дата приказа указана в официальном индексе, дата публикации — в индексации карточки. Прямой запрос 10.12.2026 истёк по тайм-ауту. Текст и дата действия требуют подтверждения.',
+      },
+    },
+  ),
+  catalogDocument<'PMR'>(
+    {
       id: 'PMR:accounting-standard-1',
       jurisdiction,
       sourceId,

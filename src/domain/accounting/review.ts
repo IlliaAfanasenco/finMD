@@ -20,7 +20,7 @@ export function overview(
   period: AccountingPeriod,
   sources: AccountingSources,
 ) {
-  const relevant = activeEntries(state, period);
+  const relevant = activeEntries(state, period).filter((row) => row.postingDate <= period.end);
   const entries = relevant.filter((row) => row.periodId === period.id);
   const drafts = entries.filter((row) => row.status !== 'posted');
   const posted = entries.filter((row) => row.status === 'posted');
@@ -38,9 +38,10 @@ export function overview(
     ...transactions.flatMap((row) => row.documentIds),
     ...entries.flatMap((row) => row.documentIds),
   ]);
-  const documents = documentsFor(sources, period).filter(
-    (row) => (documentIds.has(row.id) || inPeriod(row.date, period)) && row.status !== 'processed',
+  const periodDocuments = documentsFor(sources, period).filter(
+    (row) => documentIds.has(row.id) || inPeriod(row.date, period),
   );
+  const documents = periodDocuments.filter((row) => row.status !== 'processed');
   const matches = state.reconciliations.filter(
     (row) => row.periodId === period.id && inScope(row, period),
   );
@@ -90,6 +91,15 @@ export function overview(
     ...period.checks,
   };
   return {
+    applicableChecks: {
+      documentsDone: periodDocuments.length > 0,
+      financeReviewed: transactions.length > 0,
+      queueEmpty: transactions.some((row) => row.status === 'posted'),
+      draftsReviewed: true,
+      balanced: true,
+      sourcesValid: posted.some((row) => row.transactionId || row.documentIds.length),
+      reconciliationDone: transactions.some((row) => row.status === 'posted'),
+    },
     entries,
     drafts,
     posted,
@@ -120,8 +130,12 @@ export function confirmedMatch(
       inScope(row, period) &&
       row.status === 'posted' &&
       row.kind !== 'reversal' &&
+      row.postingDate <= period.end &&
       row.transactionId === match.transactionId &&
-      !isReversed(activeEntries(state, period), row.id),
+      !isReversed(
+        activeEntries(state, period).filter((entry) => entry.postingDate <= period.end),
+        row.id,
+      ),
   );
   const invoice = sources.invoices.find(
     (row) =>

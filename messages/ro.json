@@ -1101,6 +1101,8 @@
     "start": "Data începerii",
     "end": "Data încheierii",
     "closingHint": "Parcurge lista internă de verificare înainte de închiderea perioadei de instruire.",
+    "notApplicable": "Nu se aplică",
+    "operationType": "Tipul operațiunii",
     "checklist": "Lista de verificare pentru închidere",
     "passed": "Finalizat",
     "blocked": "În așteptare",

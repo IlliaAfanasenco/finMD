@@ -324,6 +324,60 @@ describe('training accounting', () => {
     f.post(input);
   });
 
+  it('keeps a closed period reconciled when a later period contains the reversal', () => {
+    const sources = { ...baseSources, transactions: [transaction], documents: [sourceDoc] };
+    const f = fixture(sources);
+    const id = f.post({
+      ...input,
+      kind: 'primary',
+      transactionId: transaction.id,
+      documentIds: [sourceDoc.id],
+    });
+    f.run({
+      type: 'reconcile',
+      periodId: f.periodId,
+      values: {
+        status: 'matched',
+        bankReference: '',
+        transactionId: transaction.id,
+        entryId: id,
+        documentId: sourceDoc.id,
+        note: 'Checked supporting record',
+      },
+    });
+    f.run({ type: 'periodStatus', periodId: f.periodId, status: 'review' });
+    f.run({ type: 'checklist', periodId: f.periodId, checks: { balancesReviewed: true } });
+    f.run({ type: 'checklist', periodId: f.periodId, checks: { questionsReviewed: true } });
+    f.run({ type: 'periodStatus', periodId: f.periodId, status: 'ready' });
+    f.run({ type: 'periodStatus', periodId: f.periodId, status: 'closed' });
+    f.run({ type: 'createPeriod', start: '2026-02-01', end: '2026-02-28' });
+    const later = f.state.periods.find((period) => period.start === '2026-02-01');
+    expect(later).toBeDefined();
+    if (!later) throw new Error('Expected subsequent period');
+    f.run({
+      type: 'reverse',
+      periodId: later.id,
+      id,
+      postingDate: later.start,
+      memo: 'Reverse after closing',
+    });
+    const reversal = f.state.entries.at(-1)?.id ?? '';
+    f.run({ type: 'checkEntry', id: reversal, periodId: later.id });
+    f.run({ type: 'postEntry', id: reversal, periodId: later.id });
+    expect(overview(f.state, f.period, sources)).toMatchObject({
+      queue: [],
+      unreconciled: [],
+      postedIssues: [],
+      ready: true,
+    });
+    expect(buildRegisters(f.state, f.period).total).toMatchObject({ debit: 30n, closeDebit: 30n });
+    expect(buildRegisters(f.state, later).total).toMatchObject({
+      openDebit: 30n,
+      credit: 30n,
+      closeDebit: 0n,
+    });
+  });
+
   it('isolates companies, multiple registrations, jurisdictions and currencies', () => {
     const f = fixture();
     const id = f.post(input);

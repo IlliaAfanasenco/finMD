@@ -42,7 +42,7 @@ type ReconciliationValues = z.input<typeof reconciliationInput>;
 export type AccountingCommand =
   | { type: 'createPeriod'; start: string; end: string }
   | { type: 'periodStatus'; periodId: string; status: AccountingPeriod['status']; reason?: string }
-  | { type: 'checklist'; periodId: string; checks: ClosingChecklist }
+  | { type: 'checklist'; periodId: string; checks: Partial<ClosingChecklist> }
   | { type: 'saveEntry'; periodId: string; id?: string; values: EntryInput }
   | { type: 'checkEntry' | 'postEntry' | 'voidEntry'; periodId: string; id: string }
   | { type: 'reverse'; periodId: string; id: string; postingDate: string; memo: string }
@@ -180,7 +180,7 @@ export function applyAccounting(
     'locked',
   );
   if (command.type === 'checklist')
-    return putPeriod({ ...period, checks: command.checks }, 'checklist');
+    return putPeriod({ ...period, checks: { ...period.checks, ...command.checks } }, 'checklist');
 
   function saveEntry(
     next: JournalEntry,
