@@ -368,3 +368,124 @@ describe('Phase 05 financial data', () => {
     expect(Object.keys(en.Finance).sort()).toEqual(Object.keys(ru.Finance).sort());
   });
 });
+
+describe('Phase 10 finance regressions', () => {
+  it('attributes each transfer leg to its account registration in a registration-filtered view', () => {
+    const f = fixture();
+    const transfer = tx('scoped-transfer', {
+      type: 'transfer',
+      direction: 'expense',
+      amount: '100.00',
+      transfer: {
+        destinationId: 'foreign',
+        destinationAmount: '80.00',
+        rate: '0.8',
+        source: 'Synthetic',
+      },
+    });
+    const edits = {
+      ...f.state(),
+      accounts: f
+        .state()
+        .accounts.map((row) =>
+          row.id === 'foreign' ? { ...row, registrationId: 'secondary' } : row,
+        ),
+      transactions: [transfer],
+    };
+    const workspace = getFinanceWorkspace(company, [], edits);
+    const snapshot = (currency: FinancialAccount['currency'], registrationId: string) =>
+      getDashboardSnapshot(
+        company,
+        today,
+        period,
+        [],
+        undefined,
+        scopeFinance(workspace, { currency, registrationId }),
+      );
+    expect(snapshot('MDL', 'secondary').cash.transferMovement).toBe(8000n);
+    expect(snapshot('MDL', registrationId).cash.transferMovement).toBe(0n);
+    expect(snapshot('PRB', registrationId).cash.transferMovement).toBe(-10000n);
+    expect(snapshot('MDL', 'secondary').metrics.net).toBe(0n);
+  });
+
+  it('attributes explicit opening balances to their own registration and legacy balances to the company primary', () => {
+    const edits = {
+      ...fixture().state(),
+      accounts: [
+        account('legacy', 'MDL'),
+        { ...account('registered', 'MDL'), registrationId: 'secondary' },
+      ],
+    };
+    const workspace = getFinanceWorkspace(company, [], edits);
+    const cash = (registration: string) => {
+      const scoped = scopeFinance(workspace, { currency: 'MDL', registrationId: registration });
+      return scoped.accounts.reduce((total, row) => total + row.opening, 0n);
+    };
+    expect(cash('secondary')).toBe(1_000_000n);
+    expect(cash(registrationId)).toBe(1_000_000n);
+    expect(cash('unrelated')).toBe(0n);
+  });
+
+  it('rejects posting or cancelling a linked payment without access to update its invoice', async () => {
+    const f = fixture();
+    f.issue();
+    const row = tx('payment', { partyId: invoice.partyId });
+    const denyInvoice = {
+      ...context,
+      authorize: (permission: string, _registration?: string, id?: string) =>
+        permission !== 'finance.update' || id !== invoice.id,
+    };
+    const execute = (value: FinancialTransaction, invoiceId?: string) =>
+      saveFinance(
+        {
+          async update(change) {
+            change(f.state());
+          },
+        },
+        f.workspace,
+        { entity: 'transactions', value, invoiceId },
+        denyInvoice,
+      );
+    await expect(execute(row, invoice.id)).resolves.toBe('denied');
+    f.post(row, invoice.id);
+    await expect(execute({ ...row, status: 'cancelled' })).resolves.toBe('denied');
+    expect(invoiceBalance(invoice, f.state(), today).paid).toBe(10_000n);
+  });
+
+  it('rejects a document link when edit rights only cover the spoofed document scope', async () => {
+    const f = fixture();
+    const row = tx('posted');
+    f.post(row);
+    const result = await saveFinance(
+      {
+        async update(change) {
+          change(f.state());
+        },
+      },
+      () => ({
+        ...f.workspace(),
+        documents: [
+          {
+            id: 'document',
+            companyId: company.id,
+            title: 'Synthetic',
+            registrationId,
+            archived: false,
+            type: 'file',
+          },
+        ],
+      }),
+      {
+        entity: 'transactions',
+        value: { ...row, registrationId: 'secondary' },
+        documentLink: { id: 'document', attach: true },
+      },
+      {
+        ...context,
+        authorize: (permission, registration) =>
+          permission !== 'documents.review' || registration === 'secondary',
+      },
+    );
+    expect(result).toBe('denied');
+  });
+});

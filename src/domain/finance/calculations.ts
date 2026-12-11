@@ -6,6 +6,10 @@ export function cashDirection(row: Pick<Operation, 'type' | 'direction'>) {
   return row.type === 'transfer' ? undefined : (row.direction ?? row.type);
 }
 
+export function cashMovementDirection(row: Pick<Operation, 'type' | 'direction' | 'transferLeg'>) {
+  return row.transferLeg ?? cashDirection(row);
+}
+
 export function cashAt(accounts: readonly Account[], rows: readonly Operation[], date: string) {
   const balances = new Map<AccountKey, bigint>();
   function adjust(key: AccountKey, amount: bigint) {
@@ -16,7 +20,7 @@ export function cashAt(accounts: readonly Account[], rows: readonly Operation[],
   }
   for (const row of rows) {
     if (row.date > date || row.status !== 'posted') continue;
-    adjust(row.account, cashDirection(row) === 'income' ? row.amount : -row.amount);
+    adjust(row.account, cashMovementDirection(row) === 'income' ? row.amount : -row.amount);
     if (row.type === 'transfer' && row.destination)
       adjust(row.destination, row.destinationAmount ?? row.amount);
   }
@@ -106,26 +110,41 @@ export function paymentAmount(invoice: Invoice, row: FinancialTransaction) {
 }
 
 export function invoiceBalance(invoice: Invoice, data: FinanceState, date: string) {
+  return invoiceBalanceLookup(data, date)(invoice);
+}
+
+export function invoiceBalanceLookup(data: FinanceState, date: string) {
+  const operationsByCompany = new Map<string, Map<string, FinancialTransaction>>();
+  for (const row of data.transactions) {
+    if (row.status !== 'posted' || row.date > date) continue;
+    const operations =
+      operationsByCompany.get(row.companyId) ?? new Map<string, FinancialTransaction>();
+    operations.set(row.id, row);
+    operationsByCompany.set(row.companyId, operations);
+  }
+  const linksByCompany = new Map<string, Map<string, Set<string>>>();
+  for (const payment of data.payments) {
+    const links = linksByCompany.get(payment.companyId) ?? new Map<string, Set<string>>();
+    const ids = links.get(payment.invoiceId) ?? new Set<string>();
+    ids.add(payment.transactionId);
+    links.set(payment.invoiceId, ids);
+    linksByCompany.set(payment.companyId, links);
+  }
+  return (invoice: Invoice) => {
+    const operations = operationsByCompany.get(invoice.companyId);
+    const ids = linksByCompany.get(invoice.companyId)?.get(invoice.id);
+    let paid = 0n;
+    for (const id of ids ?? []) {
+      const row = operations?.get(id);
+      if (row && row.registrationId === invoice.registrationId && row.currency === invoice.currency)
+        paid += paymentAmount(invoice, row);
+    }
+    return summarizeInvoice(invoice, paid, date);
+  };
+}
+
+function summarizeInvoice(invoice: Invoice, paid: bigint, date: string) {
   const total = invoiceTotal(invoice);
-  const links = new Set(
-    data.payments
-      .filter(
-        (payment) => payment.companyId === invoice.companyId && payment.invoiceId === invoice.id,
-      )
-      .map((payment) => payment.transactionId),
-  );
-  const paid = data.transactions.reduce(
-    (sum, row) =>
-      links.has(row.id) &&
-      row.companyId === invoice.companyId &&
-      row.registrationId === invoice.registrationId &&
-      row.currency === invoice.currency &&
-      row.status === 'posted' &&
-      row.date <= date
-        ? sum + paymentAmount(invoice, row)
-        : sum,
-    0n,
-  );
   const remaining = total - paid;
   const status: Invoice['state'] | 'paid' | 'overdue' | 'partial' =
     invoice.state !== 'issued'

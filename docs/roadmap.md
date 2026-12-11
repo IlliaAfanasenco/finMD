@@ -9,7 +9,7 @@
 7. Accounting: teaching ledgers and period closing.
 8. Taxes / reporting / calendar: demo workflows, with legal calculations and filing gated by verified requirements.
 9. User roles and permissions: scoped demo members, invitations, access audit and role workspaces. See [Phase 09](user-roles-and-permissions.md).
-10. Frontend testing: real devices and broader Playwright coverage.
+10. Frontend audit and optimization. See [results and open checks](frontend-audit.md).
 11. Backend: PostgreSQL, Prisma, auth, tenant isolation, storage, audit, backups. See [authorization requirements](backend-auth-requirements.md).
 12. AI/OCR and government integrations: subject to feasibility, legal review and authorization; pilot program.
 

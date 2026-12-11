@@ -28,7 +28,8 @@ export function TaxDashboard({
     ['requiresReview', 'validationFailed', 'missingData'].includes(latestEvent(report).status),
   );
   const drafts = reports.filter(
-    (report) => !['exported', 'internallyApproved'].includes(latestEvent(report).status),
+    (report) =>
+      !['exported', 'internallyApproved', 'archived'].includes(latestEvent(report).status),
   );
   const documents =
     scope && period

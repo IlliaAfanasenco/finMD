@@ -46,6 +46,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
       <div className="min-w-0">
         {ready && <Header />}
+        <p className="bg-muted px-4 py-2 text-center text-xs text-muted-foreground">
+          {t('demoNotice')}
+        </p>
         <main
           id="main-content"
           tabIndex={-1}

@@ -15,6 +15,7 @@ next-env.d.ts
 .turbo/
 .vercel/
 playwright-report/
+.playwright-mcp/
 test-results/
 *.log
 *.tmp

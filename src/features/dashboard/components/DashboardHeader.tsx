@@ -39,7 +39,12 @@ export function DashboardHeader({
   const range = snapshot?.period.current;
   const session = useFinance();
   function exportFile() {
-    if (!snapshot || !session.authorize('finance.export', session.target(), 'finance.export'))
+    const scope = session.target();
+    if (
+      !snapshot ||
+      !session.authorize('finance.read', scope, 'finance.export') ||
+      !session.authorize('finance.export', scope, 'finance.export')
+    )
       return;
     const headings = [
       t('csv.company'),
@@ -68,7 +73,7 @@ export function DashboardHeader({
             <Button
               variant="outline"
               className="px-3 sm:px-4"
-              hidden={!session.canCompany('finance.export')}
+              hidden={!session.canCompany('finance.read') || !session.canCompany('finance.export')}
               onClick={exportFile}
               disabled={!snapshot}
             >

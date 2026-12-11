@@ -62,6 +62,7 @@ export type Operation = {
   counterparty?: string;
   description?: DemoDescription;
   direction?: 'income' | 'expense';
+  transferLeg?: 'income' | 'expense';
   destinationAmount?: bigint;
   destinationCurrency?: CompanyCurrency;
   accountName?: string;

@@ -13,7 +13,7 @@ import { SectionHeader } from '@/components/ui/Headers';
 import { Dialog } from '@/components/ui/Overlays';
 import { Pagination } from '@/components/ui/Pagination';
 import { operationTypes, type Operation, type OperationType } from '@/domain/finance/ledger';
-import { cashDirection } from '@/domain/finance/calculations';
+import { cashMovementDirection } from '@/domain/finance/calculations';
 import { useFinanceFormat } from '@/components/financial/use-finance-format';
 import { PanelLink } from './PanelLink';
 
@@ -72,12 +72,12 @@ export function RecentTransactionsTable({ operations }: { operations: Operation[
     {
       id: 'amount',
       header: t('columns.amount'),
-      accessorFn: (row) => (cashDirection(row) === 'expense' ? -row.amount : row.amount),
+      accessorFn: (row) => (cashMovementDirection(row) === 'expense' ? -row.amount : row.amount),
       sortingFn: (a, b) => {
         const first =
-          cashDirection(a.original) === 'expense' ? -a.original.amount : a.original.amount;
+          cashMovementDirection(a.original) === 'expense' ? -a.original.amount : a.original.amount;
         const second =
-          cashDirection(b.original) === 'expense' ? -b.original.amount : b.original.amount;
+          cashMovementDirection(b.original) === 'expense' ? -b.original.amount : b.original.amount;
         return first < second ? -1 : first > second ? 1 : 0;
       },
       cell: ({ row }) => (
@@ -213,10 +213,15 @@ function TransactionDetails({
 
 function useTransactionFormat() {
   const t = useTranslations('Dashboard');
+  const finance = useTranslations('Finance');
   const { account: accountLabel, category: categoryLabel } = useFinanceLabels();
   const { date, money, number } = useFinanceFormat();
   const description = (row: Operation) =>
-    row.description ? t(`data.${row.description}`) : row.title;
+    row.transferLeg
+      ? finance('partialTransfer')
+      : row.description
+        ? t(`data.${row.description}`)
+        : row.title;
   const category = (row: Operation) => categoryLabel(row.category, row.categoryName);
   const account = (row: Operation) =>
     row.destination
@@ -226,7 +231,7 @@ function useTransactionFormat() {
         })
       : accountLabel(row.account, row.accountName);
   const amount = (row: Operation) =>
-    money(cashDirection(row) === 'expense' ? -row.amount : row.amount, row.currency);
+    money(cashMovementDirection(row) === 'expense' ? -row.amount : row.amount, row.currency);
   const status = (row: Operation) => (
     <StatusBadge
       tone={row.status === 'posted' ? 'success' : 'warning'}

@@ -62,7 +62,7 @@ export function useReportingActions(session: ReportingSession) {
     try {
       const { jurisdiction } = session.scope;
       const permission: Permission =
-        command.type === 'approve'
+        command.type === 'approve' || command.type === 'archive'
           ? 'reporting.approve'
           : command.type === 'export'
             ? 'reporting.export'

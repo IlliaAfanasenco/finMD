@@ -206,6 +206,19 @@ function ReportEditor({
     if (result.available) setValues({ ...result.values, explanation: values.explanation });
   }
 
+  if (report && status === 'archived') {
+    return (
+      <div className="grid min-w-0 gap-4">
+        <Card className="flex flex-wrap justify-between gap-2">
+          <Badge>{demoWatermark}</Badge>
+          <StatusBadge status={status} />
+        </Card>
+        <ActionFeedback feedback={actions.feedback} />
+        <ReportVersionHistory report={report} />
+      </div>
+    );
+  }
+
   return (
     <div className="grid min-w-0 gap-4">
       <Card className="grid min-w-0 gap-4">
@@ -332,6 +345,15 @@ function ReportEditor({
                   {t('exportFormat', { format: format.toUpperCase() })}
                 </Button>
               ))}
+            {target && allow('reporting.approve') && status === 'exported' && (
+              <Button
+                variant="outline"
+                disabled={dirty || actions.busy}
+                onClick={() => void actions.run({ type: 'archive', ...target })}
+              >
+                {t('archiveReport')}
+              </Button>
+            )}
           </div>
         </form>
         <ActionFeedback feedback={actions.feedback} />

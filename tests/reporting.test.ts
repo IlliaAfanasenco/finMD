@@ -350,3 +350,33 @@ describe('regulatory boundaries', () => {
     });
   });
 });
+
+it('archives an exported demo version, preserving data and export history', () => {
+  const flow = scenario();
+  flow.run({
+    type: 'save',
+    values: { ...mapped.values, explanation: 'Synthetic archive fixture' },
+    reason: 'Prepared for archive',
+    refreshSources: true,
+  });
+  const original = latestSnapshot(flow.report());
+  expect(() => flow.run({ type: 'archive', ...flow.target() })).toThrow('transition');
+  flow.run({ type: 'validate', ...flow.target() });
+  flow.run({ type: 'review', ...flow.target() });
+  flow.run({ type: 'approve', ...flow.target() });
+  flow.run({ type: 'export', ...flow.target(), format: 'json' });
+  const before = flow.report().events;
+  flow.run({ type: 'archive', ...flow.target() });
+  expect(latestEvent(flow.report()).status).toBe('archived');
+  expect(flow.report().events.slice(0, -1)).toEqual(before);
+  expect(latestSnapshot(flow.report())).toEqual(original);
+  expect(() =>
+    flow.run({
+      type: 'save',
+      report: flow.target(),
+      values: original.values,
+      reason: 'Attempt to edit archive',
+    }),
+  ).toThrow('transition');
+  expect(officialExportAvailability().allowed).toBe(false);
+});

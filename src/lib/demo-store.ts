@@ -13,6 +13,7 @@ export function createDemoStore<T>(
   let previous: string | null | undefined;
   let snapshot = initial;
   let memoryOnly = false;
+  let storageReadable = true;
   const subscribers = new Set<() => void>();
 
   function getSnapshot() {
@@ -20,12 +21,14 @@ export function createDemoStore<T>(
     try {
       const current = window.localStorage.getItem(key);
       if (previous !== current) {
-        previous = current;
         const parsed: unknown = current === null ? initial : JSON.parse(current);
-        snapshot = isValid(parsed) ? parsed : initial;
+        if (!isValid(parsed)) throw new Error('Invalid demo data');
+        snapshot = parsed;
+        previous = current;
       }
+      storageReadable = true;
     } catch {
-      snapshot = initial;
+      storageReadable = false;
     }
     return snapshot;
   }
@@ -46,8 +49,12 @@ export function createDemoStore<T>(
     read: getSnapshot,
     useValue: () => useSyncExternalStore(subscribe, getSnapshot, () => initial),
     update(updater: (value: T) => T) {
-      const next = updater(getSnapshot());
+      const current = getSnapshot();
+      if (!storageReadable && requirePersistence) throw new Error('Demo storage is unavailable');
+      const next = updater(current);
+      if (Object.is(current, next)) return;
       try {
+        if (!storageReadable) throw new Error('Demo storage is unavailable');
         const serialized = JSON.stringify(next);
         window.localStorage.setItem(key, serialized);
         previous = serialized;

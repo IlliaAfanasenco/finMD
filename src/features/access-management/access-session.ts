@@ -57,11 +57,36 @@ export function useAccess(directory: AccessDirectory) {
   const userId = useActorId();
   const [timestamp, setTimestamp] = useState('1970-01-01T00:00:00.000Z');
   useEffect(() => {
-    const refresh = () => setTimestamp(new Date().toISOString());
+    const expirations = [
+      ...state.memberships
+        .filter((member) => member.userId === userId && member.status === 'active')
+        .flatMap((member) => member.assignments.map((grant) => grant.expiresAt)),
+      ...state.hostedAssignments
+        .filter((row) => row.userId === userId)
+        .map((row) => row.assignment.expiresAt),
+      ...state.invitations.map((row) => row.expiresAt),
+    ];
+    let timer: ReturnType<typeof setTimeout>;
+    function refresh() {
+      clearTimeout(timer);
+      const now = new Date();
+      const timestamp = now.toISOString();
+      setTimestamp(timestamp);
+      const tomorrow = new Date(now);
+      tomorrow.setHours(24, 0, 0, 0);
+      let next = tomorrow.getTime();
+      for (const expiration of expirations) {
+        if (expiration && expiration > timestamp) next = Math.min(next, Date.parse(expiration));
+      }
+      timer = setTimeout(refresh, next - now.getTime());
+    }
     refresh();
-    const timer = window.setInterval(refresh, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [state, userId]);
   return {
     ...resolve(directory, state, userId, timestamp),
     timestamp,

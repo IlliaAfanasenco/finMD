@@ -40,6 +40,7 @@ export function DocumentReviewPage({ id }: { id: string }) {
   if (!document || !registration || session.documentStatus === 'error')
     return (
       <EmptyState
+        titleAs="h1"
         title={t(session.documentStatus === 'error' ? 'errors.storage' : 'errors.missing')}
         action={
           session.documentStatus === 'error' ? (

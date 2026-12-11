@@ -11,6 +11,7 @@ export const workflowStatuses = [
   'validated',
   'internallyApproved',
   'exported',
+  'archived',
 ] as const;
 export type ReportingStatus = (typeof workflowStatuses)[number];
 export type GovernmentReceipt = {

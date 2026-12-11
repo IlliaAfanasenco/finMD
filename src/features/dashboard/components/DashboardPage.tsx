@@ -40,7 +40,8 @@ export function DashboardPage() {
       row.context.end >= snapshot.period.current.start,
   );
   const drafts = reports.filter(
-    (report) => !['internallyApproved', 'exported'].includes(latestEvent(report).status),
+    (report) =>
+      !['internallyApproved', 'exported', 'archived'].includes(latestEvent(report).status),
   );
   const attention: AttentionItem[] = (snapshot?.attention ?? []).filter(
     (row) => row.key !== 'draftReports' && row.key !== 'upcomingObligations',

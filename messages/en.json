@@ -32,6 +32,7 @@
     "platformAdmin": "Platform administration"
   },
   "Shell": {
+    "demoNotice": "Demo workspace. Use fictional data only.",
     "workspace": "Workspace",
     "demoCompany": "Demo company",
     "language": "Language",
@@ -49,7 +50,6 @@
     "eyebrow": "Workspace",
     "title": "Dashboard",
     "description": "An overview of your business",
-    "demoNotice": "Demo mode. Real financial data and tax calculations are not yet available.",
     "income": "Income",
     "expenses": "Expenses",
     "documents": "Documents",
@@ -620,6 +620,7 @@
     "settings": "Company management, personal preferences and future workspace settings."
   },
   "Finance": {
+    "partialTransfer": "Transfer · visible side only",
     "add": "Add",
     "edit": "Edit",
     "details": "Details",
@@ -1468,8 +1469,10 @@
       "validationFailed": "Validation failed",
       "validated": "Ready for internal review",
       "internallyApproved": "Internally approved",
-      "exported": "Exported"
+      "exported": "Exported",
+      "archived": "Archived"
     },
+    "archiveReport": "Archive demo report",
     "changeReason": "Reason for change",
     "initialVersion": "Initial draft created",
     "saveDraft": "Save draft",

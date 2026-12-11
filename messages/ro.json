@@ -32,6 +32,7 @@
     "platformAdmin": "Administrarea platformei"
   },
   "Shell": {
+    "demoNotice": "Spațiu demonstrativ. Folosiți doar date fictive.",
     "workspace": "Spațiu de lucru",
     "demoCompany": "Companie demonstrativă",
     "language": "Limbă",
@@ -49,7 +50,6 @@
     "eyebrow": "Spațiu de lucru",
     "title": "Tablou de bord",
     "description": "Prezentarea afacerii tale",
-    "demoNotice": "Mod demonstrativ. Datele financiare reale și calculele fiscale nu sunt încă disponibile.",
     "income": "Venituri",
     "expenses": "Cheltuieli",
     "documents": "Documente",
@@ -620,6 +620,7 @@
     "settings": "Gestionarea companiilor, preferințe personale și viitoare setări ale spațiului de lucru."
   },
   "Finance": {
+    "partialTransfer": "Transfer · numai partea vizibilă",
     "add": "Adaugă",
     "edit": "Editează",
     "details": "Detalii",
@@ -1468,8 +1469,10 @@
       "validationFailed": "Erori de validare",
       "validated": "Gata pentru verificare internă",
       "internallyApproved": "Aprobat intern",
-      "exported": "Exportat"
+      "exported": "Exportat",
+      "archived": "Arhivat"
     },
+    "archiveReport": "Arhivează raportul demonstrativ",
     "changeReason": "Motivul modificării",
     "initialVersion": "A fost creată prima ciornă",
     "saveDraft": "Salvați ciorna",

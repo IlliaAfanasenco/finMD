@@ -60,10 +60,24 @@ export const browserDocumentRepository: DocumentRepository = {
     const result: unknown = await readRequest(
       db.transaction('originals').objectStore('originals').get(id),
     );
-    return result instanceof Blob ? result : undefined;
+    if (result instanceof Blob) return result;
+    if (
+      result &&
+      typeof result === 'object' &&
+      'bytes' in result &&
+      result.bytes instanceof ArrayBuffer &&
+      'mediaType' in result &&
+      typeof result.mediaType === 'string'
+    )
+      return new Blob([result.bytes], { type: result.mediaType });
   },
   async commit(change, original, signal) {
     const db = await database();
+    // Store cloneable bytes without relying on IndexedDB's Blob serialization.
+    const storedOriginal = original && {
+      bytes: await original.bytes.arrayBuffer(),
+      mediaType: original.bytes.type,
+    };
     if (signal?.aborted) throw new DocumentError('cancelled');
 
     return new Promise((resolve, reject) => {
@@ -85,7 +99,7 @@ export const browserDocumentRepository: DocumentRepository = {
         try {
           saved = change(request.result);
           documents.put(saved);
-          if (original) tx.objectStore('originals').add(original.bytes, original.id);
+          if (original) tx.objectStore('originals').add(storedOriginal, original.id);
         } catch (error) {
           failure = error;
           tx.abort();

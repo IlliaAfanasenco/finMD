@@ -93,7 +93,8 @@ function AccountantWork({ session, external }: { session: FinanceSession; extern
       label: 'drafts',
       href: '/taxes/drafts',
       value: reports.reports.filter(
-        (row) => !['internallyApproved', 'exported'].includes(row.events.at(-1)?.status ?? ''),
+        (row) =>
+          !['internallyApproved', 'exported', 'archived'].includes(row.events.at(-1)?.status ?? ''),
       ).length,
     },
     {

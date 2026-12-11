@@ -138,6 +138,7 @@ function useFinanceSession() {
     const scope = target(row.registrationId ?? primaryId, row.id, row.ownerId);
     if (row.kind === 'document') return access.canAny(['documents.read', 'documents.own'], scope);
     if (row.kind === 'task') return access.canAny(['tasks.read', 'tasks.own'], scope);
+    if (row.kind === 'transfer') return workspace.fixtures.has(row.id);
     return access.can('finance.read', scope);
   });
   return {

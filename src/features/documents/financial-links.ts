@@ -21,7 +21,10 @@ export function documentRelations(workspace: FinanceWorkspace, doc: BusinessDocu
     compatible.find(({ id }) => id === primaryId) ??
     (compatible.length === 1 ? compatible[0] : undefined);
   const transactions = state.transactions.filter(
-    (row) => row.companyId === doc.companyId && row.registrationId === registration.id,
+    (row) =>
+      row.companyId === doc.companyId &&
+      row.registrationId === registration.id &&
+      !workspace.partialTransfers.has(row.id),
   );
   const invoices = state.invoices.filter(
     (row) => row.companyId === doc.companyId && row.registrationId === registration.id,

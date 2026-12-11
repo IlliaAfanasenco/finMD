@@ -15,6 +15,7 @@ import {
 import { currencyByJurisdiction } from '@/features/companies/company.service';
 import { minor, multiplyMinor } from '@/domain/finance/money';
 import type { FinanceWorkspace } from './finance-data';
+import { transferAccountAccess } from './finance-access';
 
 const schemas = {
   registrations: registrationSchema,
@@ -231,6 +232,24 @@ export function changeFinance(
         ('state' in base && base.state === 'cancelled')
       )
         requireAccess('finance.archive', previous ?? base);
+      if (entity === 'transactions') {
+        const proposed = transactionSchema.parse(base);
+        const saved = state.transactions.find(({ id }) => id === proposed.id);
+        const permissions: Permission[] = [action];
+        if (proposed.status === 'posted') permissions.push('finance.confirm');
+        if (proposed.status === 'cancelled') permissions.push('finance.archive');
+        for (const row of [saved, proposed]) {
+          if (row?.type !== 'transfer' || !row.transfer) continue;
+          requireValid(
+            permissions.every(
+              (permission) =>
+                authorize(permission, row.registrationId, row.id) &&
+                transferAccountAccess(workspace, row, permission, authorize),
+            ),
+            'denied',
+          );
+        }
+      }
       const oldLinks = previous && 'documentIds' in previous ? previous.documentIds : [];
       const newLinks = 'documentIds' in base ? base.documentIds : [];
       const changedLinks = command.documentLink
@@ -240,7 +259,14 @@ export function changeFinance(
             ...newLinks.filter((id) => !oldLinks.includes(id)),
           ];
       for (const id of changedLinks)
-        requireValid(authorize('documents.review', registration(base), id), 'denied');
+        requireValid(
+          authorize(
+            'documents.review',
+            registration(command.documentLink ? (previous ?? base) : base),
+            id,
+          ),
+          'denied',
+        );
       if ('accountId' in base) {
         const ids = new Set([base.accountId, base.transfer?.destinationId]);
         for (const row of state.accounts.filter(({ id }) => ids.has(id)))
@@ -353,14 +379,20 @@ export function changeFinance(
       );
       if (operations.length)
         requireValid(
-          state.accounts.find(({ id }) => id === row.id)?.currency === row.currency,
+          previous &&
+            'currency' in previous &&
+            'openingDate' in previous &&
+            previous.currency === row.currency &&
+            previous.registrationId === row.registrationId,
           'locked',
         );
       requireValid(
         operations.every(
           (item) =>
             item.date >= row.openingDate &&
-            (!row.registrationId || row.registrationId === item.registrationId),
+            (item.accountId !== row.id ||
+              !row.registrationId ||
+              row.registrationId === item.registrationId),
         ),
         'opening',
       );
@@ -468,6 +500,23 @@ export function changeFinance(
       );
       const previousPayment = state.payments.find((link) => link.transactionId === row.id);
       const previousInvoice = previousPayment?.invoiceId;
+      if (context.authorize) {
+        const authorize = context.authorize;
+        const affected = new Set([
+          previousInvoice,
+          row.status === 'cancelled' ? undefined : command.invoiceId,
+        ]);
+        for (const id of affected) {
+          if (!id) continue;
+          const linked = state.invoices.find((invoice) => invoice.id === id);
+          requireValid(
+            linked &&
+              authorize('finance.read', linked.registrationId, linked.id) &&
+              authorize('finance.update', linked.registrationId, linked.id),
+            'denied',
+          );
+        }
+      }
       if (row.status === 'cancelled') {
         requireValid(old);
         const cancelled = { ...old, status: 'cancelled' as const };

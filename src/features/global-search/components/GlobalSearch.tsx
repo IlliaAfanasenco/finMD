@@ -12,7 +12,7 @@ import { useReportingState } from '@/features/reporting/reporting-store';
 import { accountingHref, accountingSections } from '@/features/accounting/navigation';
 import { useAccountingState } from '@/features/accounting/use-accounting';
 import { navigation } from '@/config/navigation';
-import { selectCompany, useCompanies } from '@/features/companies/company-context';
+import { selectCompany } from '@/features/companies/company-context';
 import { documentHref } from '@/features/documents/model';
 import { useFinance } from '@/features/finance/use-finance';
 import { routeAllowed } from '@/features/access-management/route-access';
@@ -23,6 +23,7 @@ import { rememberSearch, useRecentSearches } from '../use-recent-searches';
 
 export function GlobalSearch() {
   const t = useTranslations('Search');
+  const finance = useTranslations('Finance');
   const accounting = useTranslations('Accounting');
   const accountingState = useAccountingState();
   const reporting = useTranslations('Reporting');
@@ -32,8 +33,7 @@ export function GlobalSearch() {
   const shell = useTranslations('Shell');
   const locale = useLocale();
   const router = useRouter();
-  const { companies, company } = useCompanies();
-  const { workspace, access, canInCompany } = useFinance();
+  const { companies, company, workspace, access, canInCompany } = useFinance();
   const recents = useRecentSearches(access.userId + ':' + company.id);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -132,7 +132,9 @@ export function GlobalSearch() {
               : row.description;
           return {
             id: row.id,
-            title: title + ' · ' + row.number,
+            title: workspace.partialTransfers.has(row.id)
+              ? finance('partialTransfer')
+              : title + ' · ' + row.number,
             group: 'transactions',
             href: '/transactions?record=' + encodeURIComponent(row.id),
           };
@@ -236,7 +238,7 @@ export function GlobalSearch() {
       trigger={
         <Button
           variant="ghost"
-          aria-label={t('title')}
+          aria-label={t('short') + ' ' + t('shortcut')}
           title={t('title')}
           aria-keyshortcuts="Meta+K Control+K"
           className="size-11 min-h-11 px-0 xl:w-auto xl:justify-start xl:border xl:border-border xl:bg-background xl:px-3"

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Download, FileText, Maximize, RotateCw, ZoomIn, ZoomOut } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -13,7 +14,7 @@ import { checkAccess } from '@/features/access-management/access-session';
 import { readDirectory } from '@/features/companies/company-context';
 import { resourceTarget } from '@/domain/access/targets';
 import type { BusinessDocument, DocumentVersion } from '../model';
-import { PdfPreview } from './PdfPreview';
+const PdfPreview = dynamic(() => import('./PdfPreview').then((module) => module.PdfPreview));
 
 type Original = { file: Blob; url: string };
 
@@ -146,18 +147,22 @@ export function DocumentViewer({
                 </>
               )}
               {download && (
-                <a
-                  onClick={(event) => {
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
                     if (!authorize('documents.download', scope, 'documents.download', document.id))
-                      event.preventDefault();
+                      return;
+                    const link = window.document.createElement('a');
+                    link.href = original.url;
+                    link.download = version.originalName;
+                    link.click();
                   }}
-                  href={original.url}
-                  download={version.originalName}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-muted"
                 >
                   <Download aria-hidden="true" className="size-4" />
                   {t('download')}
-                </a>
+                </Button>
               )}
             </div>
           )}

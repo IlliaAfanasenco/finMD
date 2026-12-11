@@ -69,13 +69,14 @@ export function transactionCsv(
   headings: string[],
   rows: FinancialTransaction[],
   labels: (row: FinancialTransaction) => string[],
+  amount = (row: FinancialTransaction) => row.amount,
 ) {
   return (
     '\uFEFF' +
     [
       headings.map(csvText).join(','),
       ...rows.map((row) =>
-        [...labels(row).map(csvText), row.amount, csvText(row.currency)].join(','),
+        [...labels(row).map(csvText), amount(row), csvText(row.currency)].join(','),
       ),
     ].join('\r\n') +
     '\r\n'

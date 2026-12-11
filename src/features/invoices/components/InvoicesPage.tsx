@@ -13,7 +13,7 @@ import { Card } from '@/components/ui/Card';
 import { PageHeader, SectionHeader } from '@/components/ui/Headers';
 import { AlertDialog, Dialog } from '@/components/ui/Overlays';
 import { StatusBadge } from '@/components/ui/Badge';
-import { invoiceBalance, invoiceTotal, paymentAmount } from '@/domain/finance/calculations';
+import { invoiceBalanceLookup, invoiceTotal, paymentAmount } from '@/domain/finance/calculations';
 import { invoiceDirections, type Invoice } from '@/domain/finance/model';
 import { fromMinor } from '@/domain/finance/money';
 import { useFinanceFormat } from '@/components/financial/use-finance-format';
@@ -70,9 +70,10 @@ function Invoices({
   const [saved, setSaved] = useState(false);
   const partyName = (partyId: string) =>
     state.parties.find(({ id }) => id === partyId)?.name ?? t('none');
+  const balance = invoiceBalanceLookup(state, session.today);
   const items = state.invoices.map((row) => ({
     row,
-    ...invoiceBalance(row, state, session.today),
+    ...balance(row),
   }));
   type Item = (typeof items)[number];
   const visible = items

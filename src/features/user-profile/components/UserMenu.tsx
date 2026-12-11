@@ -12,6 +12,7 @@ export function UserMenu() {
   const router = useRouter();
   const access = useTranslations('Access');
   const { displayName, profile } = useUserPreferences();
+  const initials = userInitials(displayName);
   const destinations = [
     { id: 'profile', href: '/profile' },
     { id: 'account', href: '/profile/account' },
@@ -21,8 +22,13 @@ export function UserMenu() {
   return (
     <DropdownMenu
       trigger={
-        <Button variant="ghost" size="icon" aria-label={t('menu')} title={t('menu')}>
-          <Avatar label={displayName} initials={userInitials(displayName)} />
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={initials + ' ' + t('menu')}
+          title={t('menu')}
+        >
+          <Avatar label={displayName} initials={initials} />
         </Button>
       }
       heading={

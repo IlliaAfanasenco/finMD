@@ -1,4 +1,4 @@
-# Business OS — Phase 08
+# Business OS (finMD)
 
 Локализованное рабочее пространство Business OS с финансовым обзором, журналом операций, финансовыми счетами, коммерческими счетами на оплату и справочниками.
 
@@ -87,6 +87,12 @@ pnpm dev
 - [Архитектура нормативных контуров](docs/jurisdiction-architecture.md)
 - [Политика проверки, хранения и использования документов](docs/regulatory-data-policy.md)
 
+## Phase 10. Аудит и подготовка Backend
+
+[Результаты аудита](docs/frontend-audit.md) · [Производительность](docs/performance-audit.md) · [Доступность](docs/accessibility-audit.md) · [Браузеры](docs/browser-compatibility.md) · [Безопасность](docs/security-review.md) · [Регрессии](docs/regression-testing.md).
+
+[Карта модулей](docs/backend-readiness.md) · [Миграция](docs/database-migration-plan.md) · [План Phase 11](docs/phase-11-implementation-plan.md).
+
 ## Проверки
 
 ```bash
@@ -96,6 +102,6 @@ pnpm test
 pnpm build --webpack
 ```
 
-Локальные браузерные проверки выполнялись в Chromium через Playwright. Production-сборка `pnpm build` использует webpack (`next build --webpack`): Turbopack запускает PostCSS в дочерних процессах, которые подключаются к нему через loopback TCP, а в изолированных средах сборки (например, Northflank) это соединение блокируется. `pnpm dev` по-прежнему использует Turbopack. `pnpm start` слушает `0.0.0.0` и порт из переменной `PORT` (по умолчанию 3000). Поведение нативной клавиатуры и безопасных зон на физическом iPhone требует отдельной проверки.
+В Phase 10 Playwright проверил Chromium, Firefox и WebKit. Покрытие и ограничения перечислены в [аудите браузеров](docs/browser-compatibility.md). Production-сборка `pnpm build` использует webpack (`next build --webpack`): Turbopack запускает PostCSS в дочерних процессах, которые подключаются к нему через loopback TCP, а в изолированных средах сборки (например, Northflank) это соединение блокируется. `pnpm dev` по-прежнему использует Turbopack. `pnpm start` слушает `0.0.0.0` и порт из переменной `PORT` (по умолчанию 3000). Поведение нативной клавиатуры и безопасных зон на физическом iPhone требует отдельной проверки.
 
 # finMD

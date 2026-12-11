@@ -147,6 +147,7 @@ export function CounterpartiesPage({ partyId, create }: { partyId?: string; crea
       <CounterpartyDetail key={session.company.id + party.id} session={session} party={party} />
     ) : (
       <EmptyState
+        titleAs="h1"
         title={t('empty')}
         action={
           <Link className="text-primary" href="/counterparties">

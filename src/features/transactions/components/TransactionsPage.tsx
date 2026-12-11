@@ -31,6 +31,8 @@ import { AuditHistory } from '@/features/finance/components/AuditHistory';
 import { useFinanceLabels } from '@/features/finance/components/finance-labels';
 import type { FinanceError } from '@/features/finance/finance-service';
 import { useFinance, type FinanceSession } from '@/features/finance/use-finance';
+import { transferAccountAccess } from '@/features/finance/finance-access';
+import type { Permission } from '@/domain/access/permissions';
 import { documentHref } from '@/features/documents/model';
 import { Link } from '@/i18n/navigation';
 import { downloadCsv } from '@/lib/csv';
@@ -88,7 +90,7 @@ function Journal({
   const shell = useTranslations('Shell');
   const { date, money, number } = useFinanceFormat();
   const { company, workspace, save } = session;
-  const { state, fixtures, documents } = workspace;
+  const { state, fixtures, documents, partialTransfers } = workspace;
   const group = module === 'expenses' ? 'expense' : module === 'income' ? 'income' : undefined;
   const initialRow = state.transactions.find(({ id }) => id === record);
   const title = nav(module);
@@ -107,6 +109,7 @@ function Journal({
   const getParty = (id?: string) => byId(state.parties, id)?.name ?? t('none');
   const getCategory = (id?: string) => labels.category(id, byId(state.categories, id)?.name);
   const description = (row: FinancialTransaction) => {
+    if (partialTransfers.has(row.id)) return t('partialTransfer');
     const source = fixtures.get(row.id);
     return source?.description && source.title === row.description
       ? dash(`data.${source.description}`)
@@ -142,6 +145,21 @@ function Journal({
   );
   const chosen = rows.filter(({ id }) => selected.includes(id));
   const active = byId(state.transactions, editor?.id);
+  const canAct = (permission: Permission, row: FinancialTransaction) =>
+    !partialTransfers.has(row.id) &&
+    session.access.can(permission, session.target(row.registrationId, row.id)) &&
+    (!row.transfer ||
+      transferAccountAccess(workspace, row, permission, (required, registrationId, id) =>
+        session.access.can(required, session.target(registrationId, id)),
+      ));
+  const editorOpen =
+    editor?.mode === 'new' ||
+    Boolean(
+      active &&
+      (editor?.mode === 'details' ||
+        (editor?.mode === 'edit' && canAct('finance.update', active)) ||
+        (editor?.mode === 'duplicate' && !partialTransfers.has(active.id))),
+    );
   const payment = active && state.payments.find(({ transactionId }) => transactionId === active.id);
   const invoice = byId(state.invoices, payment?.invoiceId);
   const pagination = {
@@ -169,13 +187,20 @@ function Journal({
     const selectedRows = module === 'transactions' ? chosen : rows;
     if (
       !selectedRows.length ||
-      !selectedRows.every((row) =>
-        session.authorize(
-          'finance.export',
-          session.target(row.registrationId, row.id),
-          'finance.export',
-        ),
-      )
+      !selectedRows.every((row) => {
+        const authorize = (permission: Permission, registrationId: string, id: string) =>
+          session.authorize(permission, session.target(registrationId, id), 'finance.export');
+        if (partialTransfers.has(row.id))
+          return (
+            authorize('finance.read', row.registrationId, row.accountId) &&
+            authorize('finance.export', row.registrationId, row.accountId)
+          );
+        return (
+          authorize('finance.read', row.registrationId, row.id) &&
+          authorize('finance.export', row.registrationId, row.id) &&
+          (!row.transfer || transferAccountAccess(workspace, row, 'finance.export', authorize))
+        );
+      })
     )
       return;
     const headings = [
@@ -197,23 +222,28 @@ function Journal({
       t('amount'),
       t('currency'),
     ];
-    const csv = transactionCsv(headings, selectedRows, (row) => [
-      company.name,
-      row.registrationId,
-      row.date,
-      row.number,
-      description(row),
-      t(row.type),
-      t(row.status),
-      getParty(row.partyId),
-      getCategory(row.categoryId),
-      getAccount(row.accountId),
-      row.transfer ? getAccount(row.transfer.destinationId) : '',
-      row.transfer?.destinationAmount ?? '',
-      row.transfer?.rate ?? '',
-      row.transfer?.source ?? '',
-      docNames(row).join(' / '),
-    ]);
+    const csv = transactionCsv(
+      headings,
+      selectedRows,
+      (row) => [
+        company.name,
+        row.registrationId,
+        row.date,
+        row.number,
+        description(row),
+        t(row.type),
+        t(row.status),
+        getParty(row.partyId),
+        getCategory(row.categoryId),
+        getAccount(row.accountId),
+        row.transfer ? getAccount(row.transfer.destinationId) : '',
+        row.transfer?.destinationAmount ?? '',
+        row.transfer?.rate ?? '',
+        row.transfer?.source ?? '',
+        docNames(row).join(' / '),
+      ],
+      (row) => (partialTransfers.has(row.id) ? fromMinor(signedAmount(row)) : row.amount),
+    );
     downloadCsv(csv, 'business-os-' + company.id + '-' + module + '.csv');
   }
   async function voidRecord(row: FinancialTransaction) {
@@ -224,7 +254,7 @@ function Journal({
 
   const selectRow = (row: FinancialTransaction, hideLabel = false) => (
     <Checkbox
-      label={t('selectRecord', { number: row.number })}
+      label={t('selectRecord', { number: row.number || description(row) })}
       hideLabel={hideLabel}
       className="shrink-0"
       checked={selected.includes(row.id)}
@@ -338,7 +368,7 @@ function Journal({
             )}
             <Dialog
               responsive
-              open={Boolean(editor)}
+              open={editorOpen}
               onOpenChange={(open) => show(open ? { mode: 'new' } : undefined)}
               title={formTitle}
               description={company.name}
@@ -413,16 +443,12 @@ function Journal({
                     ]}
                   />
                   <div className="flex flex-wrap gap-2">
-                    {active.status !== 'cancelled' &&
-                      session.access.can(
-                        'finance.update',
-                        session.target(active.registrationId, active.id),
-                      ) && (
-                        <Button onClick={() => show({ mode: 'edit', id: active.id })}>
-                          {t('edit')}
-                        </Button>
-                      )}
-                    {session.canInCompany('finance.create') && (
+                    {active.status !== 'cancelled' && canAct('finance.update', active) && (
+                      <Button onClick={() => show({ mode: 'edit', id: active.id })}>
+                        {t('edit')}
+                      </Button>
+                    )}
+                    {!partialTransfers.has(active.id) && session.canInCompany('finance.create') && (
                       <Button
                         variant="outline"
                         onClick={() => show({ mode: 'duplicate', id: active.id })}
@@ -431,10 +457,8 @@ function Journal({
                       </Button>
                     )}
                     {active.status !== 'cancelled' &&
-                      session.access.can(
-                        'finance.archive',
-                        session.target(active.registrationId, active.id),
-                      ) && (
+                      canAct('finance.update', active) &&
+                      canAct('finance.archive', active) && (
                         <AlertDialog
                           trigger={<Button variant="destructive">{t('void')}</Button>}
                           title={t('void')}
@@ -453,7 +477,8 @@ function Journal({
                   />
                 </>
               ) : (
-                editor && (
+                editor &&
+                editorOpen && (
                   <TransactionForm
                     key={editor.mode + (active?.id ?? '') + String(editor.transfer)}
                     session={session}

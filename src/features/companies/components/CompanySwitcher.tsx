@@ -6,7 +6,8 @@ import { Link } from '@/i18n/navigation';
 import { Popover } from '@/components/ui/Overlays';
 import { Button } from '@/components/ui/Button';
 import { companyInitials, type Company } from '../company.service';
-import { selectCompany, useCompanies } from '../company-context';
+import { selectCompany } from '../company-context';
+import { useFinance } from '@/features/finance/use-finance';
 import { useState } from 'react';
 
 export function CompanyMark({ company }: { company: Company }) {
@@ -22,7 +23,7 @@ export function CompanyMark({ company }: { company: Company }) {
 
 export function CompanySwitcher() {
   const t = useTranslations('Companies');
-  const { companies, company, access } = useCompanies();
+  const { companies, company, access } = useFinance();
   const [open, setOpen] = useState(false);
   if (!company.id) return null;
   return (
@@ -33,7 +34,7 @@ export function CompanySwitcher() {
       trigger={
         <Button
           variant="ghost"
-          aria-label={t('selected', { name: company.name })}
+          title={t('selected', { name: company.name })}
           className="min-w-0 justify-start gap-2 px-1.5 sm:px-2"
         >
           <CompanyMark company={company} />

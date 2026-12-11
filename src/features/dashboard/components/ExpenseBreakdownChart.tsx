@@ -31,7 +31,7 @@ export function ExpenseBreakdownChart({ snapshot }: { snapshot: DashboardSnapsho
       ) : (
         <div className="grid items-center gap-2 sm:grid-cols-[minmax(8rem,0.65fr)_minmax(0,1.35fr)]">
           <div className="grid min-w-0 place-items-center">
-            <div className="h-42 w-full min-w-0 max-w-50 overflow-clip" aria-hidden="true">
+            <div className="h-42 w-full min-w-0 max-w-50 overflow-clip" inert aria-hidden="true">
               <ResponsiveContainer
                 width="100%"
                 height="100%"

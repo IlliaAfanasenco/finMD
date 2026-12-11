@@ -49,7 +49,7 @@ export type ReportingCommand =
       refreshSources?: boolean;
       manualFields?: readonly ReportFieldId[];
     }
-  | ({ type: 'validate' | 'review' | 'approve' } & CurrentReport)
+  | ({ type: 'validate' | 'review' | 'approve' | 'archive' } & CurrentReport)
   | ({ type: 'export'; format: DemoExportFormat } & CurrentReport)
   | { type: 'profile'; input: TaxProfileInput; expected: number }
   | { type: 'reminder'; input: z.infer<typeof reminderInput> };
@@ -157,6 +157,7 @@ export function updateReporting(
   }
 
   if (command.type === 'save') {
+    if (report && latestEvent(report).status === 'archived') throw new ReportingError('transition');
     const previous = report && latestSnapshot(report);
     const values = valuesSchema.safeParse(command.values);
     const reason = command.reason.trim();
@@ -218,6 +219,10 @@ export function updateReporting(
     case 'export':
       if (!demoExport(report, command.format)) throw new ReportingError('transition');
       status = 'exported';
+      break;
+    case 'archive':
+      if (current !== 'exported') throw new ReportingError('transition');
+      status = 'archived';
       break;
   }
   return replace({ ...report, events: [...report.events, event(snapshot.version, status)] });

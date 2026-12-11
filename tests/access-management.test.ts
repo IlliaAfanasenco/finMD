@@ -18,7 +18,18 @@ import {
   demoIdentity,
   initialAccess,
 } from '@/features/access-management/demo-identity';
-import { getFinanceWorkspace } from '@/features/finance/finance-data';
+import {
+  accountBalances,
+  getFinanceWorkspace,
+  scopeFinance,
+} from '@/features/finance/finance-data';
+import {
+  emptyFinance,
+  type FinancialAccount,
+  type FinancialTransaction,
+} from '@/domain/finance/model';
+import { turnover } from '@/domain/finance/calculations';
+import { changeFinance } from '@/features/finance/finance-service';
 import { restrictFinance } from '@/features/finance/finance-access';
 import { listRecords } from '@/features/workspace-records/record.service';
 
@@ -333,5 +344,222 @@ describe('internal exports', () => {
     expect(markDemoCsv('\uFEFFDate,Amount\r\n2026-12-10,10.00')).toBe(
       '\uFEFF"DEMO — NOT FOR OFFICIAL SUBMISSION"\r\nDate,Amount\r\n2026-12-10,10.00',
     );
+  });
+});
+
+describe('inter-registration transfers', () => {
+  const company = companies[0];
+  const pmrId = company.id + '-pmr';
+  const mdId = company.id + '-moldova';
+  const account = (
+    id: string,
+    registrationId: string,
+    currency: FinancialAccount['currency'],
+  ): FinancialAccount => ({
+    id,
+    companyId: company.id,
+    registrationId,
+    currency,
+    name: id + ' Private',
+    type: 'bank',
+    bank: '',
+    maskedNumber: '',
+    openingAmount: '100.00',
+    openingDate: '2026-01-01',
+    note: '',
+    archived: false,
+  });
+  const source = account('private-pmr', pmrId, 'PRB');
+  const destination = account('private-md', mdId, 'MDL');
+  const transfer: FinancialTransaction = {
+    id: 'opaque-transfer',
+    number: 'Private number',
+    companyId: company.id,
+    registrationId: pmrId,
+    currency: 'PRB',
+    accountId: source.id,
+    amount: '20.00',
+    direction: 'expense',
+    type: 'transfer',
+    status: 'posted',
+    date: '2026-12-10',
+    description: 'Private journal name',
+    purpose: 'Private purpose',
+    comment: 'Private comment',
+    transfer: {
+      destinationId: destination.id,
+      destinationAmount: '15.00',
+      rate: '0.75',
+      source: 'Private quote',
+    },
+    documentIds: [],
+  };
+  const state = {
+    ...emptyFinance,
+    accounts: [source, destination],
+    transactions: [transfer],
+    registrations: directory.registrations.filter((row) => row.companyId === company.id),
+    audit: [
+      {
+        id: 'audit-entry',
+        companyId: company.id,
+        actor: 'owner',
+        at: now,
+        entityId: transfer.id,
+        action: 'created' as const,
+        before: null,
+        after: { description: transfer.description },
+      },
+    ],
+  };
+  const workspace = getFinanceWorkspace(company, [], state);
+  const local = (id: string) => restrictFinance(workspace, auth(id));
+
+  it('keeps both exact legs and excludes them from turnover for a bilateral reader', () => {
+    const view = local('owner');
+    expect(view.state.transactions).toEqual([transfer]);
+    expect(view.partialTransfers.size).toBe(0);
+    const balances = accountBalances(view, transfer.date);
+    expect(balances.get(source.id)).toBe(8_000n);
+    expect(balances.get(destination.id)).toBe(11_500n);
+    expect(
+      scopeFinance(view, { currency: 'MDL', registrationId: mdId }).balanceRows[0].amount,
+    ).toBe(1_500n);
+  });
+
+  it.each([
+    ['accountant', pmrId, source, '20.00', 'expense', 8_000n],
+    ['externalAccountant', mdId, destination, '15.00', 'income', 11_500n],
+  ] as const)(
+    'shows only the authorized account, correct balance and no transfer metadata to %s',
+    (actor, registrationId, own, amount, direction, balance) => {
+      const view = local(actor);
+      expect(view.state.accounts.filter(({ id }) => id.startsWith('private-'))).toEqual([own]);
+      expect(view.state.transactions).toEqual([
+        {
+          id: transfer.id,
+          companyId: company.id,
+          accountId: own.id,
+          registrationId,
+          currency: own.currency,
+          amount,
+          direction,
+          type: 'transfer',
+          status: 'posted',
+          date: transfer.date,
+          number: '',
+          description: '',
+          purpose: '',
+          comment: '',
+          documentIds: [],
+        },
+      ]);
+      expect(view.partialTransfers.has(transfer.id)).toBe(true);
+      expect(view.state.audit).toEqual([]);
+      expect(accountBalances(view, transfer.date).get(own.id)).toBe(balance);
+      const scoped = scopeFinance(view, { currency: own.currency, registrationId });
+      expect(turnover(scoped.operations, transfer.date, transfer.date).net).toBe(0n);
+    },
+  );
+
+  it('hides the operation from an unauthorized actor and redacts immediately after revocation', () => {
+    expect(local('platformAdmin').state.transactions).toEqual([]);
+    const revoked = {
+      ...initialAccess,
+      memberships: initialAccess.memberships.map((member) =>
+        member.companyId === company.id && member.userId === 'owner'
+          ? {
+              ...member,
+              assignments: [
+                {
+                  roleId: 'owner',
+                  scope: {
+                    kind: 'registration',
+                    companyId: company.id,
+                    registrationId: pmrId,
+                  } as const,
+                  extra: [],
+                },
+              ],
+            }
+          : member,
+      ),
+    };
+    const view = restrictFinance(workspace, auth('owner', revoked));
+    expect(view.state.transactions[0].description).toBe('');
+    expect(view.partialTransfers.has(transfer.id)).toBe(true);
+  });
+
+  it.each(['posted', 'cancelled'] as const)(
+    'rejects a stale %s command that removes the saved destination',
+    (status) => {
+      const context = {
+        actor: 'accountant',
+        at: now,
+        today: transfer.date,
+        id: () => 'new-event',
+        authorize: (_permission: Permission, registration?: string) => registration === pmrId,
+      };
+      expect(() =>
+        changeFinance(
+          state,
+          workspace,
+          {
+            entity: 'transactions',
+            value: { ...transfer, status, type: 'expense', transfer: undefined },
+          },
+          context,
+        ),
+      ).toThrow('denied');
+      expect(state.transactions).toEqual([transfer]);
+    },
+  );
+
+  it('updates and cancels both sides in one operation for the bilateral editor', () => {
+    const owner = auth('owner');
+    const context = {
+      actor: 'owner',
+      at: now,
+      today: transfer.date,
+      id: () => 'new-event',
+      authorize: (permission: Permission, registration?: string, resourceId?: string) =>
+        Boolean(
+          registration &&
+          owner.can(permission, resourceTarget(company.id, registration, resourceId ?? '')),
+        ),
+    };
+    const revised = {
+      ...transfer,
+      amount: '40.00',
+      transfer: {
+        destinationId: destination.id,
+        destinationAmount: '30.00',
+        rate: '0.75',
+        source: 'Revised quote',
+      },
+    };
+    const updated = changeFinance(
+      state,
+      workspace,
+      { entity: 'transactions', value: revised },
+      context,
+    );
+    expect(updated.transactions).toEqual([revised]);
+    const postedView = getFinanceWorkspace(company, [], updated);
+    const posted = accountBalances(postedView, transfer.date);
+    expect(posted.get(source.id)).toBe(6_000n);
+    expect(posted.get(destination.id)).toBe(13_000n);
+    const cancelled = changeFinance(
+      updated,
+      postedView,
+      {
+        entity: 'transactions',
+        value: { ...revised, status: 'cancelled' },
+      },
+      context,
+    );
+    const balances = accountBalances(getFinanceWorkspace(company, [], cancelled), transfer.date);
+    expect(balances.get(source.id)).toBe(10_000n);
+    expect(balances.get(destination.id)).toBe(10_000n);
   });
 });

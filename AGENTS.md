@@ -30,6 +30,12 @@
 - Treat official catalog entries, received originals, verified applicability and supported filing formats as independent facts. Keep training templates and mappings separate from official forms. Mark internal CSV and JSON exports `DEMO — NOT FOR OFFICIAL SUBMISSION`.
 - Internal validation and approval never establish a government status. A government status requires an authentic receipt for the submission and jurisdiction.
 
+## Regression and backend handoff
+
+- Cover affected permission and money boundaries in domain tests. Keep large synthetic fixtures in tests and run browser checks against the production build where available.
+- Preserve browser data on storage errors. Verify related resources at the operation boundary before changing a linked payment or document.
+- Use [Phase 10 regression coverage](docs/regression-testing.md), the [repository map](docs/backend-readiness.md) and the [Phase 11 plan](docs/phase-11-implementation-plan.md) for handoff.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

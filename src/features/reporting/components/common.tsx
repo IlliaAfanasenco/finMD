@@ -48,6 +48,7 @@ const statusTones: Record<ReportingStatus, StatusTone> = {
   validated: 'primary',
   internallyApproved: 'success',
   exported: 'info',
+  archived: 'neutral',
 };
 export function StatusBadge({ status }: { status: ReportingStatus }) {
   const t = useTranslations('Reporting');

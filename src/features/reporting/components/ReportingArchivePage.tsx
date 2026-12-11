@@ -31,7 +31,8 @@ export function ReportingArchivePage({
   const reports = session.reports
     .filter((row) => {
       const status = latestEvent(row).status;
-      if (section === 'drafts' && ['internallyApproved', 'exported'].includes(status)) return false;
+      if (section === 'drafts' && ['internallyApproved', 'exported', 'archived'].includes(status))
+        return false;
       if (
         section === 'review' &&
         !['requiresReview', 'missingData', 'validationFailed', 'validated'].includes(status)

@@ -1,7 +1,7 @@
 import {
   cashAt,
   balanceLegs,
-  invoiceBalance,
+  invoiceBalanceLookup,
   toAccountProjection,
 } from '@/domain/finance/calculations';
 import { openings } from '@/domain/finance/demo-openings';
@@ -248,11 +248,19 @@ export function getFinanceWorkspace(
     payments,
     audit: edits.audit.filter((event) => event.companyId === companyId),
   };
-  return { company, currency, state, documents, fixtures, primaryId };
+  return {
+    company,
+    currency,
+    state,
+    documents,
+    fixtures,
+    primaryId,
+    partialTransfers: new Set<string>(),
+  };
 }
 
 export function projectTransactions(workspace: FinanceWorkspace): Operation[] {
-  const { state, fixtures } = workspace;
+  const { state, fixtures, partialTransfers } = workspace;
   const accounts = new Map(state.accounts.map((account) => [account.id, account]));
   const parties = new Map(state.parties.map((party) => [party.id, party.name]));
   const categories = new Map(state.categories.map((category) => [category.id, category.name]));
@@ -267,6 +275,7 @@ export function projectTransactions(workspace: FinanceWorkspace): Operation[] {
       amount: minor(row.amount),
       account: row.accountId,
       direction: row.direction,
+      transferLeg: partialTransfers.has(row.id) ? row.direction : undefined,
       destination: row.transfer?.destinationId,
       destinationAmount: row.transfer ? minor(row.transfer.destinationAmount) : undefined,
       destinationCurrency: row.transfer
@@ -308,36 +317,55 @@ export type FinanceScope = {
 
 export function scopeFinance(workspace: FinanceWorkspace, filter: FinanceScope) {
   const { state } = workspace;
-  const registeredIds = new Set(
-    state.transactions
-      .filter((row) => !filter.registrationId || row.registrationId === filter.registrationId)
-      .map((row) => row.id),
+  const registrationsByTransaction = new Map(
+    state.transactions.map((row) => [row.id, row.registrationId]),
   );
-  const all = projectTransactions(workspace).filter((row) => registeredIds.has(row.id));
-  const operations = all.filter(
-    (row) =>
-      (row.currency === filter.currency &&
-        (!filter.accountId || row.account === filter.accountId)) ||
-      (row.destination &&
-        (row.destinationCurrency ?? row.currency) === filter.currency &&
-        (!filter.accountId || row.destination === filter.accountId)),
-  );
-  const balanceRows = all.flatMap((row) => balanceLegs(row, filter.currency, filter.accountId));
+  const registrationByAccount = new Map(state.accounts.map((row) => [row.id, row.registrationId]));
+  const operations: Operation[] = [];
+  const balanceRows: Operation[] = [];
+  const inRegistration = (registrationId?: string) =>
+    !filter.registrationId || filter.registrationId === registrationId;
+  for (const row of projectTransactions(workspace)) {
+    const sourceRegistration = registrationsByTransaction.get(row.id);
+    const source = inRegistration(sourceRegistration);
+    const destination = row.destination;
+    const destinationRegistration =
+      (destination && registrationByAccount.get(destination)) || sourceRegistration;
+    const incoming = Boolean(destination) && inRegistration(destinationRegistration);
+    const legs = source
+      ? balanceLegs(
+          destination && !incoming ? { ...row, destination: undefined } : row,
+          filter.currency,
+          filter.accountId,
+        )
+      : incoming && destination && (!filter.accountId || filter.accountId === destination)
+        ? balanceLegs(row, filter.currency, destination)
+        : [];
+    if (legs.length) {
+      operations.push(row);
+      balanceRows.push(...legs);
+    }
+  }
+  const companyPrimaryId = workspace.company.id + '-' + workspace.company.jurisdiction;
   const accounts = state.accounts
     .filter(
       (account) =>
         account.currency === filter.currency &&
         (!filter.accountId || filter.accountId === account.id),
     )
-    .map(toAccountProjection);
-  if (filter.registrationId && filter.registrationId !== workspace.primaryId) {
-    for (const account of accounts) account.opening = 0n;
-  }
+    .map((account) => {
+      const projection = toAccountProjection(account);
+      const openingRegistration = account.registrationId ?? companyPrimaryId;
+      return filter.registrationId && filter.registrationId !== openingRegistration
+        ? { ...projection, opening: 0n }
+        : projection;
+    });
   const accountNames = Object.fromEntries(
     state.accounts.map((account) => [account.id, account.name]),
   );
-  const invoices = (date: string): WorkspaceRecord[] =>
-    state.invoices.flatMap((invoice) => {
+  const invoices = (date: string): WorkspaceRecord[] => {
+    const balance = invoiceBalanceLookup(state, date);
+    return state.invoices.flatMap((invoice) => {
       if (
         invoice.state !== 'issued' ||
         invoice.date > date ||
@@ -345,7 +373,7 @@ export function scopeFinance(workspace: FinanceWorkspace, filter: FinanceScope) 
         (filter.registrationId && invoice.registrationId !== filter.registrationId)
       )
         return [];
-      const { remaining } = invoiceBalance(invoice, state, date);
+      const { remaining } = balance(invoice);
       return remaining > 0n
         ? [
             {
@@ -362,6 +390,7 @@ export function scopeFinance(workspace: FinanceWorkspace, filter: FinanceScope) 
           ]
         : [];
     });
+  };
   const operationsByDocument = new Map<string, string[]>();
   for (const row of state.transactions) {
     for (const id of row.documentIds)

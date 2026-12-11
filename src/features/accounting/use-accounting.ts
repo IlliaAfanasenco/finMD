@@ -124,6 +124,7 @@ export function useAccounting(
   const preferences = selectionStore.useValue();
   const selected = preferences.find(({ companyId }) => companyId === finance.company.id);
   const { transactions, invoices, payments } = finance.workspace.state;
+  const { partialTransfers } = finance.workspace;
   const registrations = finance.workspace.state.registrations.filter(
     ({ id }) =>
       finance.access.can(permission, finance.target(id)) ||
@@ -165,7 +166,7 @@ export function useAccounting(
   const sources = useMemo<AccountingSources>(
     () => ({
       registrations,
-      transactions,
+      transactions: transactions.filter((row) => !partialTransfers.has(row.id)),
       invoices,
       payments,
       documents: finance.documents.map((row) => ({
@@ -179,7 +180,7 @@ export function useAccounting(
         archived: row.archived,
       })),
     }),
-    [registrations, transactions, invoices, payments, finance.documents],
+    [registrations, transactions, invoices, payments, finance.documents, partialTransfers],
   );
   return {
     finance,
