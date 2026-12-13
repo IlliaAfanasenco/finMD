@@ -2,12 +2,12 @@ import { z } from 'zod';
 
 export const language = z.enum(['ru', 'ro', 'en']);
 export const displayMode = z.enum(['Pro', 'Lite']);
-const email = z.string().trim().toLowerCase().max(254).pipe(z.email());
+export const email = z.string().trim().toLowerCase().max(254).pipe(z.email());
 const name = z.string().trim().min(1).max(100);
 const password = z.string().min(15).max(128);
 const currentPassword = z.string().min(1).max(128);
 const confirmation = z.string().max(128);
-const token = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+export const token = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 const matched = (data: { password: string; confirmation: string }) =>
   data.password === data.confirmation;
 const command = <T extends string>(value: T) => z.literal(value);

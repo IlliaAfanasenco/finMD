@@ -1722,6 +1722,8 @@
     "invalid": "Verifică datele din formular.",
     "unavailable": "Serviciul de conturi este indisponibil. Încearcă mai târziu.",
     "mismatch": "Parolele trebuie să coincidă.",
+    "inviteSubject": "Invitație într-o companie pe finMD",
+    "inviteInstruction": "Pentru a accepta, autentificați-vă cu adresa verificată a destinatarului și folosiți codul unic în 48 de ore. Nu comunicați codul altor persoane.",
     "mailInstruction": "Deschide linkul pentru a continua. Dacă nu ai inițiat solicitarea, ignoră acest mesaj.",
     "Pro": "Pro",
     "Lite": "Lite",

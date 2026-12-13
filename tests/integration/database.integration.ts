@@ -1,4 +1,12 @@
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../../prisma/generated/client';
+import { accessFixture } from './access-fixture';
+import { createAccessRepository } from '@/server/database/access-repository';
+import { changeAccountStatus } from '@/server/database/auth/account-status';
+import { invitationCases } from './invitation-cases';
 import { authenticationCases } from './authentication-cases';
+import { authorizationCases } from './authorization-cases';
+import { membershipManagementCases } from './membership-management-cases';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -261,4 +269,43 @@ describe('PostgreSQL foundation', () => {
   });
 });
 
+it('keeps SQL round trips constant across client counts for reads and account revocation', async () => {
+  const measured = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: testUrl.href }),
+    log: [{ emit: 'event', level: 'query' }],
+  });
+  let queries = 0;
+  measured.$on('query', () => {
+    queries++;
+  });
+  const { fixture } = accessFixture(db);
+  async function measure(size: number) {
+    const f = await fixture();
+    for (let index = 1; index < size; index++) {
+      await f.provision({ ...f.bootstrap, companyId: randomUUID() });
+    }
+    queries = 0;
+    const result = await createAccessRepository(measured).read(f.owner.secret, {
+      operation: 'companies.list',
+    });
+    const read = queries;
+    expect(result).toMatchObject({ companies: expect.any(Array) });
+    expect(result && 'companies' in result && result.companies.length).toBe(size);
+    queries = 0;
+    await changeAccountStatus(measured, { userId: f.owner.userId, mode: 'emergency-disable' });
+    return { read, revoke: queries };
+  }
+  try {
+    const one = await measure(1);
+    expect(one.read).toBeGreaterThan(0);
+    expect(one.revoke).toBeGreaterThan(0);
+    expect(await measure(4)).toEqual(one);
+  } finally {
+    await measured.$disconnect();
+  }
+});
+
 authenticationCases(db);
+authorizationCases(db);
+membershipManagementCases(db);
+invitationCases(db);

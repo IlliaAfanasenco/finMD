@@ -25,20 +25,23 @@ enum MembershipStatus {
 }
 
 model User {
-  id            String                        @id @default(uuid()) @db.Uuid
-  email         String                        @unique
-  createdAt     DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
-  disabledAt    DateTime?                     @map("disabled_at") @db.Timestamptz(3)
-  profile       UserProfile?
-  image         String?
-  emailVerified Boolean                       @default(false) @map("email_verified")
-  updatedAt     DateTime                      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
-  accounts      Account[]
-  sessions      Session[]
-  challenges    AuthChallenge[]
-  preferences   UserPreferences?
-  events        AuthenticationSecurityEvent[]
-  memberships   Membership[]
+  acceptedInvitations Invitation[]
+  id                  String                        @id @default(uuid()) @db.Uuid
+  email               String                        @unique
+  createdAt           DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
+  disabledAt          DateTime?                     @map("disabled_at") @db.Timestamptz(3)
+  profile             UserProfile?
+  image               String?
+  emailVerified       Boolean                       @default(false) @map("email_verified")
+  updatedAt           DateTime                      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  accounts            Account[]
+  sessions            Session[]
+  challenges          AuthChallenge[]
+  preferences         UserPreferences?
+  events              AuthenticationSecurityEvent[]
+  memberships         Membership[]
+  accessEvents        AuditEvent[]
+  accessCommands      AccessCommandReceipt[]
 
   @@map("users")
 }
@@ -61,20 +64,25 @@ model Organization {
 }
 
 model Company {
-  id             String                @id @default(uuid()) @db.Uuid
-  organizationId String                @map("organization_id") @db.Uuid
-  name           String
-  archivedAt     DateTime?             @map("archived_at") @db.Timestamptz(3)
-  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  registrations  CompanyRegistration[]
-  memberships    Membership[]
-  roles          Role[]
+  id                String                 @id @default(uuid()) @db.Uuid
+  organizationId    String                 @map("organization_id") @db.Uuid
+  name              String
+  archivedAt        DateTime?              @map("archived_at") @db.Timestamptz(3)
+  organization      Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  accessVersion     Int                    @default(0) @map("access_version")
+  registrations     CompanyRegistration[]
+  accessEvents      AuditEvent[]
+  accessCommands    AccessCommandReceipt[]
+  ownershipRequests OwnershipRequest[]
+  memberships       Membership[]
+  roles             Role[]
 
   @@index([organizationId])
   @@map("companies")
 }
 
 model CompanyRegistration {
+  invitationGrants   InvitationGrant[]
   id                 String               @id @default(uuid()) @db.Uuid
   companyId          String               @map("company_id") @db.Uuid
   jurisdiction       Jurisdiction
@@ -87,6 +95,7 @@ model CompanyRegistration {
   archivedAt         DateTime?            @map("archived_at") @db.Timestamptz(3)
   company            Company              @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   access             RegistrationAccess[]
+  auditEvents        AuditEvent[]
 
   @@unique([companyId, id])
   @@unique([jurisdiction, authority, registrationNumber])
@@ -94,16 +103,19 @@ model CompanyRegistration {
 }
 
 model Membership {
-  id          String               @id @default(uuid()) @db.Uuid
-  companyId   String               @map("company_id") @db.Uuid
-  userId      String               @map("user_id") @db.Uuid
-  status      MembershipStatus     @default(active)
-  joinedAt    DateTime             @default(now()) @map("joined_at") @db.Timestamptz(3)
-  endedAt     DateTime?            @map("ended_at") @db.Timestamptz(3)
-  company     Company              @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  user        User                 @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  assignments RoleAssignment[]
-  access      RegistrationAccess[]
+  invitations       Invitation[]
+  id                String               @id @default(uuid()) @db.Uuid
+  companyId         String               @map("company_id") @db.Uuid
+  userId            String               @map("user_id") @db.Uuid
+  status            MembershipStatus     @default(active)
+  joinedAt          DateTime             @default(now()) @map("joined_at") @db.Timestamptz(3)
+  endedAt           DateTime?            @map("ended_at") @db.Timestamptz(3)
+  company           Company              @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  user              User                 @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  assignments       RoleAssignment[]
+  access            RegistrationAccess[]
+  ownershipSent     OwnershipRequest[]   @relation("OwnershipSource")
+  ownershipReceived OwnershipRequest[]   @relation("OwnershipTarget")
 
   @@unique([companyId, id])
   @@unique([companyId, userId])
@@ -112,15 +124,16 @@ model Membership {
 }
 
 model Role {
-  id          String           @id @default(uuid()) @db.Uuid
-  companyId   String           @map("company_id") @db.Uuid
-  key         String
-  name        String
-  description String           @default("")
-  archivedAt  DateTime?        @map("archived_at") @db.Timestamptz(3)
-  company     Company          @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  permissions RolePermission[]
-  assignments RoleAssignment[]
+  invitationGrants InvitationGrant[]
+  id               String            @id @default(uuid()) @db.Uuid
+  companyId        String            @map("company_id") @db.Uuid
+  key              String
+  name             String
+  description      String            @default("")
+  archivedAt       DateTime?         @map("archived_at") @db.Timestamptz(3)
+  company          Company           @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  permissions      RolePermission[]
+  assignments      RoleAssignment[]
 
   @@unique([companyId, id])
   @@unique([companyId, key])
@@ -176,6 +189,75 @@ model RoleAssignment {
   @@map("role_assignments")
 }
 
+enum AuditOutcome {
+  success
+  denied
+}
+
+model AuditEvent {
+  id             String                 @id @default(uuid()) @db.Uuid
+  companyId      String?                @map("company_id") @db.Uuid
+  registrationId String?                @map("registration_id") @db.Uuid
+  actorId        String?                @map("actor_id") @db.Uuid
+  action         String
+  targetId       String?                @map("target_id") @db.Uuid
+  outcome        AuditOutcome
+  reason         String?
+  occurredAt     DateTime               @map("occurred_at") @db.Timestamptz(3)
+  correlationId  String                 @map("correlation_id") @db.Uuid
+  accessVersion  Int?                   @map("access_version")
+  changes        Json?
+  company        Company?               @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  registration   CompanyRegistration?   @relation(fields: [companyId, registrationId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  actor          User?                  @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  receipts       AccessCommandReceipt[]
+
+  @@unique([companyId, id])
+  @@index([companyId, registrationId, occurredAt])
+  @@map("access_audit_events")
+}
+
+model AccessCommandReceipt {
+  companyId   String     @map("company_id") @db.Uuid
+  actorId     String     @map("actor_id") @db.Uuid
+  operation   String
+  key         String     @db.Uuid
+  requestHash String     @map("request_hash")
+  eventId     String     @map("event_id") @db.Uuid
+  company     Company    @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actor       User       @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  event       AuditEvent @relation(fields: [companyId, eventId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([companyId, actorId, operation, key])
+  @@map("access_command_receipts")
+}
+
+enum OwnershipOperation {
+  add
+  transfer
+}
+
+model OwnershipRequest {
+  id                 String             @id @default(uuid()) @db.Uuid
+  companyId          String             @map("company_id") @db.Uuid
+  sourceMembershipId String             @map("source_membership_id") @db.Uuid
+  sourceSessionId    String             @map("source_session_id") @db.Uuid
+  targetMembershipId String             @map("target_membership_id") @db.Uuid
+  operation          OwnershipOperation
+  requestedAt        DateTime           @map("requested_at") @db.Timestamptz(3)
+  expiresAt          DateTime           @map("expires_at") @db.Timestamptz(3)
+  acceptedAt         DateTime?          @map("accepted_at") @db.Timestamptz(3)
+  revokedAt          DateTime?          @map("revoked_at") @db.Timestamptz(3)
+  company            Company            @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  source             Membership         @relation("OwnershipSource", fields: [companyId, sourceMembershipId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  sourceSession      Session            @relation(fields: [sourceSessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  target             Membership         @relation("OwnershipTarget", fields: [companyId, targetMembershipId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([companyId, targetMembershipId])
+  @@index([sourceSessionId])
+  @@map("ownership_requests")
+}
+
 model Account {
   accessToken           String?   @map("access_token")
   refreshToken          String?   @map("refresh_token")
@@ -209,6 +291,8 @@ model Session {
   ipAddress String?   @map("ip_address")
   userAgent String?   @map("device")
   user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  ownershipRequests OwnershipRequest[]
 
   @@index([userId, revokedAt, expiresAt])
   @@map("authentication_sessions")
@@ -282,4 +366,39 @@ model AuthRateLimit {
 
   @@index([expiresAt])
   @@map("authentication_rate_limits")
+}
+
+model Invitation {
+  id          String            @id @default(uuid()) @db.Uuid
+  companyId   String            @map("company_id") @db.Uuid
+  inviterId   String            @map("inviter_id") @db.Uuid
+  email       String
+  tokenDigest String            @unique @map("token_digest")
+  fingerprint String
+  createdAt   DateTime          @map("created_at") @db.Timestamptz(3)
+  expiresAt   DateTime          @map("expires_at") @db.Timestamptz(3)
+  deliveredAt DateTime?         @map("delivered_at") @db.Timestamptz(3)
+  revokedAt   DateTime?         @map("revoked_at") @db.Timestamptz(3)
+  acceptedAt  DateTime?         @map("accepted_at") @db.Timestamptz(3)
+  acceptedBy  String?           @map("accepted_by") @db.Uuid
+  recipient   User?             @relation(fields: [acceptedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  inviter     Membership        @relation(fields: [companyId, inviterId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  grants      InvitationGrant[]
+
+  @@unique([companyId, id])
+  @@map("invitations")
+}
+
+model InvitationGrant {
+  id             String               @id @default(uuid()) @db.Uuid
+  companyId      String               @map("company_id") @db.Uuid
+  invitationId   String               @map("invitation_id") @db.Uuid
+  roleId         String               @map("role_id") @db.Uuid
+  registrationId String?              @map("registration_id") @db.Uuid
+  expiresAt      DateTime?            @map("expires_at") @db.Timestamptz(3)
+  invitation     Invitation           @relation(fields: [companyId, invitationId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  role           Role                 @relation(fields: [companyId, roleId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  registration   CompanyRegistration? @relation(fields: [companyId, registrationId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("invitation_grants")
 }

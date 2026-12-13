@@ -11,6 +11,16 @@
 - Never invent legal rules or submit real tax forms without verified requirements, review and authorization. AI/OCR suggestions must be reviewed; deterministic engines own calculations.
 - Run lint, typecheck, tests and build before claiming readiness. Document unresolved checks. Commit and push only with separate authorization. Keep secrets and actual taxpayer data out of changes.
 
+## Token Efficiency & Context Management
+
+Apply these rules to every subsequent finMD phase. Preserve security, financial precision, architectural quality and application reliability when reducing context or work.
+
+- Stay within the current task. Read only the files needed for it and avoid repeating project-wide scans without a concrete reason. Record unrelated findings separately.
+- Limit terminal output and logs to relevant excerpts. Capture screenshots only when needed.
+- Reuse existing components, services and documentation. Avoid unnecessary abstractions, files and dependencies.
+- Run targeted tests during development and the full regression suite at phase acceptance. Reuse successful results while the relevant code, inputs and environment remain unchanged.
+- Keep final reports concise. When pausing unfinished work, save a short handoff for the next session with the scope, decisions, changed files, completed checks, blockers and next step. Exclude secrets and private data.
+
 ## Server authentication
 
 - Resolve personal accounts through the server account service and its verified, revocable PostgreSQL session. Keep credential hashes, cookie secrets and email challenges inside server infrastructure.

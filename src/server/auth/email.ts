@@ -11,15 +11,23 @@ export type AccountMail = {
   token: string;
 };
 export interface EmailService {
-  send(message: AccountMail): Promise<void>;
+  send(
+    message: AccountMail | (Omit<AccountMail, 'purpose'> & { purpose: 'invite' }),
+  ): Promise<void>;
 }
 export function mailpit(config: AuthConfig): EmailService {
   return {
     async send(message) {
       const copy = { en, ro, ru }[message.language].Authentication;
       const path = message.purpose === 'verify' ? 'verify-email' : 'reset-password';
-      const link = new URL('/' + message.language + '/auth/' + path, config.origin);
-      link.hash = message.token;
+      let text: string;
+      if (message.purpose === 'invite') {
+        text = copy.inviteInstruction + '\n\n' + message.token;
+      } else {
+        const link = new URL('/' + message.language + '/auth/' + path, config.origin);
+        link.hash = message.token;
+        text = copy.mailInstruction + '\n\n' + link.href;
+      }
       const response = await fetch(config.mailOrigin + '/api/v1/send', {
         method: 'POST',
         redirect: 'error',
@@ -29,8 +37,8 @@ export function mailpit(config: AuthConfig): EmailService {
         body: JSON.stringify({
           From: { Email: 'accounts@finmd.invalid', Name: 'finMD' },
           To: [{ Email: message.recipient }],
-          Subject: copy[path],
-          Text: copy.mailInstruction + '\n\n' + link.href,
+          Subject: message.purpose === 'invite' ? copy.inviteSubject : copy[path],
+          Text: text,
         }),
       });
       if (!response.ok) throw new Error('mail-unavailable');

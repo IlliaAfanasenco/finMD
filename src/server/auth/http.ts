@@ -1,3 +1,4 @@
+import { readInput } from './json-input';
 import 'server-only';
 import { after, NextRequest, NextResponse } from 'next/server';
 import { getDatabaseClient } from '@/server/database/connection';
@@ -14,30 +15,6 @@ const headers = {
 };
 const reply = (data: unknown, status = 200) => NextResponse.json(data, { status, headers });
 
-async function readInput(request: Request) {
-  if (request.headers.get('content-type')?.split(';')[0] !== 'application/json' || !request.body)
-    throw new AuthFailure(400, 'invalid');
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  const reader = request.body.getReader();
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > 8192) {
-      await reader.cancel();
-      throw new AuthFailure(413, 'invalid');
-    }
-    chunks.push(value);
-  }
-  try {
-    const data: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error();
-    return data;
-  } catch {
-    throw new AuthFailure(400, 'invalid');
-  }
-}
 export async function accountRequest(request: NextRequest, operation: string) {
   try {
     const config = authConfig();
