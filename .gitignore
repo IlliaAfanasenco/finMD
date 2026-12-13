@@ -23,3 +23,6 @@ test-results/
 # Local copies of regulatory originals. The repository carries catalog metadata.
 /regulatory-data/**/*.pdf
 /regulatory-data/**/*.docx
+
+# Prisma Client is generated from the tracked schema.
+/prisma/generated/

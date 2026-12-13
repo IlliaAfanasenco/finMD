@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:18.7-bookworm
+    environment:
+      POSTGRES_USER: finmd
+      POSTGRES_DB: finmd_dev
+      POSTGRES_PASSWORD: ${FINMD_POSTGRES_PASSWORD:?Set FINMD_POSTGRES_PASSWORD in .env}
+    ports:
+      - '127.0.0.1:${FINMD_POSTGRES_PORT:-54329}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./prisma/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:

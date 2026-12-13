@@ -36,6 +36,12 @@
 - Preserve browser data on storage errors. Verify related resources at the operation boundary before changing a linked payment or document.
 - Use [Phase 10 regression coverage](docs/regression-testing.md), the [repository map](docs/backend-readiness.md) and the [Phase 11 plan](docs/phase-11-implementation-plan.md) for handoff.
 
+## PostgreSQL and Prisma
+
+- Follow [database integrity](docs/database-integrity.md), [multi-tenancy](docs/multi-tenancy.md) and [transactions](docs/transaction-policy.md). Keep Prisma in server infrastructure and map persisted records to domain types before exposing them.
+- Use tracked Prisma migrations, including SQL constraints, and verify them on a separate local PostgreSQL database with `pnpm test:integration`. Use the development database for migration authoring and a dedicated release job for deployment.
+- Keep the demo workspace independent of the database. Use [local setup](docs/local-development.md) for seed and tests. Preserve volumes and local environment files. Remote database connections, real data and deployment changes require separate authorization.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

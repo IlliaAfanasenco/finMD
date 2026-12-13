@@ -8,15 +8,25 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack",
+    "build": "pnpm db:generate && next build --webpack",
     "start": "next start -H 0.0.0.0",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "pnpm db:generate && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:migrate:status": "prisma migrate status",
+    "db:seed": "pnpm db:generate && prisma db seed",
+    "test:integration": "pnpm db:generate && node --env-file-if-exists=.env --env-file-if-exists=.env.test node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts",
+    "test:database-recovery": "sh tests/integration/database-recovery.sh"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@tanstack/react-table": "^8.21.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -30,6 +40,7 @@
     "react-dom": "^19.2.0",
     "react-is": "^19.3.1",
     "recharts": "^3.11.3",
+    "server-only": "0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.3.0",
     "zod": "4.6.7"
@@ -43,6 +54,7 @@
     "eslint-config-next": "^16.0.0",
     "postcss": "^8.5.0",
     "prettier": "^3.6.0",
+    "prisma": "7.10.1",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0",
     "vitest": "^4.1.12"

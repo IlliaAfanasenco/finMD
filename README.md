@@ -93,6 +93,21 @@ pnpm dev
 
 [Карта модулей](docs/backend-readiness.md) · [Миграция](docs/database-migration-plan.md) · [План Phase 11](docs/phase-11-implementation-plan.md).
 
+## Phase 11.1. Database Foundation
+
+Для локальной работы с PostgreSQL выполните:
+
+```sh
+test -e .env || cp .env.example .env
+docker compose up -d --wait
+pnpm db:migrate:deploy
+pnpm db:seed
+pnpm test:integration
+pnpm dev
+```
+
+Остановка базы с сохранением данных — `docker compose stop`. Для браузерной демонстрации по-прежнему достаточно команды `pnpm dev`. [Локальная конфигурация](docs/local-development.md) · [Серверная архитектура](docs/backend-architecture.md) · [Схема и ER-диаграмма](docs/database-schema.md) · [Миграции](docs/database-migrations.md) · [Резервирование](docs/backup-and-recovery.md) · [Отчёт Phase 11.1](docs/phase-11-1-report.md)
+
 ## Проверки
 
 ```bash

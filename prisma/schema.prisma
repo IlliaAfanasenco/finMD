@@ -1,0 +1,169 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "./generated"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Jurisdiction {
+  PMR
+  MOLDOVA
+}
+
+enum Currency {
+  PRB
+  MDL
+}
+
+enum MembershipStatus {
+  active
+  suspended
+}
+
+model User {
+  id          String       @id @default(uuid()) @db.Uuid
+  email       String       @unique
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  disabledAt  DateTime?    @map("disabled_at") @db.Timestamptz(3)
+  profile     UserProfile?
+  memberships Membership[]
+
+  @@map("users")
+}
+
+model UserProfile {
+  userId String @id @map("user_id") @db.Uuid
+  name   String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("user_profiles")
+}
+
+model Organization {
+  id         String    @id @default(uuid()) @db.Uuid
+  name       String
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  companies  Company[]
+
+  @@map("organizations")
+}
+
+model Company {
+  id             String                @id @default(uuid()) @db.Uuid
+  organizationId String                @map("organization_id") @db.Uuid
+  name           String
+  archivedAt     DateTime?             @map("archived_at") @db.Timestamptz(3)
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  registrations  CompanyRegistration[]
+  memberships    Membership[]
+  roles          Role[]
+
+  @@index([organizationId])
+  @@map("companies")
+}
+
+model CompanyRegistration {
+  id                 String               @id @default(uuid()) @db.Uuid
+  companyId          String               @map("company_id") @db.Uuid
+  jurisdiction       Jurisdiction
+  name               String
+  authority          String?
+  registrationNumber String?              @map("registration_number")
+  baseCurrency       Currency             @map("base_currency")
+  activeFrom         DateTime?            @map("active_from") @db.Date
+  activeUntil        DateTime?            @map("active_until") @db.Date
+  archivedAt         DateTime?            @map("archived_at") @db.Timestamptz(3)
+  company            Company              @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  access             RegistrationAccess[]
+
+  @@unique([companyId, id])
+  @@unique([jurisdiction, authority, registrationNumber])
+  @@map("company_registrations")
+}
+
+model Membership {
+  id          String               @id @default(uuid()) @db.Uuid
+  companyId   String               @map("company_id") @db.Uuid
+  userId      String               @map("user_id") @db.Uuid
+  status      MembershipStatus     @default(active)
+  joinedAt    DateTime             @default(now()) @map("joined_at") @db.Timestamptz(3)
+  endedAt     DateTime?            @map("ended_at") @db.Timestamptz(3)
+  company     Company              @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  assignments RoleAssignment[]
+  access      RegistrationAccess[]
+
+  @@unique([companyId, id])
+  @@unique([companyId, userId])
+  @@index([userId])
+  @@map("memberships")
+}
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  companyId   String           @map("company_id") @db.Uuid
+  key         String
+  name        String
+  description String           @default("")
+  archivedAt  DateTime?        @map("archived_at") @db.Timestamptz(3)
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  permissions RolePermission[]
+  assignments RoleAssignment[]
+
+  @@unique([companyId, id])
+  @@unique([companyId, key])
+  @@map("roles")
+}
+
+model Permission {
+  code  String           @id
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId         String     @map("role_id") @db.Uuid
+  permissionCode String     @map("permission_code")
+  role           Role       @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  permission     Permission @relation(fields: [permissionCode], references: [code], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([roleId, permissionCode])
+  @@index([permissionCode])
+  @@map("role_permissions")
+}
+
+model RegistrationAccess {
+  companyId      String              @map("company_id") @db.Uuid
+  membershipId   String              @map("membership_id") @db.Uuid
+  registrationId String              @map("registration_id") @db.Uuid
+  membership     Membership          @relation(fields: [companyId, membershipId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  registration   CompanyRegistration @relation(fields: [companyId, registrationId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  assignments    RoleAssignment[]
+
+  @@id([companyId, membershipId, registrationId])
+  @@index([companyId, registrationId])
+  @@map("registration_access")
+}
+
+model RoleAssignment {
+  id             String              @id @default(uuid()) @db.Uuid
+  companyId      String              @map("company_id") @db.Uuid
+  membershipId   String              @map("membership_id") @db.Uuid
+  roleId         String              @map("role_id") @db.Uuid
+  registrationId String?             @map("registration_id") @db.Uuid
+  assignedAt     DateTime            @default(now()) @map("assigned_at") @db.Timestamptz(3)
+  expiresAt      DateTime?           @map("expires_at") @db.Timestamptz(3)
+  revokedAt      DateTime?           @map("revoked_at") @db.Timestamptz(3)
+  membership     Membership          @relation(fields: [companyId, membershipId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  role           Role                @relation(fields: [companyId, roleId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  access         RegistrationAccess? @relation(fields: [companyId, membershipId, registrationId], references: [companyId, membershipId, registrationId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([companyId, membershipId, registrationId])
+  @@index([companyId, roleId])
+  @@map("role_assignments")
+}
