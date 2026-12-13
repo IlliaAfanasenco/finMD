@@ -17,6 +17,13 @@
 - Use company and registration memberships for access and keep platform permissions independent. Profile switching is demo identity selection. Never use a workspace view or a profile label as a permission.
 - See [access architecture](docs/access-control-architecture.md) and [Phase 11 requirements](docs/backend-auth-requirements.md).
 
+## Lite and Pro experience
+
+- Treat Lite and Pro as a personal display preference. Derive access in either mode from the same trusted identity, memberships and permission resolver. Enforce the same operation-level checks for direct requests, reads, mutations, downloads and exports.
+- Use one backend, database, domain model, set of business rules and regulatory engines. Reuse existing Phase 09 workspace scenarios and existing professional screens where applicable. Keep mode-specific layout, wording and navigation in the presentation layer.
+- Plan the account-level preference in personal settings. Default existing accounts to the current professional experience until they explicitly choose Lite.
+- Start Lite implementation in Phase 11.9 after Phase 11.8 is complete. Design subsequent tax engine, AI, OCR and government integration capabilities for both modes. See the [architecture](docs/lite-pro-architecture.md), [Lite UX](docs/lite-user-experience.md) and [Phase 11 plan](docs/phase-11-implementation-plan.md).
+
 ## Regulatory data
 
 - Treat PMR and MOLDOVA as independent regulatory jurisdictions. Resolve obligations from an explicit company registration, regime, taxpayer category, reporting period and effective rule version. A company can have registrations in both jurisdictions. Address and currency are insufficient to determine applicable law.
