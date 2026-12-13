@@ -126,3 +126,9 @@ pnpm build --webpack
 В Phase 10 Playwright проверил Chromium, Firefox и WebKit. Покрытие и ограничения перечислены в [аудите браузеров](docs/browser-compatibility.md). Production-сборка `pnpm build` использует webpack (`next build --webpack`): Turbopack запускает PostCSS в дочерних процессах, которые подключаются к нему через loopback TCP, а в изолированных средах сборки (например, Northflank) это соединение блокируется. `pnpm dev` по-прежнему использует Turbopack. `pnpm start` слушает `0.0.0.0` и порт из переменной `PORT` (по умолчанию 3000). Поведение нативной клавиатуры и безопасных зон на физическом iPhone требует отдельной проверки.
 
 # finMD
+
+## Phase 11.2. Личный аккаунт
+
+[Регистрация](http://localhost:3000/ru/auth/sign-up), [вход](http://localhost:3000/ru/auth/sign-in), [настройки аккаунта](http://localhost:3000/ru/account) и [активные сессии](http://localhost:3000/ru/account/sessions) используют PostgreSQL. Локальные письма для подтверждения и восстановления принимает Mailpit. Публичный демонстрационный Dashboard запускается самостоятельно. Реальные бизнес-данные потребуют серверных полномочий Phase 11.3.
+
+[Запуск PostgreSQL и Mailpit](docs/local-development.md#личный-аккаунт-и-тестовая-почта) · [Архитектура](docs/authentication-architecture.md) · [Проверки](docs/authentication-testing.md) · [Отчёт Phase 11.2](docs/phase-11-2-report.md)

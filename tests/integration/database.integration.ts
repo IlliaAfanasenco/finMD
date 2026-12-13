@@ -1,3 +1,4 @@
+import { authenticationCases } from './authentication-cases';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -259,3 +260,5 @@ describe('PostgreSQL foundation', () => {
     expect(await snapshot()).toEqual(seeded);
   });
 });
+
+authenticationCases(db);

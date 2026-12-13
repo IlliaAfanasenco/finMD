@@ -11,6 +11,12 @@
 - Never invent legal rules or submit real tax forms without verified requirements, review and authorization. AI/OCR suggestions must be reviewed; deterministic engines own calculations.
 - Run lint, typecheck, tests and build before claiming readiness. Document unresolved checks. Commit and push only with separate authorization. Keep secrets and actual taxpayer data out of changes.
 
+## Server authentication
+
+- Resolve personal accounts through the server account service and its verified, revocable PostgreSQL session. Keep credential hashes, cookie secrets and email challenges inside server infrastructure.
+- Serialize account changes, challenge redemption and revocations on the owning user. Maintain generic public responses and exact configured origins. Use the local Mailpit adapter for synthetic accounts.
+- Personal account pages and the demo workspace have independent data sources. Phase 11.3 must supply trusted memberships and resource authorization before exposing business data. See [authentication architecture](docs/authentication-architecture.md) and [authentication tests](docs/authentication-testing.md).
+
 ## Demo identity and permissions
 
 - Use the permission resolver for module visibility and scoped business reads and operations. Check persisted mutations and exports at the operation boundary. Derive resource ownership from existing entities and verify registration and period.

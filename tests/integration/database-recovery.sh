@@ -15,9 +15,12 @@ SELECT count(*) FROM _prisma_migrations WHERE finished_at IS NOT NULL;
 SQL
 }
 
+# Compare against the migration set shipped with this checkout.
+set -- prisma/migrations/*/migration.sql
+migration_count=$#
 before=$(counts finmd_dev)
-if [ "$before" != "$(printf '3\n4\n6\n2\n1')" ]; then
-  printf '%s\n' 'Prepare the dedicated finmd-phase11-verify project with the initial migration and demo seed.' >&2
+if [ "$before" != "$(printf '3\n4\n6\n2\n%s' "$migration_count")" ]; then
+  printf '%s\n' 'Prepare the dedicated finmd-phase11-verify project with all tracked migrations and the demo seed.' >&2
   exit 1
 fi
 

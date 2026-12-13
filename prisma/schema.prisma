@@ -25,12 +25,20 @@ enum MembershipStatus {
 }
 
 model User {
-  id          String       @id @default(uuid()) @db.Uuid
-  email       String       @unique
-  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  disabledAt  DateTime?    @map("disabled_at") @db.Timestamptz(3)
-  profile     UserProfile?
-  memberships Membership[]
+  id            String                        @id @default(uuid()) @db.Uuid
+  email         String                        @unique
+  createdAt     DateTime                      @default(now()) @map("created_at") @db.Timestamptz(3)
+  disabledAt    DateTime?                     @map("disabled_at") @db.Timestamptz(3)
+  profile       UserProfile?
+  image         String?
+  emailVerified Boolean                       @default(false) @map("email_verified")
+  updatedAt     DateTime                      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  accounts      Account[]
+  sessions      Session[]
+  challenges    AuthChallenge[]
+  preferences   UserPreferences?
+  events        AuthenticationSecurityEvent[]
+  memberships   Membership[]
 
   @@map("users")
 }
@@ -166,4 +174,112 @@ model RoleAssignment {
   @@index([companyId, membershipId, registrationId])
   @@index([companyId, roleId])
   @@map("role_assignments")
+}
+
+model Account {
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+  scope                 String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  id         String  @id @default(uuid()) @db.Uuid
+  userId     String  @map("user_id") @db.Uuid
+  providerId String  @map("provider_id")
+  accountId  String  @map("account_id")
+  password   String?
+  user       User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("authentication_accounts")
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  token     String    @unique @map("token_digest")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @map("last_active_at") @db.Timestamptz(3)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  ipAddress String?   @map("ip_address")
+  userAgent String?   @map("device")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, revokedAt, expiresAt])
+  @@map("authentication_sessions")
+}
+
+enum ChallengePurpose {
+  verify
+  reset
+}
+
+model AuthChallenge {
+  id        String           @id @map("digest")
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  purpose   ChallengePurpose
+  userId    String           @map("user_id") @db.Uuid
+  expiresAt DateTime         @map("expires_at") @db.Timestamptz(3)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, purpose])
+  @@map("authentication_challenges")
+}
+
+enum DisplayMode {
+  Pro
+  Lite
+}
+
+enum AccountLanguage {
+  ru
+  ro
+  en
+}
+
+model UserPreferences {
+  userId      String          @id @map("user_id") @db.Uuid
+  language    AccountLanguage @default(ru)
+  displayMode DisplayMode     @default(Pro) @map("display_mode")
+  user        User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("user_preferences")
+}
+
+enum AuthEvent {
+  registered
+  verified
+  signed_in
+  sign_in_failed
+  signed_out
+  sessions_revoked
+  recovery_requested
+  password_changed
+  disabled
+}
+
+model AuthenticationSecurityEvent {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String?   @map("user_id") @db.Uuid
+  kind      AuthEvent
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@map("authentication_security_events")
+}
+
+model AuthRateLimit {
+  key       String   @id
+  hits      Int
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("authentication_rate_limits")
 }
