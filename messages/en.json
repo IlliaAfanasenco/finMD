@@ -2133,5 +2133,128 @@
       "reminder": "Reminder"
     },
     "context": "Demo workspace · {name}"
+  },
+  "ServerApp": {
+    "brand": "finMD",
+    "serverData": "Server data",
+    "notice": "Local test server. Do not enter real financial data.",
+    "title": "Workspace",
+    "account": "Account",
+    "mode": "Interface mode",
+    "modeFailed": "The mode could not be saved.",
+    "signOut": "Sign out",
+    "signIn": "Sign in again",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "company": "Company",
+    "registration": "Registration and currency",
+    "noRegistration": "The company has no available registrations.",
+    "noFinance": "You have no access to the finances of this registration.",
+    "navigation": "Workspace sections",
+    "nav": {
+      "home": "Home",
+      "operations": "Transactions",
+      "accounts": "Accounts and cash",
+      "counterparties": "Counterparties",
+      "categories": "Categories"
+    },
+    "add": {
+      "income": "Record income",
+      "expense": "Record an expense",
+      "accounts": "Add an account or cash desk",
+      "counterparties": "Add a counterparty",
+      "categories": "Add a category"
+    },
+    "home": {
+      "money": "Money in your accounts",
+      "noAccount": "Add an account or cash desk to record income and expenses.",
+      "month": "This month",
+      "income": "Money in",
+      "expenses": "Money out",
+      "previous": "Last month: {amount}",
+      "recent": "Recent transactions",
+      "all": "All transactions",
+      "unconfirmed": "{count, plural, one {# transaction to confirm} other {# transactions to confirm}}"
+    },
+    "types": {
+      "income": "Income",
+      "expense": "Expense"
+    },
+    "fields": {
+      "date": "Date",
+      "number": "Number",
+      "type": "Type",
+      "description": "Description",
+      "account": "Account",
+      "category": "Category",
+      "counterparty": "Counterparty",
+      "amount": "Amount",
+      "status": "Status",
+      "comment": "Comment",
+      "name": "Name",
+      "partyName": "Name",
+      "opening": "Opening balance",
+      "openingDate": "Opening date",
+      "balance": "Balance"
+    },
+    "status": {
+      "posted": "Confirmed",
+      "pending": "Awaiting confirmation",
+      "cancelled": "Cancelled",
+      "reversed": "Reversed",
+      "reversal": "Reversal"
+    },
+    "actions": {
+      "confirm": "Confirm",
+      "cancel": "Cancel entry",
+      "cancelHint": "An unconfirmed entry does not affect the balance.",
+      "keep": "Keep it",
+      "reverse": "Reverse this entry",
+      "reverseHint": "The entry stays in the history. An opposite entry is added with today’s date and the balance is restored.",
+      "reason": "Reason",
+      "reverseConfirm": "Reverse",
+      "save": "Save"
+    },
+    "empty": {
+      "operations": "No transactions yet",
+      "operationsHint": "Record your first income or expense.",
+      "accounts": "No accounts yet",
+      "counterparties": "No counterparties yet",
+      "categories": "No categories yet"
+    },
+    "entry": {
+      "noAccount": "This registration has no account or cash desk.",
+      "addAccount": "Add an account or cash desk"
+    },
+    "onboarding": {
+      "title": "Create your company",
+      "hint": "You will be its owner. Accounts and categories can be changed later.",
+      "name": "Company name",
+      "nameError": "Enter a name.",
+      "where": "Where do you work?",
+      "whereError": "Choose at least one registration.",
+      "create": "Create company",
+      "signInAgain": "Sign in again to create a company. This is a security check."
+    },
+    "errors": {
+      "denied": "No access, or the record does not exist.",
+      "conflict": "The data has changed. Reload the page and check the record.",
+      "duplicate": "Such a record already exists.",
+      "opening": "The date does not fit: before the opening balance or outside the registration.",
+      "currency": "The currency does not match the registration.",
+      "locked": "Not possible: the record is in use or its status has changed.",
+      "future": "The date cannot be in the future.",
+      "invalid": "Check what you entered.",
+      "limited": "Too many attempts. Try again later.",
+      "network": "No connection to the server. Nothing is substituted, please try again.",
+      "unavailable": "The server is unavailable right now. Try again later.",
+      "email": "Check the email address."
+    },
+    "none": "Not specified",
+    "more": "Show more",
+    "archived": "Archived ({count})",
+    "archivedHint": "An archived record is read-only.",
+    "pendingHint": "This amount is not included in the balance yet.",
+    "open": "Open the workspace"
   }
 }

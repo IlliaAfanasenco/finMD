@@ -2133,5 +2133,128 @@
       "reminder": "Memento"
     },
     "context": "Spațiu demonstrativ · {name}"
+  },
+  "ServerApp": {
+    "brand": "finMD",
+    "serverData": "Date pe server",
+    "notice": "Server local de test. Nu introduceți date financiare reale.",
+    "title": "Cabinet de lucru",
+    "account": "Cont",
+    "mode": "Modul interfeței",
+    "modeFailed": "Modul nu a putut fi salvat.",
+    "signOut": "Ieșire",
+    "signIn": "Autentificați-vă din nou",
+    "loading": "Se încarcă…",
+    "retry": "Încearcă din nou",
+    "company": "Companie",
+    "registration": "Înregistrare și monedă",
+    "noRegistration": "Compania nu are înregistrări disponibile.",
+    "noFinance": "Nu aveți acces la finanțele acestei înregistrări.",
+    "navigation": "Secțiunile cabinetului",
+    "nav": {
+      "home": "Acasă",
+      "operations": "Operațiuni",
+      "accounts": "Conturi și casierie",
+      "counterparties": "Contrapărți",
+      "categories": "Categorii"
+    },
+    "add": {
+      "income": "Înregistrează un venit",
+      "expense": "Înregistrează o cheltuială",
+      "accounts": "Adaugă un cont sau o casierie",
+      "counterparties": "Adaugă o contraparte",
+      "categories": "Adaugă o categorie"
+    },
+    "home": {
+      "money": "Bani în conturi",
+      "noAccount": "Adăugați un cont sau o casierie pentru a înregistra venituri și cheltuieli.",
+      "month": "Luna aceasta",
+      "income": "Au intrat",
+      "expenses": "Au ieșit",
+      "previous": "Luna trecută: {amount}",
+      "recent": "Operațiuni recente",
+      "all": "Toate operațiunile",
+      "unconfirmed": "{count, plural, one {O operațiune de confirmat} few {# operațiuni de confirmat} other {# de operațiuni de confirmat}}"
+    },
+    "types": {
+      "income": "Venit",
+      "expense": "Cheltuială"
+    },
+    "fields": {
+      "date": "Data",
+      "number": "Număr",
+      "type": "Tip",
+      "description": "Descriere",
+      "account": "Cont",
+      "category": "Categorie",
+      "counterparty": "Contraparte",
+      "amount": "Suma",
+      "status": "Stare",
+      "comment": "Comentariu",
+      "name": "Denumire",
+      "partyName": "Nume sau denumire",
+      "opening": "Sold inițial",
+      "openingDate": "Data soldului",
+      "balance": "Sold"
+    },
+    "status": {
+      "posted": "Confirmată",
+      "pending": "Așteaptă confirmare",
+      "cancelled": "Anulată",
+      "reversed": "Stornată",
+      "reversal": "Storno"
+    },
+    "actions": {
+      "confirm": "Confirmă",
+      "cancel": "Anulează înregistrarea",
+      "cancelHint": "O înregistrare neconfirmată nu afectează soldul.",
+      "keep": "Nu anula",
+      "reverse": "Anulează operațiunea confirmată",
+      "reverseHint": "Înregistrarea rămâne în istoric. Apare o înregistrare inversă (storno) cu data de azi, iar soldul revine.",
+      "reason": "Motiv",
+      "reverseConfirm": "Efectuează storno",
+      "save": "Salvează"
+    },
+    "empty": {
+      "operations": "Nu există încă operațiuni",
+      "operationsHint": "Înregistrați primul venit sau prima cheltuială.",
+      "accounts": "Nu există încă conturi",
+      "counterparties": "Nu există încă contrapărți",
+      "categories": "Nu există încă categorii"
+    },
+    "entry": {
+      "noAccount": "Această înregistrare nu are cont sau casierie.",
+      "addAccount": "Adaugă un cont sau o casierie"
+    },
+    "onboarding": {
+      "title": "Creați compania dumneavoastră",
+      "hint": "Veți fi proprietarul. Conturile și categoriile se pot modifica ulterior.",
+      "name": "Denumirea companiei",
+      "nameError": "Introduceți denumirea.",
+      "where": "Unde activați?",
+      "whereError": "Alegeți cel puțin o înregistrare.",
+      "create": "Creează compania",
+      "signInAgain": "Pentru a crea compania, autentificați-vă din nou: este o verificare de securitate."
+    },
+    "errors": {
+      "denied": "Nu aveți acces sau înregistrarea nu există.",
+      "conflict": "Datele s-au schimbat. Reîncărcați pagina și verificați.",
+      "duplicate": "O astfel de înregistrare există deja.",
+      "opening": "Data nu corespunde: înainte de soldul inițial sau în afara înregistrării.",
+      "currency": "Moneda nu corespunde înregistrării.",
+      "locked": "Acțiunea nu este posibilă: înregistrarea este folosită sau starea s-a schimbat.",
+      "future": "Data nu poate fi în viitor.",
+      "invalid": "Verificați datele introduse.",
+      "limited": "Prea multe încercări. Reveniți mai târziu.",
+      "network": "Nu există legătură cu serverul. Nimic nu este substituit, încercați din nou.",
+      "unavailable": "Serverul nu este disponibil. Reveniți mai târziu.",
+      "email": "Verificați adresa de e-mail."
+    },
+    "none": "Nespecificat",
+    "more": "Afișează mai multe",
+    "archived": "Arhivate ({count})",
+    "archivedHint": "Înregistrarea arhivată poate fi doar consultată.",
+    "pendingHint": "Această sumă nu este încă inclusă în sold.",
+    "open": "Deschide cabinetul de lucru"
   }
 }

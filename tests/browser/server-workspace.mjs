@@ -1,0 +1,346 @@
+// End to end against a local server: real account, company, accounts and journal in PostgreSQL.
+// Needs AUTH_ORIGIN = FINMD_URL and the local test mail. Synthetic data only.
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import en from '../../messages/en.json' with { type: 'json' };
+import ru from '../../messages/ru.json' with { type: 'json' };
+import ro from '../../messages/ro.json' with { type: 'json' };
+
+const playwright = await import(process.env.FINMD_PLAYWRIGHT ?? 'playwright');
+const base = process.env.FINMD_URL ?? 'http://localhost:3000';
+const mailbox = process.env.MAILPIT_ORIGIN ?? 'http://127.0.0.1:8025';
+for (const origin of [base, mailbox])
+  assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname));
+const evidence = process.env.FINMD_EVIDENCE;
+// With FINMD_RESUME the script signs in again and checks that the saved figures survived.
+const resume = process.env.FINMD_RESUME;
+const browser = await playwright.chromium.launch({ executablePath: process.env.FINMD_EXECUTABLE });
+const errors = [];
+let stage = 'start';
+const t = ru.ServerApp;
+const auth = ru.Authentication;
+const lite = ru.LiteOperations;
+const figures = (text) => text.replace(/\s/g, '');
+
+async function open(options = {}) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    // Expected refusals are asserted through the API, their console lines are not failures.
+    if (message.type() === 'error' && !/status of (401|403|404|409|422)/.test(message.text()))
+      errors.push(message.text());
+  });
+  return { context, page };
+}
+async function shot(page, name) {
+  if (!evidence) return;
+  await mkdir(evidence, { recursive: true });
+  await page.screenshot({
+    fullPage: true,
+    path: join(evidence, name + '.png'),
+    animations: 'disabled',
+  });
+}
+async function register(page, email, password) {
+  await page.goto(base + '/ru/auth/sign-up');
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="name"]').fill('Тестовый предприниматель');
+  await page.locator('input[name="password"]').fill(password);
+  await page.locator('input[name="confirmation"]').fill(password);
+  await page.getByRole('button', { name: auth['sign-up'], exact: true }).click();
+  await page.getByText(auth.checkMail, { exact: true }).waitFor();
+  let link;
+  for (let i = 0; i < 60 && !link; i++) {
+    const list = await (
+      await fetch(mailbox + '/api/v1/search?query=' + encodeURIComponent('to:' + email))
+    ).json();
+    const found = list.messages?.[0];
+    if (found) {
+      const message = await (await fetch(mailbox + '/api/v1/message/' + found.ID)).json();
+      link = message.Text.trim().split(/\s+/).at(-1);
+    } else await new Promise((done) => setTimeout(done, 150));
+  }
+  assert.ok(link, 'verification letter');
+  await page.goto(link);
+  await page.getByRole('button', { name: auth['verify-email'], exact: true }).click();
+  await page.getByText(auth.success).waitFor();
+}
+async function signIn(page, email, password) {
+  await page.goto(base + '/ru/auth/sign-in');
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(password);
+  await page.getByRole('button', { name: auth['sign-in'], exact: true }).click();
+  await page.waitForURL(base + '/ru/account');
+}
+const nav = (page, name) =>
+  page
+    .getByRole('navigation', { name: t.navigation })
+    .getByRole('button', { name: t.nav[name], exact: true })
+    .click();
+const main = async (page) => figures(await page.locator('main').innerText());
+async function shows(page, text) {
+  await page.waitForFunction(
+    (value) => document.querySelector('main')?.innerText.replace(/\s/g, '').includes(value),
+    figures(text),
+  );
+}
+const dialog = (page) => page.getByRole('dialog');
+async function closed(page) {
+  await dialog(page).waitFor({ state: 'hidden' });
+}
+async function record(page, type, amount, description) {
+  await page.getByRole('button', { name: t.add[type], exact: true }).click();
+  const form = dialog(page);
+  await form.locator('input[name="amount"]').fill(amount);
+  await form.locator('input[name="description"]').fill(description);
+  await form.getByRole('button', { name: lite.submit[type], exact: true }).click();
+  await closed(page);
+}
+
+try {
+  if (resume) {
+    stage = 'after restart';
+    const saved = JSON.parse(await readFile(resume, 'utf8'));
+    const { page } = await open();
+    await signIn(page, saved.email, saved.password);
+    await page.goto(base + saved.path);
+    await shows(page, saved.total);
+    await nav(page, 'operations');
+    await shows(page, 'Оплата за услуги');
+    await shot(page, 'after-restart');
+    assert.deepEqual(errors, []);
+    console.log('server-workspace resume: PASS');
+  } else {
+    const email = 'qa-' + randomUUID() + '@example.invalid';
+    const password = randomUUID();
+    const { context, page } = await open();
+
+    stage = 'signed out';
+    await page.goto(base + '/ru/app');
+    await page.waitForURL(base + '/ru/auth/sign-in');
+    assert.equal((await context.request.get(base + '/api/access/companies')).status(), 401);
+
+    stage = 'registration';
+    await register(page, email, password);
+    await signIn(page, email, password);
+    await page.getByRole('link', { name: t.open }).click();
+    await page.waitForURL(base + '/ru/app');
+
+    stage = 'onboarding';
+    await page.getByRole('heading', { name: t.onboarding.title }).waitFor();
+    await shot(page, 'onboarding');
+    await page.locator('input[name="company"]').fill('Тестовая компания');
+    await page.getByLabel(ru.Companies.moldova).check();
+    await page.getByRole('button', { name: t.onboarding.create }).click();
+    await page.getByRole('heading', { name: 'Тестовая компания' }).waitFor();
+    await shows(page, t.home.noAccount);
+    const registrationBar = page.getByRole('group', { name: t.registration });
+    await registrationBar.getByRole('button', { name: /PRB/ }).click();
+
+    stage = 'account';
+    await nav(page, 'accounts');
+    await page.getByRole('button', { name: t.add.accounts }).click();
+    await dialog(page).locator('input[name="name"]').fill('Основной счёт');
+    await dialog(page).locator('input[name="openingAmount"]').fill('1000,50');
+    await dialog(page).getByRole('button', { name: t.actions.save }).click();
+    await closed(page);
+    await shows(page, 'Основной счёт');
+    await shows(page, '1000,50');
+
+    stage = 'operations';
+    await nav(page, 'home');
+    await page.getByRole('button', { name: 'Lite', exact: true }).click();
+    await record(page, 'income', '200,25', 'Оплата за услуги');
+    await record(page, 'expense', '50,10', 'Канцтовары');
+    await shows(page, '1150,65');
+    await shows(page, 'Оплата за услуги');
+    await shot(page, 'lite-home');
+
+    stage = 'unsaved input';
+    await page.getByRole('button', { name: t.add.expense, exact: true }).click();
+    await dialog(page).locator('input[name="amount"]').fill('5');
+    await page.keyboard.press('Escape');
+    await dialog(page).getByRole('button', { name: lite.leave.close, exact: true }).last().click();
+    await closed(page);
+    await shows(page, '1150,65');
+
+    stage = 'server rejects';
+    const url = new URL(page.url());
+    const company = url.searchParams.get('company');
+    const registration = url.searchParams.get('registration');
+    assert.ok(company && registration);
+    const scope = `registrationId=${registration}&jurisdiction=PMR`;
+    const finance = `${base}/api/companies/${company}/finance`;
+    const read = async (path) => (await context.request.get(`${finance}/${path}?${scope}`)).json();
+    const overview = await read('overview');
+    assert.equal(overview.total, '1150.65');
+    const command = {
+      registrationId: registration,
+      jurisdiction: 'PMR',
+      data: {
+        type: 'income',
+        accountId: overview.accounts[0].id,
+        date: overview.today,
+        amount: '1.00',
+        description: 'Повтор',
+        comment: '',
+        status: 'pending',
+      },
+    };
+    const post = (key, data = command, origin = base) =>
+      context.request.post(finance + '/transactions', {
+        headers: { Origin: origin, 'Idempotency-Key': key },
+        data,
+      });
+    assert.equal((await post(randomUUID(), command, 'https://example.invalid')).status(), 403);
+    for (const amount of ['0', '-1', '1.005', 'abc'])
+      assert.equal(
+        (await post(randomUUID(), { ...command, data: { ...command.data, amount } })).status(),
+        400,
+        amount,
+      );
+    const key = randomUUID();
+    const first = await post(key);
+    assert.equal(first.status(), 200);
+    assert.equal((await (await post(key)).json()).id, (await first.json()).id);
+
+    stage = 'pending entry';
+    await page.reload();
+    await shows(page, '1150,65');
+    await nav(page, 'operations');
+    await page.getByRole('button', { name: /Повтор/ }).click();
+    await dialog(page).getByRole('button', { name: t.actions.confirm }).click();
+    await dialog(page).getByText(t.status.posted, { exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+    await closed(page);
+    assert.equal((await read('overview')).total, '1151.65');
+
+    stage = 'pro';
+    await page.getByRole('button', { name: 'Pro', exact: true }).click();
+    await page.getByRole('table').waitFor();
+    await shot(page, 'pro-journal');
+    await nav(page, 'home');
+    await shows(page, '1151,65');
+    await shot(page, 'pro-home');
+
+    stage = 'reversal';
+    await nav(page, 'operations');
+    await page.getByRole('button', { name: 'Канцтовары', exact: true }).click();
+    await dialog(page).getByRole('button', { name: t.actions.reverse }).click();
+    await dialog(page).locator('form input').fill('Ошибочная запись');
+    await dialog(page).getByRole('button', { name: t.actions.reverseConfirm }).click();
+    await dialog(page).getByText(t.status.reversed, { exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+    await closed(page);
+    assert.equal((await read('overview')).total, '1201.75');
+
+    stage = 'jurisdiction isolation';
+    await registrationBar.getByRole('button', { name: /MDL/ }).click();
+    await nav(page, 'operations');
+    await shows(page, t.empty.operations);
+    assert.ok(!(await main(page)).includes(figures('Оплата за услуги')));
+    await nav(page, 'accounts');
+    await shows(page, t.empty.accounts);
+    const moldova = new URL(page.url()).searchParams.get('registration');
+    assert.notEqual(moldova, registration);
+    const crossed = await context.request.get(
+      `${finance}/overview?registrationId=${moldova}&jurisdiction=PMR`,
+    );
+    assert.equal(crossed.status(), 404);
+    await registrationBar.getByRole('button', { name: /PRB/ }).click();
+
+    stage = 'directories';
+    await nav(page, 'counterparties');
+    await page.getByRole('button', { name: t.add.counterparties }).click();
+    await dialog(page).locator('input[name="name"]').fill('Покупатель Тест');
+    await dialog(page).getByRole('button', { name: t.actions.save }).click();
+    await closed(page);
+    await shows(page, 'Покупатель Тест');
+    await nav(page, 'categories');
+    await page.getByRole('button', { name: t.add.categories }).click();
+    await dialog(page).locator('input[name="name"]').fill('Реклама');
+    await dialog(page).getByRole('button', { name: t.actions.save }).click();
+    await closed(page);
+    await shows(page, 'Реклама');
+
+    stage = 'another user';
+    const stranger = await open();
+    const otherEmail = 'qa-' + randomUUID() + '@example.invalid';
+    await register(stranger.page, otherEmail, password);
+    await signIn(stranger.page, otherEmail, password);
+    for (const path of [
+      `/api/access/companies/${company}/registrations`,
+      `/api/companies/${company}/finance/overview?${scope}`,
+      `/api/companies/${company}/finance/transactions?${scope}`,
+    ])
+      assert.equal((await stranger.context.request.get(base + path)).status(), 404, path);
+    await stranger.page.goto(`${base}/ru/app?company=${company}&registration=${registration}`);
+    await stranger.page.getByRole('heading', { name: t.onboarding.title }).waitFor();
+    assert.ok(!(await main(stranger.page)).includes(figures('Тестовая компания')));
+
+    stage = 'browser keeps no server data';
+    const stored = await page.evaluate(() =>
+      JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]),
+    );
+    for (const text of ['Оплата за услуги', 'Покупатель Тест', 'Тестовая компания'])
+      assert.ok(!stored.includes(text), text);
+
+    stage = 'no demo substitution';
+    await page.route('**/finance/**', (route) => route.abort());
+    await nav(page, 'home');
+    await shows(page, t.errors.network);
+    assert.ok(!(await main(page)).includes('1201,75'));
+    await page.unroute('**/finance/**');
+    errors.splice(0, errors.length, ...errors.filter((item) => !item.includes('ERR_FAILED')));
+    await page.getByRole('button', { name: t.retry }).click();
+    await shows(page, '1201,75');
+
+    stage = 'responsive and languages';
+    await page.getByRole('button', { name: 'Lite', exact: true }).click();
+    const path = new URL(page.url()).search.replace(/section=[a-z]+/, 'section=home');
+    await page.setViewportSize({ width: 360, height: 780 });
+    for (const [locale, messages] of Object.entries({ ru, ro, en })) {
+      await page.goto(base + '/' + locale + '/app' + path);
+      for (const section of ['home', 'operations', 'accounts', 'counterparties', 'categories']) {
+        await page
+          .getByRole('navigation', { name: messages.ServerApp.navigation })
+          .getByRole('button', { name: messages.ServerApp.nav[section], exact: true })
+          .click();
+        await page.locator('main [role="status"]').waitFor({ state: 'hidden' });
+        const width = await page.evaluate(() => document.documentElement.scrollWidth);
+        assert.ok(width <= 360, `${locale} ${section} is ${width}px wide`);
+        await shot(page, `mobile-${locale}-${section}`);
+      }
+    }
+    await page.goto(base + '/ru/app' + path);
+    await page.getByRole('button', { name: t.add.income, exact: true }).click();
+    await dialog(page).locator('input[name="amount"]').waitFor();
+    await shot(page, 'mobile-entry-form');
+    await page.keyboard.press('Escape');
+    await closed(page);
+
+    stage = 'sign out';
+    await page.getByRole('button', { name: t.signOut }).click();
+    await page.waitForURL(base + '/ru/auth/sign-in');
+    assert.equal((await context.request.get(`${finance}/overview?${scope}`)).status(), 401);
+
+    if (process.env.FINMD_STATE)
+      await writeFile(
+        process.env.FINMD_STATE,
+        JSON.stringify({ email, password, path: '/ru/app' + path, total: '1201,75' }),
+      );
+    assert.deepEqual(errors, []);
+    console.log('server-workspace: PASS');
+  }
+} catch (error) {
+  console.error('FAILED at stage:', stage, errors);
+  for (const context of browser.contexts())
+    for (const page of context.pages()) await shot(page, 'failure-' + Math.random());
+  throw error;
+} finally {
+  await browser.close();
+}

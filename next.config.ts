@@ -4,19 +4,22 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const config: NextConfig = {
   reactStrictMode: true,
   async headers() {
-    return ['/:locale/auth/:path*', '/:locale/account/:path*', '/api/account/:path*'].map(
-      (source) => ({
-        source,
-        headers: [
-          { key: 'Cache-Control', value: 'private, no-store' },
-          { key: 'Referrer-Policy', value: 'no-referrer' },
-          {
-            key: 'Content-Security-Policy',
-            value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
-          },
-        ],
-      }),
-    );
+    return [
+      '/:locale/auth/:path*',
+      '/:locale/account/:path*',
+      '/:locale/app/:path*',
+      '/api/account/:path*',
+    ].map((source) => ({
+      source,
+      headers: [
+        { key: 'Cache-Control', value: 'private, no-store' },
+        { key: 'Referrer-Policy', value: 'no-referrer' },
+        {
+          key: 'Content-Security-Policy',
+          value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        },
+      ],
+    }));
   },
   outputFileTracingIncludes: {
     '/regulatory-original/**': [
