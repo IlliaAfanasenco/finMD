@@ -29,6 +29,8 @@ import { useFinanceLabels } from '@/features/finance/components/finance-labels';
 import { accountBalances } from '@/features/finance/finance-data';
 import { decimalText, fieldText } from '@/features/finance/form-values';
 import { useFinance, type FinanceSession } from '@/features/finance/use-finance';
+import { useDisplayMode } from '@/features/experience/display-mode';
+import { LiteAccountsPage } from '@/features/lite-accounts/components/LiteAccountsPage';
 import { Link } from '@/i18n/navigation';
 
 function AccountEditor({
@@ -131,8 +133,10 @@ function AccountEditor({
 export function AccountsPage() {
   const session = useFinance();
   const t = useTranslations('Finance');
+  const mode = useDisplayMode();
   if (!session.ready) return <LoadingState label={t('loading')} />;
-  return <Accounts key={session.company.id} session={session} />;
+  const View = mode === 'Lite' ? LiteAccountsPage : Accounts;
+  return <View key={session.company.id} session={session} />;
 }
 
 function Accounts({ session }: { session: FinanceSession }) {

@@ -2049,5 +2049,89 @@
     "receive": "Record money received",
     "payment": "Payment {amount} on {date}",
     "taxNotice": "Supplier bills only. Taxes are not included."
+  },
+  "LiteAccounts": {
+    "title": "Accounts and cash",
+    "demo": "Demo data, not real money",
+    "registration": "Registration and currency",
+    "add": "Add an account or cash desk",
+    "total": "Total money",
+    "empty": "No accounts yet",
+    "emptyHint": "Add a bank account or cash desk.",
+    "archived": "Archived ({count})",
+    "name": "Name",
+    "namePlaceholder": "For example, operating account",
+    "type": "What is it?",
+    "currentAmount": "How much is there now?",
+    "openingAmount": "Opening balance",
+    "amountHint": "Leave empty for zero.",
+    "lastDigits": "Last 4 digits of the number",
+    "save": "Save account",
+    "operations": "Transactions of this account",
+    "errors": {
+      "name": "Name the account.",
+      "amount": "Enter an amount, for example 1250.50.",
+      "number": "Enter only the last 4 digits."
+    },
+    "panel": {
+      "new": "New account or cash desk",
+      "view": "Account",
+      "edit": "Edit account"
+    },
+    "context": "Demo workspace · {name}"
+  },
+  "LiteParties": {
+    "title": "Counterparties",
+    "demo": "Demo data, not real money",
+    "registration": "Registration and currency",
+    "add": "Add a counterparty",
+    "search": "Find by name or phone",
+    "empty": "No counterparties yet",
+    "emptyHint": "Add a customer or supplier.",
+    "emptySearch": "Nobody found",
+    "showMore": "Show more ({count})",
+    "owesUs": "Owes you {amount}",
+    "weOwe": "You owe {amount}",
+    "owesUsLabel": "Owes you",
+    "weOweLabel": "You owe",
+    "name": "Name",
+    "role": "Who is it?",
+    "save": "Save",
+    "errors": {
+      "name": "Enter a name.",
+      "email": "Check the email address."
+    },
+    "panel": {
+      "new": "New counterparty",
+      "view": "Counterparty",
+      "edit": "Edit",
+      "invoice": "New invoice"
+    },
+    "context": "Demo workspace · {name}",
+    "addInvoice": "Invoice them",
+    "addBill": "Record their bill",
+    "allDetails": "All details"
+  },
+  "LiteCalendar": {
+    "title": "Calendar",
+    "demo": "Demo data, not real money",
+    "registration": "Registration and currency",
+    "taxNotice": "Only dates from your invoices, tasks and reminders. Tax deadlines are not calculated yet.",
+    "add": "Add a bill with a due date",
+    "overdue": "Overdue",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Go to today",
+    "wholeMonth": "Whole month",
+    "empty": "No dates",
+    "late": "Overdue",
+    "day": "{date}: {count} events",
+    "types": {
+      "pay": "To pay",
+      "receive": "Awaiting payment",
+      "task": "Task",
+      "reminder": "Reminder"
+    },
+    "context": "Demo workspace · {name}"
   }
 }

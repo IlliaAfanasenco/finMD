@@ -22,6 +22,8 @@ import { RegistryDialog } from '@/features/finance/components/RegistryDialog';
 import { AuditHistory } from '@/features/finance/components/AuditHistory';
 import { documentIds, fieldText } from '@/features/finance/form-values';
 import { useFinance, type FinanceSession } from '@/features/finance/use-finance';
+import { useDisplayMode } from '@/features/experience/display-mode';
+import { LitePartiesPage } from '@/features/lite-parties/components/LitePartiesPage';
 import { documentHref } from '@/features/documents/model';
 import { Link } from '@/i18n/navigation';
 
@@ -140,6 +142,7 @@ export function CounterpartiesPage({ partyId, create }: { partyId?: string; crea
   const session = useFinance();
   const t = useTranslations('Finance');
   const nav = useTranslations('Navigation');
+  const mode = useDisplayMode();
   if (!session.ready) return <LoadingState label={t('loading')} />;
   if (partyId) {
     const party = session.workspace.state.parties.find(({ id }) => id === partyId);
@@ -157,9 +160,8 @@ export function CounterpartiesPage({ partyId, create }: { partyId?: string; crea
       />
     );
   }
-  return (
-    <CounterpartyList key={session.company.id + String(create)} session={session} create={create} />
-  );
+  const View = mode === 'Lite' ? LitePartiesPage : CounterpartyList;
+  return <View key={session.company.id + String(create)} session={session} create={create} />;
 }
 
 function CounterpartyList({ session, create }: { session: FinanceSession; create?: boolean }) {

@@ -1,2 +1,10 @@
 import { ModulePlaceholder } from '@/components/layout/ModulePlaceholder';
-export default function Page() { return <ModulePlaceholder module="calendar"/>; }
+import { CalendarRoute } from '@/features/lite-calendar/components/LiteCalendarPage';
+
+export default function Page() {
+  return (
+    <CalendarRoute>
+      <ModulePlaceholder module="calendar" />
+    </CalendarRoute>
+  );
+}

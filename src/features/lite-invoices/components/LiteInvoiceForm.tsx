@@ -25,6 +25,7 @@ export function LiteInvoiceForm({
   session,
   side: initialSide = 'toPay',
   registrationId: preferred,
+  partyName = '',
   onDirty,
   onBack,
   onSaved,
@@ -32,6 +33,7 @@ export function LiteInvoiceForm({
   session: FinanceSession;
   side?: InvoiceSide;
   registrationId?: string;
+  partyName?: string;
   onDirty: (dirty: boolean) => void;
   onBack?: () => void;
   onSaved: (invoice: Invoice) => void;
@@ -48,7 +50,7 @@ export function LiteInvoiceForm({
   const [ids] = useState(() => ({ invoice: crypto.randomUUID(), party: crypto.randomUUID() }));
   const [side, setSide] = useState(initialSide);
   const [selected, setRegistration] = useState(preferred ?? workspace.primaryId);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(partyName);
   const [amount, setAmount] = useState('');
   const [subject, setSubject] = useState('');
   const [term, setTerm] = useState<Term>('week');

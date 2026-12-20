@@ -2049,5 +2049,89 @@
     "receive": "Înregistrează încasarea",
     "payment": "Plată {amount} din {date}",
     "taxNotice": "Doar facturile furnizorilor. Impozitele nu sunt incluse."
+  },
+  "LiteAccounts": {
+    "title": "Conturi și casierie",
+    "demo": "Date demo, nu bani reali",
+    "registration": "Înregistrare și monedă",
+    "add": "Adaugă un cont sau o casierie",
+    "total": "Total bani",
+    "empty": "Nu există încă conturi",
+    "emptyHint": "Adăugați un cont bancar sau o casierie.",
+    "archived": "Arhivate ({count})",
+    "name": "Denumire",
+    "namePlaceholder": "De exemplu, cont curent",
+    "type": "Ce este?",
+    "currentAmount": "Cât este acum?",
+    "openingAmount": "Sold inițial",
+    "amountHint": "Se poate lăsa gol, atunci este zero.",
+    "lastDigits": "Ultimele 4 cifre ale numărului",
+    "save": "Salvează contul",
+    "operations": "Operațiunile contului",
+    "errors": {
+      "name": "Denumiți contul.",
+      "amount": "Introduceți o sumă, de exemplu 1250,50.",
+      "number": "Introduceți doar ultimele 4 cifre."
+    },
+    "panel": {
+      "new": "Cont sau casierie nouă",
+      "view": "Cont",
+      "edit": "Modifică contul"
+    },
+    "context": "Spațiu demonstrativ · {name}"
+  },
+  "LiteParties": {
+    "title": "Contrapărți",
+    "demo": "Date demo, nu bani reali",
+    "registration": "Înregistrare și monedă",
+    "add": "Adaugă o contraparte",
+    "search": "Caută după nume sau telefon",
+    "empty": "Nu există încă contrapărți",
+    "emptyHint": "Adăugați un client sau un furnizor.",
+    "emptySearch": "Nu s-a găsit nimeni",
+    "showMore": "Afișează mai multe ({count})",
+    "owesUs": "Vă datorează {amount}",
+    "weOwe": "Datorați {amount}",
+    "owesUsLabel": "Vă datorează",
+    "weOweLabel": "Datorați",
+    "name": "Nume sau denumire",
+    "role": "Cine este?",
+    "save": "Salvează",
+    "errors": {
+      "name": "Indicați numele sau denumirea.",
+      "email": "Verificați adresa de e-mail."
+    },
+    "panel": {
+      "new": "Contraparte nouă",
+      "view": "Contraparte",
+      "edit": "Modifică",
+      "invoice": "Factură nouă"
+    },
+    "context": "Spațiu demonstrativ · {name}",
+    "addInvoice": "Emite o factură",
+    "addBill": "Înregistrează factura furnizorului",
+    "allDetails": "Toate detaliile"
+  },
+  "LiteCalendar": {
+    "title": "Calendar",
+    "demo": "Date demo, nu bani reali",
+    "registration": "Înregistrare și monedă",
+    "taxNotice": "Aici sunt doar termenele din facturile, sarcinile și mementourile dumneavoastră. Termenele fiscale nu sunt încă calculate.",
+    "add": "Adaugă o factură cu termen",
+    "overdue": "Întârziate",
+    "previous": "Luna anterioară",
+    "next": "Luna următoare",
+    "today": "La ziua de azi",
+    "wholeMonth": "Toată luna",
+    "empty": "Nu există termene",
+    "late": "Întârziat",
+    "day": "{date}: evenimente {count}",
+    "types": {
+      "pay": "De plătit",
+      "receive": "De încasat",
+      "task": "Sarcină",
+      "reminder": "Memento"
+    },
+    "context": "Spațiu demonstrativ · {name}"
   }
 }
