@@ -8,9 +8,11 @@ import { Card } from '@/components/ui/Card';
 import { minor } from '@/domain/finance/money';
 import type { JournalPage, Overview } from '@/server/finance/journal-contracts';
 import { useLoad } from '../api';
+import { sampleUnfinished } from '../sample';
 import { financeUrl, type Context } from '../types';
 import { EntryList } from './EntryList';
 import { Pending } from './Messages';
+import { SampleData } from './SampleData';
 
 export function Home({
   context,
@@ -26,10 +28,11 @@ export function Home({
   onAccounts: () => void;
 }) {
   const t = useTranslations('ServerApp');
+  const label = useTranslations('ServerApp.sample');
   const { money, date } = useFinanceFormat();
   const { scope, pro, onExpired } = context;
   const overview = useLoad<Overview>(financeUrl(scope, 'overview'), onExpired);
-  const recent = useLoad<JournalPage>(financeUrl(scope, 'transactions?limit=5'), onExpired);
+  const recent = useLoad<JournalPage>(financeUrl(scope, 'transactions?limit=100'), onExpired);
   const reloadOverview = overview.reload;
   const reloadRecent = recent.reload;
   useEffect(() => {
@@ -50,8 +53,23 @@ export function Home({
   const { accounts, total, currency, month, previous, unconfirmed, today } = overview.data;
   const active = accounts.filter((row) => !row.archived);
   const amount = (value: string) => money(minor(value), currency);
+  const unfinished = sampleUnfinished(overview.data, recent.data, label);
+  const offerSample =
+    context.can('finance.create') &&
+    context.can('finance.confirm') &&
+    (unfinished || recent.data.items.length === 0);
   return (
     <div className="grid gap-4">
+      {offerSample && (
+        <SampleData
+          context={context}
+          unfinished={unfinished}
+          onFilled={() => {
+            reloadOverview();
+            reloadRecent();
+          }}
+        />
+      )}
       <section
         aria-labelledby="server-money"
         className="grid gap-3 rounded-xl bg-primary p-5 text-primary-foreground sm:p-6"
@@ -145,7 +163,7 @@ export function Home({
           </Button>
         </div>
         {recent.data.items.length ? (
-          <EntryList rows={recent.data.items} pro={pro} onOpen={onOpen} />
+          <EntryList rows={recent.data.items.slice(0, 5)} pro={pro} onOpen={onOpen} />
         ) : (
           <p className="text-sm text-muted-foreground">{t('empty.operationsHint')}</p>
         )}

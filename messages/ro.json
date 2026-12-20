@@ -2262,6 +2262,44 @@
       "warning": "Pe cont sunt {amount}. După arhivare suma dispare din soldul total, iar contul nu poate fi încă restaurat din arhivă.",
       "confirm": "Arhivează oricum",
       "keep": "Păstrează contul"
+    },
+    "modeHint": {
+      "Lite": "Lite: vedere simplă cu liste scurte. Pro arată aceleași date în tabele.",
+      "Pro": "Pro: aceleași date în tabele detaliate. Documentele, facturile și rapoartele nu sunt încă disponibile în acest cabinet."
+    },
+    "sample": {
+      "title": "Vedeți cu date de test",
+      "hint": "Adaugă în această înregistrare două conturi, categorii, contrapărți și operațiuni în {currency} din ultimele luni. Totul este marcat cu „DEMO” și se salvează pe server ca înregistrări obișnuite: nu pot fi șterse dintr-un singur clic.",
+      "fill": "Completează cu date demo",
+      "resume": "Finalizează datele demo",
+      "running": "Se completează…",
+      "note": "Date de test",
+      "accounts": {
+        "bank": "DEMO · Cont curent",
+        "cash": "DEMO · Casă"
+      },
+      "categories": {
+        "sales": "DEMO · Vânzări",
+        "services": "DEMO · Servicii",
+        "rent": "DEMO · Chirie",
+        "goods": "DEMO · Achiziții de mărfuri",
+        "transport": "DEMO · Transport"
+      },
+      "parties": {
+        "buyer": "DEMO · Cumpărător",
+        "client": "DEMO · Client",
+        "landlord": "DEMO · Locator",
+        "supplier": "DEMO · Furnizor",
+        "carrier": "DEMO · Transportator"
+      },
+      "entries": {
+        "sales": "DEMO: vânzare de mărfuri, {period}",
+        "services": "DEMO: plata serviciilor, {period}",
+        "rent": "DEMO: chiria spațiului, {period}",
+        "goods": "DEMO: achiziție de mărfuri, {period}",
+        "transport": "DEMO: livrare, {period}",
+        "pending": "DEMO: plată așteptată, {period}"
+      }
     }
   }
 }

@@ -312,6 +312,43 @@ try {
     await stranger.page.getByRole('heading', { name: t.onboarding.title }).waitFor();
     assert.ok(!(await main(stranger.page)).includes(figures('Тестовая компания')));
 
+    stage = 'demo data';
+    const demo = stranger.page;
+    await demo.locator('input[name="company"]').fill('Компания для демо');
+    await demo.getByLabel(ru.Companies.moldova).check();
+    await demo.getByRole('button', { name: t.onboarding.create }).click();
+    await demo.getByRole('heading', { name: 'Компания для демо' }).waitFor();
+    const demoBar = demo.getByRole('group', { name: t.registration });
+    await demoBar.getByRole('button', { name: /PRB/ }).click();
+    const fill = demo.getByRole('button', { name: t.sample.fill, exact: true });
+    await fill.waitFor();
+    await shot(demo, 'demo-empty');
+    await fill.dblclick();
+    await shows(demo, '57838,85');
+    await fill.waitFor({ state: 'hidden' });
+    await shows(demo, t.modeHint.Pro);
+    await demo.getByRole('table').first().waitFor();
+    await shot(demo, 'demo-pro-home');
+    await demo.getByRole('button', { name: 'Lite', exact: true }).click();
+    await shows(demo, t.modeHint.Lite);
+    assert.equal(await demo.getByRole('table').count(), 0);
+    await shot(demo, 'demo-lite-home');
+    const demoUrl = new URL(demo.url());
+    const demoRead = async (path) =>
+      (
+        await stranger.context.request.get(
+          `${base}/api/companies/${demoUrl.searchParams.get('company')}/finance/${path}registrationId=${demoUrl.searchParams.get('registration')}&jurisdiction=PMR`,
+        )
+      ).json();
+    assert.equal((await demoRead('transactions?limit=100&')).items.length, 21);
+    assert.equal((await demoRead('overview?')).accounts.length, 2);
+    await demoBar.getByRole('button', { name: /MDL/ }).click();
+    await fill.waitFor();
+    await shows(demo, t.home.noAccount);
+    await fill.click();
+    await shows(demo, '57838,85');
+    assert.ok((await main(demo)).includes('MDL'));
+
     stage = 'browser keeps no server data';
     const stored = await page.evaluate(() =>
       JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]),

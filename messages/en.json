@@ -2262,6 +2262,44 @@
       "warning": "This account holds {amount}. Archiving removes it from the total balance, and the account cannot be restored from the archive yet.",
       "confirm": "Archive anyway",
       "keep": "Keep the account"
+    },
+    "modeHint": {
+      "Lite": "Lite: a simple view with short lists. Pro shows the same data as tables.",
+      "Pro": "Pro: the same data as detailed tables. Documents, invoices and reports are not available in this workspace yet."
+    },
+    "sample": {
+      "title": "Try it with test data",
+      "hint": "Adds two accounts, categories, counterparties and operations in {currency} for recent months to this registration. Everything is marked “DEMO” and saved on the server like ordinary records: it cannot be removed in one click.",
+      "fill": "Fill with demo data",
+      "resume": "Finish the demo data",
+      "running": "Filling…",
+      "note": "Test data",
+      "accounts": {
+        "bank": "DEMO · Bank account",
+        "cash": "DEMO · Cash desk"
+      },
+      "categories": {
+        "sales": "DEMO · Sales",
+        "services": "DEMO · Services",
+        "rent": "DEMO · Rent",
+        "goods": "DEMO · Goods purchases",
+        "transport": "DEMO · Transport"
+      },
+      "parties": {
+        "buyer": "DEMO · Buyer",
+        "client": "DEMO · Client",
+        "landlord": "DEMO · Landlord",
+        "supplier": "DEMO · Supplier",
+        "carrier": "DEMO · Carrier"
+      },
+      "entries": {
+        "sales": "DEMO: goods sale, {period}",
+        "services": "DEMO: service payment, {period}",
+        "rent": "DEMO: premises rent, {period}",
+        "goods": "DEMO: goods purchase, {period}",
+        "transport": "DEMO: delivery, {period}",
+        "pending": "DEMO: expected payment, {period}"
+      }
     }
   }
 }

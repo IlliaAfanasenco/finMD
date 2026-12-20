@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { ChoiceBar } from '@/components/ui/ChoiceBar';
 import { Dialog } from '@/components/ui/Overlays';
 import type { Permission } from '@/domain/access/permissions';
+import { cn } from '@/lib/utils';
 import { LeaveNotice, useLeaveGuard } from '@/features/lite-operations/components/LeaveNotice';
 import type { CompanySummary, RegistrationSummary } from '@/server/access/service';
 import type { AccountView } from '@/server/auth/policy';
@@ -74,12 +75,14 @@ export function ServerWorkspace({ account, initial }: { account: Account; initia
     }
   }
 
+  // Pro tables carry every column, so they get a wider page.
+  const width = mode === 'Pro' ? 'max-w-7xl' : 'max-w-5xl';
   const list = companies.data?.companies;
   const company = list?.find((row) => row.id === selection.company) ?? list?.[0];
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-2">
+        <div className={cn('mx-auto flex flex-wrap items-center gap-2 px-4 py-2', width)}>
           <span className="font-bold">{t('brand')}</span>
           <Badge tone="success">{t('serverData')}</Badge>
           <div className="ms-auto flex flex-wrap items-center gap-2">
@@ -101,7 +104,7 @@ export function ServerWorkspace({ account, initial }: { account: Account; initia
         </div>
       </header>
       <p className="bg-muted px-4 py-2 text-center text-xs text-muted-foreground">{t('notice')}</p>
-      <main className="mx-auto grid max-w-5xl gap-4 px-4 py-5">
+      <main className={cn('mx-auto grid gap-4 px-4 py-5', width)}>
         <div>
           <h1 className="text-heading font-bold tracking-tight wrap-anywhere">
             {company?.name ?? t('title')}
@@ -113,6 +116,7 @@ export function ServerWorkspace({ account, initial }: { account: Account; initia
             </a>
           </p>
         </div>
+        <p className="text-sm text-muted-foreground">{t(`modeHint.${mode}`)}</p>
         {modeFailed && <FormError>{t('modeFailed')}</FormError>}
         {!list ? (
           <Pending error={companies.error} retry={companies.reload} />
