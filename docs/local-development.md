@@ -45,3 +45,9 @@ docker compose stop
 4. Для остановки выполните `docker compose --profile authentication stop`. Это сохраняет том PostgreSQL. Прежний запуск только PostgreSQL и браузерное демо остаются доступными отдельно.
 
 [Вход](http://localhost:3000/ru/auth/sign-in) · [Подтверждение и повторная отправка](http://localhost:3000/ru/auth/verify-email) · [Восстановление](http://localhost:3000/ru/auth/forgot-password) · [Новый пароль по ссылке](http://localhost:3000/ru/auth/reset-password) · [Устройства](http://localhost:3000/ru/account/sessions). Для выбора языка замените ru на ro или en.
+
+## Рабочий кабинет на сервере
+
+После входа откройте [кабинет](http://localhost:3000/ru/app): компания, счета, категории, контрагенты, доходы и расходы сохраняются в PostgreSQL. Разделы вне `/app` остаются демонстрационными и хранят данные в браузере.
+
+Если образ Mailpit недоступен, вместо него можно запустить `node scripts/dev-mail.mjs`: тот же адрес http://127.0.0.1:8025, письма только в памяти процесса. Сквозной сценарий: `node tests/browser/server-workspace.mjs` при работающем приложении на `AUTH_ORIGIN` и тестовой почте.
