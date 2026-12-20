@@ -29,7 +29,9 @@
     "regulatoryLibrary": "Regulatory library",
     "roles": "Roles and permissions",
     "auditLog": "Access audit",
-    "platformAdmin": "Platform administration"
+    "platformAdmin": "Platform administration",
+    "liteOperations": "Transactions",
+    "liteInvoices": "Invoices and bills"
   },
   "Shell": {
     "demoNotice": "Demo workspace. Use fictional data only.",
@@ -449,7 +451,9 @@
     "accounting": "Accounting",
     "management": "Management",
     "tools": "Tools",
-    "system": "System"
+    "system": "System",
+    "liteMain": "Main",
+    "liteMore": "More"
   },
   "Mobile": {
     "label": "Bottom navigation",
@@ -457,7 +461,8 @@
     "financeOverview": "Finance",
     "add": "Add",
     "documents": "Documents",
-    "more": "More"
+    "more": "More",
+    "liteOperations": "Transactions"
   },
   "Companies": {
     "switch": "Switch company",
@@ -1730,5 +1735,583 @@
     "en": "English",
     "ru": "Русский",
     "ro": "Română"
+  },
+  "Experience": {
+    "label": "Interface mode",
+    "Pro": "Pro",
+    "Lite": "Lite",
+    "description": {
+      "Pro": "All professional sections: finance, accounting, taxes and management.",
+      "Lite": "A short menu for an entrepreneur's everyday tasks. Other sections remain in Pro."
+    },
+    "scope": "This applies to this demo profile in this browser. Your data and permissions stay the same.",
+    "current": "Mode: {mode}",
+    "switchTo": "Switch to {mode}",
+    "saved": "Mode saved in this browser.",
+    "failed": "The mode could not be saved. The previous mode is still active, please try again.",
+    "accountScope": "The choice is saved in your account on the server. Permissions do not change. Lite shows server data, Pro still shows demo data."
+  },
+  "LiteHome": {
+    "title": "Today's overview",
+    "demo": "Demo data, not real money",
+    "registration": "Registration and currency",
+    "money": "Money in your accounts",
+    "noAccount": "This registration has no account yet. Add a bank account or cash desk to record income and expenses.",
+    "addAccount": "Add an account or cash desk",
+    "accounts": "Accounts and cash",
+    "allAccounts": "All accounts and cash ({count})",
+    "actions": "What would you like to do?",
+    "income": "Record income",
+    "expense": "Record an expense",
+    "invoice": "Issue an invoice",
+    "receipt": "Add a receipt",
+    "toPay": {
+      "title": "To pay",
+      "empty": "You have no unpaid supplier bills."
+    },
+    "toReceive": {
+      "title": "Owed to you",
+      "empty": "Customers have no unpaid invoices."
+    },
+    "dueBy": "Due {date}",
+    "overdue": "{days, plural, one {# day} other {# days}} overdue",
+    "moreBills": "{count, plural, one {# more invoice} other {# more invoices}}",
+    "taxNotice": "Supplier bills only. Taxes are not included because tax calculation is not available yet.",
+    "todo": {
+      "title": "Needs attention",
+      "empty": "Nothing urgent.",
+      "unconfirmed": "{count, plural, one {# transaction to confirm} other {# transactions to confirm}}",
+      "incompleteDocuments": "{count, plural, one {# document with errors} other {# documents with errors}}",
+      "newDocuments": "{count, plural, one {# document to review} other {# documents to review}}"
+    },
+    "month": {
+      "title": "Money in and out",
+      "period": "Period",
+      "month": "This month",
+      "previousMonth": "Last month",
+      "income": "Money in",
+      "expenses": "Money out",
+      "surplus": "{amount} more came in than went out",
+      "shortfall": "{amount} more went out than came in",
+      "even": "Money in and out are equal",
+      "empty": "There are no confirmed income or expenses in this period.",
+      "before": "For comparison, {start} – {end}: {amount}"
+    },
+    "recent": {
+      "title": "Recent transactions",
+      "all": "All transactions",
+      "empty": "Your income and expenses will appear here.",
+      "unconfirmed": "Not confirmed"
+    }
+  },
+  "LiteOperations": {
+    "decimal": ".",
+    "title": {
+      "transactions": "Transactions",
+      "income": "Income",
+      "expenses": "Expenses"
+    },
+    "demo": "Demo data, not real money",
+    "registration": "Registration and currency",
+    "add": {
+      "income": "Record income",
+      "expense": "Record an expense",
+      "transfer": "Move between accounts"
+    },
+    "search": "Find a transaction",
+    "show": "Show",
+    "views": {
+      "all": "All",
+      "income": "Income",
+      "expense": "Expenses",
+      "unconfirmed": "Not confirmed"
+    },
+    "found": "Found: {count}",
+    "showAll": "Show all",
+    "totals": {
+      "income": "In {amount}",
+      "expense": "Out {amount}"
+    },
+    "empty": {
+      "title": "No transactions yet",
+      "hint": "Record your first income or expense. It will appear here right away.",
+      "filtered": "Nothing found"
+    },
+    "showMore": "Show more ({count})",
+    "panel": {
+      "details": "Transaction",
+      "edit": "Edit transaction",
+      "repeat": "Repeat transaction",
+      "transfer": "Move between accounts"
+    },
+    "context": "Demo workspace · {name}",
+    "amount": "How much?",
+    "amountPlaceholder": "0.00",
+    "description": {
+      "income": "What was it for?",
+      "expense": "What did you spend it on?"
+    },
+    "placeholder": {
+      "income": "For example, website payment",
+      "expense": "For example, office rent"
+    },
+    "defaultName": {
+      "income": "Income",
+      "expense": "Expense"
+    },
+    "category": "Category",
+    "optional": "optional",
+    "allCategories": "All categories",
+    "date": "When?",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "otherDate": "Another date",
+    "account": {
+      "income": "Where did the money arrive?",
+      "expense": "Where did you pay from?"
+    },
+    "more": "Add details",
+    "invoice": {
+      "income": "Payment of your invoice",
+      "expense": "Payment of a supplier bill"
+    },
+    "noInvoice": "Not linked to an invoice",
+    "party": {
+      "income": "From whom?",
+      "expense": "To whom?"
+    },
+    "notSpecified": "Not specified",
+    "comment": "Comment",
+    "submit": {
+      "income": "Save income",
+      "expense": "Save expense",
+      "pending": "Send for confirmation"
+    },
+    "saveChanges": "Save changes",
+    "saving": "Saving…",
+    "back": "Back",
+    "noAccount": "First add an account or cash desk in this currency.",
+    "addAccount": "Add an account or cash desk",
+    "errors": {
+      "amount": "Enter an amount above zero, for example 1250.50.",
+      "date": "Choose today or a past date."
+    },
+    "saved": {
+      "income": "Income recorded",
+      "expense": "Expense recorded",
+      "pending": "Sent for confirmation",
+      "balance": "{account}: now {amount}"
+    },
+    "done": "Done",
+    "another": {
+      "income": "Record more income",
+      "expense": "Record another expense"
+    },
+    "view": "Open the record",
+    "accountLabel": "Account",
+    "accounts": "Accounts",
+    "document": "Document",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "repeat": "Repeat",
+    "cancelEntry": "Void entry",
+    "cancelTitle": "Void this entry?",
+    "cancelHint": "The amount will no longer count towards your balance. The entry stays in the list marked as voided.",
+    "keep": "Keep it",
+    "unconfirmedHint": "This amount is not included in the balance yet.",
+    "status": {
+      "unconfirmed": "Not confirmed",
+      "cancelled": "Voided"
+    },
+    "leave": {
+      "question": "Close without saving? What you entered will be lost.",
+      "stay": "Keep editing",
+      "close": "Close"
+    },
+    "receipt": {
+      "income": "Document",
+      "expense": "Receipt"
+    },
+    "storingReceipt": "Saving the receipt…",
+    "draft": {
+      "restored": "Your unfinished entry was restored.",
+      "restart": "Start over"
+    }
+  },
+  "LiteDocuments": {
+    "title": "Documents",
+    "demo": "Demo data, not real money",
+    "local": "Files are stored only in this browser. Their text is not read, so enter the amount yourself.",
+    "registration": "Registration and currency",
+    "add": "Add a receipt or document",
+    "photo": "Take a photo",
+    "file": "Choose a file",
+    "storing": "Saving the file…",
+    "hint": "Photo, PDF or document up to 25 MB. The file is saved to Documents right away, even if you close the form.",
+    "retry": "Try again",
+    "detach": "Detach",
+    "alreadyUsed": "This file is already attached to “{name}” for {amount} on {date}. Check that you are not recording the expense twice.",
+    "reused": "This file was already uploaded, so it is attached.",
+    "fromDocuments": "Choose an uploaded one",
+    "choose": "Document",
+    "notSelected": "Not selected",
+    "search": "Find a document",
+    "show": "Show",
+    "views": {
+      "all": "All",
+      "unlinked": "Not recorded"
+    },
+    "linked": "Recorded",
+    "notLinked": "Not recorded",
+    "empty": {
+      "title": "No documents yet",
+      "hint": "Photograph a receipt or choose a file.",
+      "filtered": "Nothing found"
+    },
+    "showMore": "Show more ({count})",
+    "panel": {
+      "add": "New receipt or document",
+      "view": "Document",
+      "record": "Expense from document"
+    },
+    "context": "Demo workspace · {name}",
+    "saved": "File saved",
+    "existing": "This file is already here",
+    "recordExpense": "Record the expense",
+    "done": "Done",
+    "denied": "You cannot upload documents.",
+    "allDetails": "All document details",
+    "invoice": "Invoice {number}"
+  },
+  "LiteInvoices": {
+    "title": "Invoices and bills",
+    "demo": "Demo data, not real money",
+    "registration": "Registration and currency",
+    "direction": "Who pays",
+    "side": {
+      "toPay": "To pay",
+      "toReceive": "Owed to you"
+    },
+    "add": {
+      "toPay": "Supplier bill",
+      "toReceive": "Invoice a customer"
+    },
+    "open": {
+      "toPay": "Unpaid",
+      "toReceive": "Awaiting payment"
+    },
+    "empty": {
+      "toPay": "No unpaid bills.",
+      "toReceive": "Customers have no unpaid invoices."
+    },
+    "party": {
+      "toPay": "Who sent the bill?",
+      "toReceive": "Who are you invoicing?"
+    },
+    "amount": "Amount",
+    "subject": "What for?",
+    "due": "Pay by",
+    "terms": {
+      "today": "Today",
+      "week": "In a week",
+      "twoWeeks": "In 2 weeks",
+      "other": "Another date"
+    },
+    "document": "Bill or receipt",
+    "number": "Invoice number",
+    "date": "Invoice date",
+    "defaultItem": {
+      "toPay": "Supplier bill",
+      "toReceive": "Services"
+    },
+    "save": "Save invoice",
+    "saveDraft": "Save draft",
+    "errors": {
+      "name": "Enter who the invoice is from or for.",
+      "due": "The due date cannot be before the invoice date."
+    },
+    "dueBy": "Due {date}",
+    "overdue": "{days, plural, one {# day} other {# days}} overdue",
+    "partial": "Partly paid",
+    "drafts": "Drafts ({count})",
+    "paid": "Paid ({count})",
+    "onlyParty": "Only invoices of {name}",
+    "showAll": "Show all",
+    "panel": {
+      "new": "New invoice",
+      "view": "Invoice",
+      "pay": "Invoice payment",
+      "edit": "Edit invoice",
+      "refund": "Refund"
+    },
+    "context": "Demo workspace · {name}",
+    "pay": "Record the payment",
+    "receive": "Record money received",
+    "payment": "Payment {amount} on {date}",
+    "taxNotice": "Supplier bills only. Taxes are not included."
+  },
+  "LiteAccounts": {
+    "title": "Accounts and cash",
+    "demo": "Demo data, not real money",
+    "registration": "Registration and currency",
+    "add": "Add an account or cash desk",
+    "total": "Total money",
+    "empty": "No accounts yet",
+    "emptyHint": "Add a bank account or cash desk.",
+    "archived": "Archived ({count})",
+    "name": "Name",
+    "namePlaceholder": "For example, operating account",
+    "type": "What is it?",
+    "currentAmount": "How much is there now?",
+    "openingAmount": "Opening balance",
+    "amountHint": "Leave empty for zero.",
+    "lastDigits": "Last 4 digits of the number",
+    "save": "Save account",
+    "operations": "Transactions of this account",
+    "errors": {
+      "name": "Name the account.",
+      "amount": "Enter an amount, for example 1250.50.",
+      "number": "Enter only the last 4 digits."
+    },
+    "panel": {
+      "new": "New account or cash desk",
+      "view": "Account",
+      "edit": "Edit account"
+    },
+    "context": "Demo workspace · {name}"
+  },
+  "LiteParties": {
+    "title": "Counterparties",
+    "demo": "Demo data, not real money",
+    "registration": "Registration and currency",
+    "add": "Add a counterparty",
+    "search": "Find by name or phone",
+    "empty": "No counterparties yet",
+    "emptyHint": "Add a customer or supplier.",
+    "emptySearch": "Nobody found",
+    "showMore": "Show more ({count})",
+    "owesUs": "Owes you {amount}",
+    "weOwe": "You owe {amount}",
+    "owesUsLabel": "Owes you",
+    "weOweLabel": "You owe",
+    "name": "Name",
+    "role": "Who is it?",
+    "save": "Save",
+    "errors": {
+      "name": "Enter a name.",
+      "email": "Check the email address."
+    },
+    "panel": {
+      "new": "New counterparty",
+      "view": "Counterparty",
+      "edit": "Edit",
+      "invoice": "New invoice"
+    },
+    "context": "Demo workspace · {name}",
+    "addInvoice": "Invoice them",
+    "addBill": "Record their bill",
+    "allDetails": "All details"
+  },
+  "LiteCalendar": {
+    "title": "Calendar",
+    "demo": "Demo data, not real money",
+    "registration": "Registration and currency",
+    "taxNotice": "Only dates from your invoices, tasks and reminders. Tax deadlines are not calculated yet.",
+    "add": "Add a bill with a due date",
+    "overdue": "Overdue",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Go to today",
+    "wholeMonth": "Whole month",
+    "empty": "No dates",
+    "late": "Overdue",
+    "day": "{date}: {count} events",
+    "types": {
+      "pay": "To pay",
+      "receive": "Awaiting payment",
+      "task": "Task",
+      "reminder": "Reminder"
+    },
+    "context": "Demo workspace · {name}"
+  },
+  "ServerApp": {
+    "brand": "finMD",
+    "serverData": "Server data",
+    "notice": "Local test server. Do not enter real financial data.",
+    "title": "Workspace",
+    "account": "Account",
+    "mode": "Interface mode",
+    "modeFailed": "The mode could not be saved.",
+    "signOut": "Sign out",
+    "signIn": "Sign in again",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "company": "Company",
+    "registration": "Registration and currency",
+    "noRegistration": "The company has no available registrations.",
+    "noFinance": "You have no access to the finances of this registration.",
+    "navigation": "Workspace sections",
+    "nav": {
+      "home": "Home",
+      "operations": "Transactions",
+      "accounts": "Accounts and cash",
+      "counterparties": "Counterparties",
+      "categories": "Categories"
+    },
+    "add": {
+      "income": "Record income",
+      "expense": "Record an expense",
+      "accounts": "Add an account or cash desk",
+      "counterparties": "Add a counterparty",
+      "categories": "Add a category"
+    },
+    "home": {
+      "money": "Money in your accounts",
+      "noAccount": "Add an account or cash desk to record income and expenses.",
+      "month": "This month",
+      "income": "Money in",
+      "expenses": "Money out",
+      "previous": "Last month: {amount}",
+      "recent": "Recent transactions",
+      "all": "All transactions",
+      "unconfirmed": "{count, plural, one {# transaction to confirm} other {# transactions to confirm}}"
+    },
+    "types": {
+      "income": "Income",
+      "expense": "Expense"
+    },
+    "fields": {
+      "date": "Date",
+      "number": "Number",
+      "type": "Type",
+      "description": "Description",
+      "account": "Account",
+      "category": "Category",
+      "counterparty": "Counterparty",
+      "amount": "Amount",
+      "status": "Status",
+      "comment": "Comment",
+      "name": "Name",
+      "partyName": "Name",
+      "opening": "Opening balance",
+      "openingDate": "Opening date",
+      "balance": "Balance"
+    },
+    "status": {
+      "posted": "Confirmed",
+      "pending": "Awaiting confirmation",
+      "cancelled": "Cancelled",
+      "reversed": "Reversed",
+      "reversal": "Reversal"
+    },
+    "actions": {
+      "confirm": "Confirm",
+      "cancel": "Cancel entry",
+      "cancelHint": "An unconfirmed entry does not affect the balance.",
+      "keep": "Keep it",
+      "reverse": "Reverse this entry",
+      "reverseHint": "The entry stays in the history. An opposite entry is added with today’s date and the balance is restored.",
+      "reason": "Reason",
+      "reverseConfirm": "Reverse",
+      "save": "Save"
+    },
+    "empty": {
+      "operations": "No transactions yet",
+      "operationsHint": "Record your first income or expense.",
+      "accounts": "No accounts yet",
+      "counterparties": "No counterparties yet",
+      "categories": "No categories yet"
+    },
+    "entry": {
+      "noAccount": "This registration has no account or cash desk.",
+      "addAccount": "Add an account or cash desk",
+      "beforeOpening": "This account starts on {date}, an earlier entry will not be saved. The date can be changed under Accounts while the account has no entries."
+    },
+    "onboarding": {
+      "title": "Create your company",
+      "hint": "You will be its owner. Accounts and categories can be changed later.",
+      "name": "Company name",
+      "nameError": "Enter a name.",
+      "where": "Where do you work?",
+      "whereError": "Choose at least one registration.",
+      "create": "Create company",
+      "signInAgain": "Sign in again to create a company. This is a security check."
+    },
+    "errors": {
+      "denied": "No access, or the record does not exist.",
+      "conflict": "The data has changed. Reload the page and check the record.",
+      "duplicate": "Such a record already exists.",
+      "opening": "The date does not fit: before the opening balance or outside the registration.",
+      "currency": "The currency does not match the registration.",
+      "locked": "Not possible: the record is in use or its status has changed.",
+      "future": "The date cannot be in the future.",
+      "invalid": "Check what you entered.",
+      "limited": "Too many attempts. Try again later.",
+      "network": "No connection to the server. Nothing is substituted, please try again.",
+      "unavailable": "The server is unavailable right now. Try again later.",
+      "email": "Check the email address."
+    },
+    "none": "Not specified",
+    "more": "Show more",
+    "archived": "Archived ({count})",
+    "archivedHint": "An archived record is read-only.",
+    "pendingHint": "This amount is not included in the balance yet.",
+    "open": "Open the workspace",
+    "openingHint": "Entries can be recorded from this date on. Enter the balance as it was at the start of that day.",
+    "archiveHeld": {
+      "warning": "This account holds {amount}. Archiving removes it from the total balance, and the account cannot be restored from the archive yet.",
+      "confirm": "Archive anyway",
+      "keep": "Keep the account"
+    },
+    "modeHint": {
+      "Lite": "Lite: a simple view with short lists. Pro shows the same data as tables.",
+      "Pro": "Pro: the same data as detailed tables. Documents, invoices and reports are not available in this workspace yet."
+    },
+    "sample": {
+      "title": "Try it with test data",
+      "hint": "Adds two accounts, categories, counterparties and operations in {currency} for recent months to this registration. Everything is marked “DEMO” and saved on the server like ordinary records: it cannot be removed in one click.",
+      "fill": "Fill with demo data",
+      "resume": "Finish the demo data",
+      "running": "Filling…",
+      "note": "Test data",
+      "accounts": {
+        "bank": "DEMO · Bank account",
+        "cash": "DEMO · Cash desk"
+      },
+      "categories": {
+        "sales": "DEMO · Sales",
+        "services": "DEMO · Services",
+        "rent": "DEMO · Rent",
+        "goods": "DEMO · Goods purchases",
+        "transport": "DEMO · Transport"
+      },
+      "parties": {
+        "buyer": "DEMO · Buyer",
+        "client": "DEMO · Client",
+        "landlord": "DEMO · Landlord",
+        "supplier": "DEMO · Supplier",
+        "carrier": "DEMO · Carrier"
+      },
+      "entries": {
+        "sales": "DEMO: goods sale, {period}",
+        "services": "DEMO: service payment, {period}",
+        "rent": "DEMO: premises rent, {period}",
+        "goods": "DEMO: goods purchase, {period}",
+        "transport": "DEMO: delivery, {period}",
+        "pending": "DEMO: expected payment, {period}"
+      }
+    }
+  },
+  "AccountShell": {
+    "proNotice": "You are signed in as {name}. Pro still shows demo data, not yours: its server side is not connected.",
+    "openLite": "Open Lite with my data",
+    "signIn": "Sign in with a real account",
+    "soon": "later",
+    "unavailableTitle": "Not available for your account yet",
+    "unavailable": "The server side of this section is not built yet. Demo data is not shown here, so it is never mixed with yours. You can see an example in Pro.",
+    "openPro": "Go to Pro (demo data)",
+    "settings": "Name, language, mode and password of your real account.",
+    "openSettings": "Open account settings",
+    "companies": "Your companies on the server"
   }
 }

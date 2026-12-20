@@ -89,7 +89,6 @@ const fixtures: {
         description: 'staffPayments',
         category: 'payroll',
         amount: 1880500n,
-        counterparty: 'IT Studio',
       },
       {
         day: 25,

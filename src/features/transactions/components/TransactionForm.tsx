@@ -16,10 +16,12 @@ import {
   DocumentPicker,
   TextField,
 } from '@/features/finance/components/FinanceFields';
+import { currencyByJurisdiction } from '@/features/companies/company.service';
 import { useFinanceLabels } from '@/features/finance/components/finance-labels';
 import { decimalText, documentIds, fieldText } from '@/features/finance/form-values';
 import type { FinanceError } from '@/features/finance/finance-service';
 import type { FinanceSession } from '@/features/finance/use-finance';
+import { transactionNumber } from '../transaction-rules';
 import { readTransfer } from '@/features/transfers/transfer-form';
 import { Link } from '@/i18n/navigation';
 
@@ -35,6 +37,7 @@ export function TransactionForm({
   refund,
   duplicate,
   suggestedAmount,
+  defaultRegistrationId,
   onSaved,
   onBack,
 }: {
@@ -46,6 +49,8 @@ export function TransactionForm({
   refund?: boolean;
   duplicate?: boolean;
   suggestedAmount?: string;
+  // Also limits source accounts to the currency of the registration selected in the form.
+  defaultRegistrationId?: string;
   onSaved: (id: string) => void;
   onBack?: () => void;
 }) {
@@ -69,7 +74,7 @@ export function TransactionForm({
       (invoice && refund && invoice.direction === 'outgoing' ? 'expense' : 'income'),
   );
   const [registrationId, setRegistration] = useState(
-    initial?.registrationId ?? invoice?.registrationId ?? primaryId,
+    initial?.registrationId ?? invoice?.registrationId ?? defaultRegistrationId ?? primaryId,
   );
   const accounts = state.accounts.filter(
     (account) =>
@@ -78,9 +83,13 @@ export function TransactionForm({
         account.id === existing?.accountId ||
         account.id === existing?.transfer?.destinationId),
   );
+  const jurisdiction = state.registrations.find(({ id }) => id === registrationId)?.jurisdiction;
+  const scopedCurrency =
+    defaultRegistrationId && jurisdiction ? currencyByJurisdiction[jurisdiction] : undefined;
   const sources = accounts.filter(
     (row) =>
       (!row.registrationId || row.registrationId === registrationId) &&
+      (!scopedCurrency || row.currency === scopedCurrency) &&
       (!invoice || row.currency === invoice.currency),
   );
   const [selectedAccount, setAccount] = useState(
@@ -149,8 +158,7 @@ export function TransactionForm({
         id,
         companyId: company.id,
         registrationId,
-        number:
-          fieldText(data, 'number') || (existing?.number ?? 'TX-' + id.slice(0, 8).toUpperCase()),
+        number: fieldText(data, 'number') || (existing?.number ?? transactionNumber(id)),
         description: fieldText(data, 'description'),
         date: fieldText(data, 'date'),
         type,

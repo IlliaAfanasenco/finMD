@@ -34,6 +34,8 @@ import { useFinance, type FinanceSession } from '@/features/finance/use-finance'
 import { transferAccountAccess } from '@/features/finance/finance-access';
 import type { Permission } from '@/domain/access/permissions';
 import { documentHref } from '@/features/documents/model';
+import { useDisplayMode } from '@/features/experience/display-mode';
+import { LiteOperationsPage } from '@/features/lite-operations/components/LiteOperationsPage';
 import { Link } from '@/i18n/navigation';
 import { downloadCsv } from '@/lib/csv';
 import {
@@ -45,6 +47,7 @@ import {
   type JournalFilters,
   type TransactionSort,
 } from '../transaction-query';
+import { canActOnTransaction } from '../transaction-rules';
 import { TransactionForm } from './TransactionForm';
 
 type Props = {
@@ -58,9 +61,10 @@ type Editor = { mode: 'new' | 'duplicate' | 'edit' | 'details'; id?: string; tra
 export function TransactionsPage(props: Props) {
   const session = useFinance();
   const t = useTranslations('Finance');
+  const View = useDisplayMode() === 'Lite' ? LiteOperationsPage : Journal;
   if (!session.ready) return <LoadingState label={t('loading')} />;
   return (
-    <Journal
+    <View
       key={[
         session.company.id,
         props.module,
@@ -146,12 +150,7 @@ function Journal({
   const chosen = rows.filter(({ id }) => selected.includes(id));
   const active = byId(state.transactions, editor?.id);
   const canAct = (permission: Permission, row: FinancialTransaction) =>
-    !partialTransfers.has(row.id) &&
-    session.access.can(permission, session.target(row.registrationId, row.id)) &&
-    (!row.transfer ||
-      transferAccountAccess(workspace, row, permission, (required, registrationId, id) =>
-        session.access.can(required, session.target(registrationId, id)),
-      ));
+    canActOnTransaction(session, permission, row);
   const editorOpen =
     editor?.mode === 'new' ||
     Boolean(

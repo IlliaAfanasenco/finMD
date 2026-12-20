@@ -117,7 +117,7 @@ export function AccountForm({
         return;
       }
       if (action === 'sign-in') {
-        window.location.replace('/' + locale + '/account');
+        window.location.replace('/' + locale + '/dashboard');
         return;
       }
       if (onDone) {

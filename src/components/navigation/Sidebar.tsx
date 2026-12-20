@@ -3,9 +3,10 @@
 import { Boxes } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
-import { navigationGroups, utilityNavigation } from '@/config/navigation';
+import { navigationFor, utilityNavigation } from '@/config/navigation';
 import { useFinance } from '@/features/finance/use-finance';
 import { routeAllowed } from '@/features/access-management/route-access';
+import { useDisplayMode } from '@/features/experience/display-mode';
 import { cn } from '@/lib/utils';
 import { SidebarGroup } from './SidebarGroup';
 import { SidebarItem } from './SidebarItem';
@@ -24,13 +25,16 @@ export function Sidebar({
   const pathname = usePathname();
   const state = useSidebarState();
   const { canInCompany } = useFinance();
-  const groups = navigationGroups
+  const mode = useDisplayMode();
+  const navigation = navigationFor(mode);
+  const groups = navigation.groups
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => routeAllowed(item.href, canInCompany)),
     }))
     .filter((group) => group.items.length);
-  const utilities = utilityNavigation.filter((item) => routeAllowed(item.href, canInCompany));
+  const utilities = navigation.utilities.filter((item) => routeAllowed(item.href, canInCompany));
+  const designSystem = mode === 'Pro' && canInCompany('settings.manage');
   const compact = state.compact && !mobile;
   return (
     <div className={cn('flex min-h-0 flex-col', mobile ? 'gap-2' : 'h-full bg-card')}>
@@ -49,7 +53,14 @@ export function Sidebar({
             <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
               <Boxes aria-hidden="true" className="size-4" />
             </span>
-            {!compact && <span className="truncate">{t('brand')}</span>}
+            {!compact && (
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate">{t('brand')}</span>
+                {mode === 'Lite' && (
+                  <span className="block text-xs font-semibold text-primary">{mode}</span>
+                )}
+              </span>
+            )}
           </Link>
           {!compact && <SidebarCollapseButton compact={compact} onToggle={toggleSidebar} />}
         </div>
@@ -84,12 +95,12 @@ export function Sidebar({
           <SidebarCollapseButton compact onToggle={toggleSidebar} />
         </div>
       )}
-      {!mobile && !compact && canInCompany('settings.manage') && (
+      {!mobile && !compact && designSystem && (
         <div className="shrink-0 border-t border-border px-3 py-2">
           <SidebarItem item={utilityNavigation[5]} pathname={pathname} />
         </div>
       )}
-      {!mobile && compact && canInCompany('settings.manage') && (
+      {!mobile && compact && designSystem && (
         <div className="px-2 pb-2">
           <SidebarItem item={utilityNavigation[5]} pathname={pathname} compact />
         </div>

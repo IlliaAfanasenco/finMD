@@ -21,11 +21,7 @@ import {
   type DocumentErrorCode,
   type DocumentScope,
 } from '../model';
-import { DocumentService } from '../document-service';
-import { browserDocumentRepository, withDocumentLock } from '../storage';
-import { publishDocuments } from '../document-store';
-
-const service = new DocumentService(browserDocumentRepository);
+import { uploadDocument } from '../upload-document';
 
 type QueueRow = {
   id: string;
@@ -177,9 +173,11 @@ export function DocumentUploader({
   previous,
   onVersion,
   intent,
+  registrationId: defaultRegistrationId,
 }: {
   session: FinanceSession;
   intent?: 'receipt' | 'review';
+  registrationId?: string;
   previous?: BusinessDocument;
   onVersion?: () => void;
 }) {
@@ -187,7 +185,7 @@ export function DocumentUploader({
   const finance = useTranslations('Finance');
   const labels = useFinanceLabels();
   const [registrationId, setRegistration] = useState(
-    previous?.registrationId ?? session.workspace.primaryId,
+    previous?.registrationId ?? defaultRegistrationId ?? session.workspace.primaryId,
   );
   const [rows, setRows] = useState<QueueRow[]>([]);
   const pending = useRef(new Map<string, AbortController>());
@@ -222,39 +220,14 @@ export function DocumentUploader({
         try {
           if (controller.signal.aborted) throw new DocumentError('cancelled');
           patch(row.id, { status: 'uploading', error: undefined, progress: 0 });
-          if (
-            !session.workspace.state.registrations.some(
-              ({ id, jurisdiction }) =>
-                id === row.scope.registrationId && jurisdiction === row.scope.jurisdiction,
-            )
-          )
-            throw new DocumentError('ownership');
-          const upload = () =>
-            service.upload({
-              file: row.file,
-              scope: row.scope,
-              actor: session.actor,
-              previous,
-              ownerId: session.access.userId,
-              intent,
-              authorize: () =>
-                session.authorize(
-                  'documents.upload',
-                  session.target(row.scope.registrationId, previous?.id, previous?.ownerId),
-                  'documents.upload',
-                ) &&
-                (!previous ||
-                  session.authorize(
-                    'documents.review',
-                    session.target(row.scope.registrationId, previous.id, previous.ownerId),
-                    'documents.version',
-                  )),
-              signal: controller.signal,
-              progress: (progress) => patch(row.id, { progress }),
-            });
-          const saved = await (previous ? withDocumentLock(previous.id, upload) : upload());
-          session.log('documents.upload', session.target(saved.registrationId, saved.id), saved.id);
-          await publishDocuments();
+          const saved = await uploadDocument(session, {
+            file: row.file,
+            scope: row.scope,
+            previous,
+            intent,
+            signal: controller.signal,
+            progress: (progress) => patch(row.id, { progress }),
+          });
           patch(row.id, { status: 'done', documentId: saved.id });
           onVersion?.();
         } catch (error) {
@@ -355,12 +328,14 @@ export function DocumentUploadDialog({
   onVersion,
   initialOpen,
   intent,
+  registrationId,
 }: {
   previous?: BusinessDocument;
   trigger?: ReactElement;
   onVersion?: () => void;
   initialOpen?: boolean;
   intent?: 'receipt' | 'review';
+  registrationId?: string;
 }) {
   const t = useTranslations('Documents');
   const close = useTranslations('Shell')('close');
@@ -386,6 +361,7 @@ export function DocumentUploadDialog({
     >
       <DocumentUploader
         key={session.company.id}
+        registrationId={registrationId}
         session={session}
         previous={previous}
         intent={intent}

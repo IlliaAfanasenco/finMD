@@ -25,6 +25,9 @@ enum MembershipStatus {
 }
 
 model User {
+  transactions        FinancialTransaction[]
+  openingBalances     OpeningBalance[]
+  financeReceipts     FinanceCommandReceipt[]
   acceptedInvitations Invitation[]
   id                  String                        @id @default(uuid()) @db.Uuid
   email               String                        @unique
@@ -64,12 +67,14 @@ model Organization {
 }
 
 model Company {
-  id                String                 @id @default(uuid()) @db.Uuid
-  organizationId    String                 @map("organization_id") @db.Uuid
+  transactions      FinancialTransaction[]
+  financeReceipts   FinanceCommandReceipt[]
+  id                String                  @id @default(uuid()) @db.Uuid
+  organizationId    String                  @map("organization_id") @db.Uuid
   name              String
-  archivedAt        DateTime?              @map("archived_at") @db.Timestamptz(3)
-  organization      Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  accessVersion     Int                    @default(0) @map("access_version")
+  archivedAt        DateTime?               @map("archived_at") @db.Timestamptz(3)
+  organization      Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  accessVersion     Int                     @default(0) @map("access_version")
   registrations     CompanyRegistration[]
   accessEvents      AuditEvent[]
   accessCommands    AccessCommandReceipt[]
@@ -82,21 +87,25 @@ model Company {
 }
 
 model CompanyRegistration {
+  financialAccounts  FinancialAccount[]
+  categories         TransactionCategory[]
+  counterparties     Counterparty[]
   invitationGrants   InvitationGrant[]
-  id                 String               @id @default(uuid()) @db.Uuid
-  companyId          String               @map("company_id") @db.Uuid
+  id                 String                @id @default(uuid()) @db.Uuid
+  companyId          String                @map("company_id") @db.Uuid
   jurisdiction       Jurisdiction
   name               String
   authority          String?
-  registrationNumber String?              @map("registration_number")
-  baseCurrency       Currency             @map("base_currency")
-  activeFrom         DateTime?            @map("active_from") @db.Date
-  activeUntil        DateTime?            @map("active_until") @db.Date
-  archivedAt         DateTime?            @map("archived_at") @db.Timestamptz(3)
-  company            Company              @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  registrationNumber String?               @map("registration_number")
+  baseCurrency       Currency              @map("base_currency")
+  activeFrom         DateTime?             @map("active_from") @db.Date
+  activeUntil        DateTime?             @map("active_until") @db.Date
+  archivedAt         DateTime?             @map("archived_at") @db.Timestamptz(3)
+  company            Company               @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   access             RegistrationAccess[]
   auditEvents        AuditEvent[]
 
+  @@unique([companyId, id, jurisdiction])
   @@unique([companyId, id])
   @@unique([jurisdiction, authority, registrationNumber])
   @@map("company_registrations")
@@ -195,22 +204,23 @@ enum AuditOutcome {
 }
 
 model AuditEvent {
-  id             String                 @id @default(uuid()) @db.Uuid
-  companyId      String?                @map("company_id") @db.Uuid
-  registrationId String?                @map("registration_id") @db.Uuid
-  actorId        String?                @map("actor_id") @db.Uuid
-  action         String
-  targetId       String?                @map("target_id") @db.Uuid
-  outcome        AuditOutcome
-  reason         String?
-  occurredAt     DateTime               @map("occurred_at") @db.Timestamptz(3)
-  correlationId  String                 @map("correlation_id") @db.Uuid
-  accessVersion  Int?                   @map("access_version")
-  changes        Json?
-  company        Company?               @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  registration   CompanyRegistration?   @relation(fields: [companyId, registrationId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
-  actor          User?                  @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  receipts       AccessCommandReceipt[]
+  financeReceipts FinanceCommandReceipt[]
+  id              String                  @id @default(uuid()) @db.Uuid
+  companyId       String?                 @map("company_id") @db.Uuid
+  registrationId  String?                 @map("registration_id") @db.Uuid
+  actorId         String?                 @map("actor_id") @db.Uuid
+  action          String
+  targetId        String?                 @map("target_id") @db.Uuid
+  outcome         AuditOutcome
+  reason          String?
+  occurredAt      DateTime                @map("occurred_at") @db.Timestamptz(3)
+  correlationId   String                  @map("correlation_id") @db.Uuid
+  accessVersion   Int?                    @map("access_version")
+  changes         Json?
+  company         Company?                @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  registration    CompanyRegistration?    @relation(fields: [companyId, registrationId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  actor           User?                   @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  receipts        AccessCommandReceipt[]
 
   @@unique([companyId, id])
   @@index([companyId, registrationId, occurredAt])
@@ -401,4 +411,158 @@ model InvitationGrant {
   registration   CompanyRegistration? @relation(fields: [companyId, registrationId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
 
   @@map("invitation_grants")
+}
+
+model FinancialAccount {
+  id             String              @default(uuid()) @db.Uuid
+  companyId      String              @map("company_id") @db.Uuid
+  registrationId String              @map("registration_id") @db.Uuid
+  jurisdiction   Jurisdiction
+  scope          CompanyRegistration @relation(fields: [companyId, registrationId, jurisdiction], references: [companyId, id, jurisdiction], onDelete: Restrict, onUpdate: Restrict)
+  name           String              @db.VarChar(200)
+  archived       Boolean             @default(false)
+  version        Int                 @default(1)
+  currency       Currency
+  type           String
+  bank           String
+  maskedNumber   String              @map("masked_number")
+  note           String
+  opening        OpeningBalance?
+  entries        TransactionEntry[]
+
+  @@id([companyId, id])
+  @@unique([companyId, registrationId, id, currency])
+  @@index([companyId, registrationId, name, id])
+  @@map("financial_accounts")
+}
+
+model TransactionCategory {
+  id             String              @default(uuid()) @db.Uuid
+  companyId      String              @map("company_id") @db.Uuid
+  registrationId String              @map("registration_id") @db.Uuid
+  jurisdiction   Jurisdiction
+  scope          CompanyRegistration @relation(fields: [companyId, registrationId, jurisdiction], references: [companyId, id, jurisdiction], onDelete: Restrict, onUpdate: Restrict)
+  name           String              @db.VarChar(200)
+  archived       Boolean             @default(false)
+  version        Int                 @default(1)
+  direction      String
+  entries        TransactionEntry[]
+
+  @@id([companyId, id])
+  @@unique([companyId, registrationId, id])
+  @@index([companyId, registrationId, name, id])
+  @@map("transaction_categories")
+}
+
+model Counterparty {
+  id             String              @default(uuid()) @db.Uuid
+  companyId      String              @map("company_id") @db.Uuid
+  registrationId String              @map("registration_id") @db.Uuid
+  jurisdiction   Jurisdiction
+  scope          CompanyRegistration @relation(fields: [companyId, registrationId, jurisdiction], references: [companyId, id, jurisdiction], onDelete: Restrict, onUpdate: Restrict)
+  name           String              @db.VarChar(200)
+  archived       Boolean             @default(false)
+  version        Int                 @default(1)
+  role           String
+  type           String
+  registration   String
+  taxId          String              @map("tax_id")
+  address        String
+  email          String
+  phone          String
+  contact        String
+  bankDetails    String              @map("bank_details")
+  note           String
+  nameHash       String              @map("name_hash")
+  taxHash        String?             @map("tax_hash")
+  entries        TransactionEntry[]
+
+  @@id([companyId, id])
+  @@unique([companyId, registrationId, id])
+  @@index([companyId, registrationId, nameHash])
+  @@index([companyId, registrationId, taxHash])
+  @@index([companyId, registrationId, name, id])
+  @@map("counterparties")
+}
+
+model OpeningBalance {
+  companyId   String           @map("company_id") @db.Uuid
+  accountId   String           @map("account_id") @db.Uuid
+  openingDate DateTime         @map("opening_date") @db.Date
+  amount      Decimal          @db.Decimal(17, 2)
+  source      String           @db.VarChar(200)
+  authorId    String           @map("author_id") @db.Uuid
+  author      User             @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  account     FinancialAccount @relation(fields: [companyId, accountId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([companyId, accountId])
+  @@map("opening_balances")
+}
+
+model FinanceCommandReceipt {
+  companyId       String     @map("company_id") @db.Uuid
+  actorId         String     @map("actor_id") @db.Uuid
+  operation       String
+  key             String     @db.Uuid
+  requestHash     String     @map("request_hash")
+  registrationId  String     @map("registration_id") @db.Uuid
+  requiresConfirm Boolean    @map("requires_confirm")
+  resultId        String     @map("result_id") @db.Uuid
+  resultVersion   Int        @map("result_version")
+  eventId         String     @map("event_id") @db.Uuid
+  company         Company    @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actor           User       @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  event           AuditEvent @relation(fields: [companyId, eventId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([companyId, actorId, operation, key])
+  @@map("finance_command_receipts")
+}
+
+model FinancialTransaction {
+  id          String                 @db.Uuid
+  companyId   String                 @map("company_id") @db.Uuid
+  type        String
+  number      String                 @db.VarChar(40)
+  status      String
+  version     Int                    @default(1)
+  authorId    String                 @map("author_id") @db.Uuid
+  description String                 @db.VarChar(200)
+  comment     String                 @db.VarChar(2000)
+  createdAt   DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  postedAt    DateTime?              @map("posted_at") @db.Timestamptz(3)
+  reversalOf  String?                @map("reversal_of") @db.Uuid
+  company     Company                @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  author      User                   @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  original    FinancialTransaction?  @relation("reversal", fields: [companyId, reversalOf], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  reversals   FinancialTransaction[] @relation("reversal")
+  entries     TransactionEntry[]
+
+  @@id([companyId, id])
+  @@unique([companyId, number])
+  @@index([companyId, reversalOf])
+  @@map("financial_transactions")
+}
+
+model TransactionEntry {
+  id             String               @db.Uuid
+  companyId      String               @map("company_id") @db.Uuid
+  transactionId  String               @map("transaction_id") @db.Uuid
+  registrationId String               @map("registration_id") @db.Uuid
+  accountId      String               @map("account_id") @db.Uuid
+  currency       Currency
+  date           DateTime             @db.Date
+  direction      String
+  amount         Decimal              @db.Decimal(17, 2)
+  categoryId     String?              @map("category_id") @db.Uuid
+  counterpartyId String?              @map("counterparty_id") @db.Uuid
+  transaction    FinancialTransaction @relation(fields: [companyId, transactionId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  account        FinancialAccount     @relation(fields: [companyId, registrationId, accountId, currency], references: [companyId, registrationId, id, currency], onDelete: Restrict, onUpdate: Restrict)
+  category       TransactionCategory? @relation(fields: [companyId, registrationId, categoryId], references: [companyId, registrationId, id], onDelete: Restrict, onUpdate: Restrict)
+  counterparty   Counterparty?        @relation(fields: [companyId, registrationId, counterpartyId], references: [companyId, registrationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([companyId, id])
+  @@unique([companyId, transactionId, direction])
+  @@index([companyId, registrationId, date, id])
+  @@index([companyId, accountId, date, id])
+  @@map("transaction_entries")
 }

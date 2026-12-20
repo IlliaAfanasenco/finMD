@@ -12,7 +12,8 @@ export function PersonalAccount({
   sessionsOnly: boolean;
 }) {
   const locale = useLocale(),
-    t = useTranslations('Authentication');
+    t = useTranslations('Authentication'),
+    app = useTranslations('ServerApp');
   const path = '/' + locale + '/account';
   const signIn = '/' + locale + '/auth/sign-in';
   const currentId = account.sessions.find((s) => s.current)?.id;
@@ -71,6 +72,12 @@ export function PersonalAccount({
       <h1 className="text-2xl font-semibold tracking-tight">
         {t(sessionsOnly ? 'sessions' : 'account')}
       </h1>
+      <a
+        className="flex min-h-12 items-center justify-center rounded-md bg-primary px-4 font-semibold text-primary-foreground"
+        href={'/' + locale + '/dashboard'}
+      >
+        {app('open')}
+      </a>
       <nav className="flex flex-wrap gap-5 text-sm text-primary">
         <a className="underline" aria-current={!sessionsOnly ? 'page' : undefined} href={path}>
           {t('account')}

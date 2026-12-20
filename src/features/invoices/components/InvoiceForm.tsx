@@ -16,6 +16,7 @@ import {
   DocumentPicker,
   TextField,
 } from '@/features/finance/components/FinanceFields';
+import { currencyByJurisdiction } from '@/features/companies/company.service';
 import { useFinanceLabels } from '@/features/finance/components/finance-labels';
 import { decimalText, documentIds, fieldText } from '@/features/finance/form-values';
 import type { FinanceError } from '@/features/finance/finance-service';
@@ -25,11 +26,13 @@ import { Link } from '@/i18n/navigation';
 export function InvoiceForm({
   session,
   initial,
+  defaultRegistrationId,
   onSaved,
   onBack,
 }: {
   session: FinanceSession;
   initial?: Invoice;
+  defaultRegistrationId?: string;
   onSaved: (id: string) => void;
   onBack?: () => void;
 }) {
@@ -45,8 +48,11 @@ export function InvoiceForm({
   const [error, setError] = useState<FinanceError>();
   const [busy, setBusy] = useState(false);
   const [registrationId, setRegistration] = useState(
-    initial?.registrationId ?? workspace.primaryId,
+    initial?.registrationId ?? defaultRegistrationId ?? workspace.primaryId,
   );
+  const defaultJurisdiction = workspace.state.registrations.find(
+    ({ id }) => id === defaultRegistrationId,
+  )?.jurisdiction;
   const parties = workspace.state.parties.filter(
     (row) =>
       (!row.registrationId || row.registrationId === registrationId) &&
@@ -121,7 +127,10 @@ export function InvoiceForm({
           label={t('currency')}
           name="currency"
           options={choices(currencies, (item) => item)}
-          defaultValue={initial?.currency ?? workspace.currency}
+          defaultValue={
+            initial?.currency ??
+            (defaultJurisdiction ? currencyByJurisdiction[defaultJurisdiction] : workspace.currency)
+          }
         />
         <TextField
           label={t('date')}

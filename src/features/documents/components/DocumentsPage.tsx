@@ -21,6 +21,8 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/Headers';
 import { useFinance, type FinanceSession } from '@/features/finance/use-finance';
+import { useDisplayMode } from '@/features/experience/display-mode';
+import { LiteDocumentsPage } from '@/features/lite-documents/components/LiteDocumentsPage';
 import { useFinanceLabels } from '@/features/finance/components/finance-labels';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
@@ -54,8 +56,11 @@ const pageSize = 20;
 export function DocumentsPage({ upload }: { upload?: boolean }) {
   const session = useFinance();
   const t = useTranslations('Documents');
+  const mode = useDisplayMode();
   if (!session.ready || session.documentStatus === 'loading')
     return <LoadingState label={t('loading')} />;
+  if (mode === 'Lite')
+    return <LiteDocumentsPage key={session.company.id} session={session} upload={upload} />;
   return <DocumentsWorkspace key={session.company.id} session={session} upload={upload} />;
 }
 

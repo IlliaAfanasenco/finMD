@@ -29,7 +29,9 @@
     "regulatoryLibrary": "Biblioteca normativă",
     "roles": "Roluri și permisiuni",
     "auditLog": "Jurnal de acces",
-    "platformAdmin": "Administrarea platformei"
+    "platformAdmin": "Administrarea platformei",
+    "liteOperations": "Operațiuni",
+    "liteInvoices": "Facturi"
   },
   "Shell": {
     "demoNotice": "Spațiu demonstrativ. Folosiți doar date fictive.",
@@ -449,7 +451,9 @@
     "accounting": "Contabilitate",
     "management": "Administrare",
     "tools": "Instrumente",
-    "system": "Sistem"
+    "system": "Sistem",
+    "liteMain": "Principal",
+    "liteMore": "Mai multe"
   },
   "Mobile": {
     "label": "Navigare inferioară",
@@ -457,7 +461,8 @@
     "financeOverview": "Finanțe",
     "add": "Adaugă",
     "documents": "Documente",
-    "more": "Mai multe"
+    "more": "Mai multe",
+    "liteOperations": "Operațiuni"
   },
   "Companies": {
     "switch": "Schimbă compania",
@@ -1730,5 +1735,583 @@
     "en": "English",
     "ru": "Русский",
     "ro": "Română"
+  },
+  "Experience": {
+    "label": "Modul interfeței",
+    "Pro": "Pro",
+    "Lite": "Lite",
+    "description": {
+      "Pro": "Toate secțiunile profesionale: finanțe, contabilitate, impozite și administrare.",
+      "Lite": "Un meniu scurt pentru activitățile zilnice ale antreprenorului. Celelalte secțiuni rămân în Pro."
+    },
+    "scope": "Alegerea este valabilă pentru acest profil demo în acest browser. Datele și drepturile nu se schimbă.",
+    "current": "Mod: {mode}",
+    "switchTo": "Treci la {mode}",
+    "saved": "Modul a fost salvat în acest browser.",
+    "failed": "Modul nu a putut fi salvat. Rămâne activ modul anterior, încercați din nou.",
+    "accountScope": "Alegerea se salvează în contul dumneavoastră pe server. Drepturile nu se schimbă. Lite arată datele de pe server, Pro deocamdată date demonstrative."
+  },
+  "LiteHome": {
+    "title": "Situația de astăzi",
+    "demo": "Date demo, nu bani reali",
+    "registration": "Înregistrare și monedă",
+    "money": "Bani în conturi",
+    "noAccount": "Această înregistrare nu are încă un cont. Adăugați un cont bancar sau o casierie pentru a înregistra venituri și cheltuieli.",
+    "addAccount": "Adaugă un cont sau o casierie",
+    "accounts": "Conturi și casierie",
+    "allAccounts": "Toate conturile ({count})",
+    "actions": "Ce doriți să faceți?",
+    "income": "Înregistrează un venit",
+    "expense": "Înregistrează o cheltuială",
+    "invoice": "Emite o factură",
+    "receipt": "Adaugă un bon",
+    "toPay": {
+      "title": "De plătit",
+      "empty": "Nu există facturi neachitate ale furnizorilor."
+    },
+    "toReceive": {
+      "title": "De încasat",
+      "empty": "Clienții nu au facturi neachitate."
+    },
+    "dueBy": "Scadent la {date}",
+    "overdue": "Întârziere: {days, plural, one {# zi} few {# zile} other {# de zile}}",
+    "moreBills": "Încă {count, plural, one {o factură} few {# facturi} other {# de facturi}}",
+    "taxNotice": "Doar facturile furnizorilor. Impozitele nu sunt incluse, calculul lor nu este încă disponibil.",
+    "todo": {
+      "title": "Necesită atenție",
+      "empty": "Nu aveți nimic urgent.",
+      "unconfirmed": "{count, plural, one {O operațiune de confirmat} few {# operațiuni de confirmat} other {# de operațiuni de confirmat}}",
+      "incompleteDocuments": "{count, plural, one {Un document cu erori} few {# documente cu erori} other {# de documente cu erori}}",
+      "newDocuments": "{count, plural, one {Un document de verificat} few {# documente de verificat} other {# de documente de verificat}}"
+    },
+    "month": {
+      "title": "Intrări și ieșiri",
+      "period": "Perioadă",
+      "month": "Luna aceasta",
+      "previousMonth": "Luna trecută",
+      "income": "Au intrat",
+      "expenses": "Au ieșit",
+      "surplus": "Au intrat cu {amount} mai mult decât au ieșit",
+      "shortfall": "Au ieșit cu {amount} mai mult decât au intrat",
+      "even": "Intrările și ieșirile sunt egale",
+      "empty": "Nu există venituri și cheltuieli confirmate în această perioadă.",
+      "before": "Pentru comparație, {start} – {end}: {amount}"
+    },
+    "recent": {
+      "title": "Operațiuni recente",
+      "all": "Toate operațiunile",
+      "empty": "Aici vor apărea veniturile și cheltuielile.",
+      "unconfirmed": "Neconfirmată"
+    }
+  },
+  "LiteOperations": {
+    "decimal": ",",
+    "title": {
+      "transactions": "Operațiuni",
+      "income": "Venituri",
+      "expenses": "Cheltuieli"
+    },
+    "demo": "Date demo, nu bani reali",
+    "registration": "Înregistrare și monedă",
+    "add": {
+      "income": "Înregistrează un venit",
+      "expense": "Înregistrează o cheltuială",
+      "transfer": "Transferă între conturi"
+    },
+    "search": "Caută o operațiune",
+    "show": "Afișează",
+    "views": {
+      "all": "Toate",
+      "income": "Venituri",
+      "expense": "Cheltuieli",
+      "unconfirmed": "Neconfirmate"
+    },
+    "found": "Găsite: {count}",
+    "showAll": "Afișează toate",
+    "totals": {
+      "income": "Au intrat {amount}",
+      "expense": "Au ieșit {amount}"
+    },
+    "empty": {
+      "title": "Nu există încă operațiuni",
+      "hint": "Înregistrați primul venit sau prima cheltuială. Va apărea imediat aici.",
+      "filtered": "Nu s-a găsit nimic"
+    },
+    "showMore": "Afișează mai multe ({count})",
+    "panel": {
+      "details": "Operațiune",
+      "edit": "Modifică operațiunea",
+      "repeat": "Repetă operațiunea",
+      "transfer": "Transfer între conturi"
+    },
+    "context": "Spațiu demonstrativ · {name}",
+    "amount": "Cât?",
+    "amountPlaceholder": "0,00",
+    "description": {
+      "income": "Pentru ce ați primit banii?",
+      "expense": "Pe ce ați cheltuit?"
+    },
+    "placeholder": {
+      "income": "De exemplu, plata pentru site",
+      "expense": "De exemplu, chiria biroului"
+    },
+    "defaultName": {
+      "income": "Venit",
+      "expense": "Cheltuială"
+    },
+    "category": "Categorie",
+    "optional": "opțional",
+    "allCategories": "Toate categoriile",
+    "date": "Când?",
+    "today": "Astăzi",
+    "yesterday": "Ieri",
+    "otherDate": "Altă dată",
+    "account": {
+      "income": "Unde au intrat banii?",
+      "expense": "De unde ați plătit?"
+    },
+    "more": "Adaugă detalii",
+    "invoice": {
+      "income": "Plata facturii emise",
+      "expense": "Plata facturii furnizorului"
+    },
+    "noInvoice": "Fără legătură cu o factură",
+    "party": {
+      "income": "De la cine?",
+      "expense": "Cui?"
+    },
+    "notSpecified": "Nespecificat",
+    "comment": "Comentariu",
+    "submit": {
+      "income": "Înregistrează venitul",
+      "expense": "Înregistrează cheltuiala",
+      "pending": "Trimite spre confirmare"
+    },
+    "saveChanges": "Salvează modificările",
+    "saving": "Se salvează…",
+    "back": "Înapoi",
+    "noAccount": "Adăugați mai întâi un cont sau o casierie în această monedă.",
+    "addAccount": "Adaugă un cont sau o casierie",
+    "errors": {
+      "amount": "Introduceți o sumă mai mare decât zero, de exemplu 1250,50.",
+      "date": "Alegeți data de astăzi sau o dată trecută."
+    },
+    "saved": {
+      "income": "Venit înregistrat",
+      "expense": "Cheltuială înregistrată",
+      "pending": "Trimis spre confirmare",
+      "balance": "{account}: acum {amount}"
+    },
+    "done": "Gata",
+    "another": {
+      "income": "Încă un venit",
+      "expense": "Încă o cheltuială"
+    },
+    "view": "Deschide înregistrarea",
+    "accountLabel": "Cont",
+    "accounts": "Conturi",
+    "document": "Document",
+    "confirm": "Confirmă",
+    "edit": "Modifică",
+    "repeat": "Repetă",
+    "cancelEntry": "Anulează înregistrarea",
+    "cancelTitle": "Anulați această înregistrare?",
+    "cancelHint": "Suma nu va mai fi inclusă în sold. Înregistrarea rămâne în listă cu mențiunea „Anulată”.",
+    "keep": "Nu anula",
+    "unconfirmedHint": "Această sumă nu este încă inclusă în sold.",
+    "status": {
+      "unconfirmed": "Neconfirmată",
+      "cancelled": "Anulată"
+    },
+    "leave": {
+      "question": "Închideți fără a salva? Datele introduse se vor pierde.",
+      "stay": "Continuă",
+      "close": "Închide"
+    },
+    "receipt": {
+      "income": "Document",
+      "expense": "Bon"
+    },
+    "storingReceipt": "Se salvează bonul…",
+    "draft": {
+      "restored": "Am restabilit înregistrarea neterminată.",
+      "restart": "Începe din nou"
+    }
+  },
+  "LiteDocuments": {
+    "title": "Documente",
+    "demo": "Date demo, nu bani reali",
+    "local": "Fișierele se păstrează doar în acest browser. Textul nu este recunoscut, introduceți suma manual.",
+    "registration": "Înregistrare și monedă",
+    "add": "Adaugă un bon sau document",
+    "photo": "Fotografiază",
+    "file": "Alege un fișier",
+    "storing": "Se salvează fișierul…",
+    "hint": "Foto, PDF sau document de până la 25 MB. Fișierul se salvează imediat în „Documente”, chiar dacă închideți formularul.",
+    "retry": "Încearcă din nou",
+    "detach": "Detașează",
+    "alreadyUsed": "Acest fișier este deja atașat la „{name}”, {amount}, {date}. Verificați să nu înregistrați cheltuiala de două ori.",
+    "reused": "Fișierul era deja încărcat, l-am atașat.",
+    "fromDocuments": "Alege dintre cele încărcate",
+    "choose": "Document",
+    "notSelected": "Neselectat",
+    "search": "Caută un document",
+    "show": "Afișează",
+    "views": {
+      "all": "Toate",
+      "unlinked": "Fără înregistrare"
+    },
+    "linked": "Înregistrat",
+    "notLinked": "Fără înregistrare",
+    "empty": {
+      "title": "Nu există încă documente",
+      "hint": "Fotografiați un bon sau alegeți un fișier.",
+      "filtered": "Nu s-a găsit nimic"
+    },
+    "showMore": "Afișează mai multe ({count})",
+    "panel": {
+      "add": "Bon sau document nou",
+      "view": "Document",
+      "record": "Cheltuială după document"
+    },
+    "context": "Spațiu demonstrativ · {name}",
+    "saved": "Fișier salvat",
+    "existing": "Fișierul există deja",
+    "recordExpense": "Înregistrează cheltuiala",
+    "done": "Gata",
+    "denied": "Nu aveți dreptul de a încărca documente.",
+    "allDetails": "Toate detaliile documentului",
+    "invoice": "Factura {number}"
+  },
+  "LiteInvoices": {
+    "title": "Facturi",
+    "demo": "Date demo, nu bani reali",
+    "registration": "Înregistrare și monedă",
+    "direction": "Cine plătește",
+    "side": {
+      "toPay": "De plătit",
+      "toReceive": "De încasat"
+    },
+    "add": {
+      "toPay": "Factură de la furnizor",
+      "toReceive": "Factură către client"
+    },
+    "open": {
+      "toPay": "De achitat",
+      "toReceive": "Așteptăm plata"
+    },
+    "empty": {
+      "toPay": "Nu există facturi neachitate.",
+      "toReceive": "Clienții nu au facturi neachitate."
+    },
+    "party": {
+      "toPay": "Cine a emis factura?",
+      "toReceive": "Cui emiteți factura?"
+    },
+    "amount": "Suma",
+    "subject": "Pentru ce?",
+    "due": "De achitat până la",
+    "terms": {
+      "today": "Astăzi",
+      "week": "Peste o săptămână",
+      "twoWeeks": "Peste 2 săptămâni",
+      "other": "Altă dată"
+    },
+    "document": "Factură sau bon",
+    "number": "Numărul facturii",
+    "date": "Data facturii",
+    "defaultItem": {
+      "toPay": "Factura furnizorului",
+      "toReceive": "Servicii"
+    },
+    "save": "Salvează factura",
+    "saveDraft": "Salvează ciorna",
+    "errors": {
+      "name": "Indicați de la cine sau cui este factura.",
+      "due": "Scadența nu poate fi înainte de data facturii."
+    },
+    "dueBy": "Scadent la {date}",
+    "overdue": "Întârziere: {days, plural, one {# zi} few {# zile} other {# de zile}}",
+    "partial": "Achitată parțial",
+    "drafts": "Ciorne ({count})",
+    "paid": "Achitate ({count})",
+    "onlyParty": "Doar facturile: {name}",
+    "showAll": "Afișează toate",
+    "panel": {
+      "new": "Factură nouă",
+      "view": "Factură",
+      "pay": "Plata facturii",
+      "edit": "Modifică factura",
+      "refund": "Rambursare"
+    },
+    "context": "Spațiu demonstrativ · {name}",
+    "pay": "Înregistrează plata",
+    "receive": "Înregistrează încasarea",
+    "payment": "Plată {amount} din {date}",
+    "taxNotice": "Doar facturile furnizorilor. Impozitele nu sunt incluse."
+  },
+  "LiteAccounts": {
+    "title": "Conturi și casierie",
+    "demo": "Date demo, nu bani reali",
+    "registration": "Înregistrare și monedă",
+    "add": "Adaugă un cont sau o casierie",
+    "total": "Total bani",
+    "empty": "Nu există încă conturi",
+    "emptyHint": "Adăugați un cont bancar sau o casierie.",
+    "archived": "Arhivate ({count})",
+    "name": "Denumire",
+    "namePlaceholder": "De exemplu, cont curent",
+    "type": "Ce este?",
+    "currentAmount": "Cât este acum?",
+    "openingAmount": "Sold inițial",
+    "amountHint": "Se poate lăsa gol, atunci este zero.",
+    "lastDigits": "Ultimele 4 cifre ale numărului",
+    "save": "Salvează contul",
+    "operations": "Operațiunile contului",
+    "errors": {
+      "name": "Denumiți contul.",
+      "amount": "Introduceți o sumă, de exemplu 1250,50.",
+      "number": "Introduceți doar ultimele 4 cifre."
+    },
+    "panel": {
+      "new": "Cont sau casierie nouă",
+      "view": "Cont",
+      "edit": "Modifică contul"
+    },
+    "context": "Spațiu demonstrativ · {name}"
+  },
+  "LiteParties": {
+    "title": "Contrapărți",
+    "demo": "Date demo, nu bani reali",
+    "registration": "Înregistrare și monedă",
+    "add": "Adaugă o contraparte",
+    "search": "Caută după nume sau telefon",
+    "empty": "Nu există încă contrapărți",
+    "emptyHint": "Adăugați un client sau un furnizor.",
+    "emptySearch": "Nu s-a găsit nimeni",
+    "showMore": "Afișează mai multe ({count})",
+    "owesUs": "Vă datorează {amount}",
+    "weOwe": "Datorați {amount}",
+    "owesUsLabel": "Vă datorează",
+    "weOweLabel": "Datorați",
+    "name": "Nume sau denumire",
+    "role": "Cine este?",
+    "save": "Salvează",
+    "errors": {
+      "name": "Indicați numele sau denumirea.",
+      "email": "Verificați adresa de e-mail."
+    },
+    "panel": {
+      "new": "Contraparte nouă",
+      "view": "Contraparte",
+      "edit": "Modifică",
+      "invoice": "Factură nouă"
+    },
+    "context": "Spațiu demonstrativ · {name}",
+    "addInvoice": "Emite o factură",
+    "addBill": "Înregistrează factura furnizorului",
+    "allDetails": "Toate detaliile"
+  },
+  "LiteCalendar": {
+    "title": "Calendar",
+    "demo": "Date demo, nu bani reali",
+    "registration": "Înregistrare și monedă",
+    "taxNotice": "Aici sunt doar termenele din facturile, sarcinile și mementourile dumneavoastră. Termenele fiscale nu sunt încă calculate.",
+    "add": "Adaugă o factură cu termen",
+    "overdue": "Întârziate",
+    "previous": "Luna anterioară",
+    "next": "Luna următoare",
+    "today": "La ziua de azi",
+    "wholeMonth": "Toată luna",
+    "empty": "Nu există termene",
+    "late": "Întârziat",
+    "day": "{date}: evenimente {count}",
+    "types": {
+      "pay": "De plătit",
+      "receive": "De încasat",
+      "task": "Sarcină",
+      "reminder": "Memento"
+    },
+    "context": "Spațiu demonstrativ · {name}"
+  },
+  "ServerApp": {
+    "brand": "finMD",
+    "serverData": "Date pe server",
+    "notice": "Server local de test. Nu introduceți date financiare reale.",
+    "title": "Cabinet de lucru",
+    "account": "Cont",
+    "mode": "Modul interfeței",
+    "modeFailed": "Modul nu a putut fi salvat.",
+    "signOut": "Ieșire",
+    "signIn": "Autentificați-vă din nou",
+    "loading": "Se încarcă…",
+    "retry": "Încearcă din nou",
+    "company": "Companie",
+    "registration": "Înregistrare și monedă",
+    "noRegistration": "Compania nu are înregistrări disponibile.",
+    "noFinance": "Nu aveți acces la finanțele acestei înregistrări.",
+    "navigation": "Secțiunile cabinetului",
+    "nav": {
+      "home": "Acasă",
+      "operations": "Operațiuni",
+      "accounts": "Conturi și casierie",
+      "counterparties": "Contrapărți",
+      "categories": "Categorii"
+    },
+    "add": {
+      "income": "Înregistrează un venit",
+      "expense": "Înregistrează o cheltuială",
+      "accounts": "Adaugă un cont sau o casierie",
+      "counterparties": "Adaugă o contraparte",
+      "categories": "Adaugă o categorie"
+    },
+    "home": {
+      "money": "Bani în conturi",
+      "noAccount": "Adăugați un cont sau o casierie pentru a înregistra venituri și cheltuieli.",
+      "month": "Luna aceasta",
+      "income": "Au intrat",
+      "expenses": "Au ieșit",
+      "previous": "Luna trecută: {amount}",
+      "recent": "Operațiuni recente",
+      "all": "Toate operațiunile",
+      "unconfirmed": "{count, plural, one {O operațiune de confirmat} few {# operațiuni de confirmat} other {# de operațiuni de confirmat}}"
+    },
+    "types": {
+      "income": "Venit",
+      "expense": "Cheltuială"
+    },
+    "fields": {
+      "date": "Data",
+      "number": "Număr",
+      "type": "Tip",
+      "description": "Descriere",
+      "account": "Cont",
+      "category": "Categorie",
+      "counterparty": "Contraparte",
+      "amount": "Suma",
+      "status": "Stare",
+      "comment": "Comentariu",
+      "name": "Denumire",
+      "partyName": "Nume sau denumire",
+      "opening": "Sold inițial",
+      "openingDate": "Data soldului",
+      "balance": "Sold"
+    },
+    "status": {
+      "posted": "Confirmată",
+      "pending": "Așteaptă confirmare",
+      "cancelled": "Anulată",
+      "reversed": "Stornată",
+      "reversal": "Storno"
+    },
+    "actions": {
+      "confirm": "Confirmă",
+      "cancel": "Anulează înregistrarea",
+      "cancelHint": "O înregistrare neconfirmată nu afectează soldul.",
+      "keep": "Nu anula",
+      "reverse": "Anulează operațiunea confirmată",
+      "reverseHint": "Înregistrarea rămâne în istoric. Apare o înregistrare inversă (storno) cu data de azi, iar soldul revine.",
+      "reason": "Motiv",
+      "reverseConfirm": "Efectuează storno",
+      "save": "Salvează"
+    },
+    "empty": {
+      "operations": "Nu există încă operațiuni",
+      "operationsHint": "Înregistrați primul venit sau prima cheltuială.",
+      "accounts": "Nu există încă conturi",
+      "counterparties": "Nu există încă contrapărți",
+      "categories": "Nu există încă categorii"
+    },
+    "entry": {
+      "noAccount": "Această înregistrare nu are cont sau casierie.",
+      "addAccount": "Adaugă un cont sau o casierie",
+      "beforeOpening": "Contul este ținut din {date}, o înregistrare mai veche nu va fi salvată. Data poate fi schimbată în secțiunea „Conturi” cât timp contul nu are operațiuni."
+    },
+    "onboarding": {
+      "title": "Creați compania dumneavoastră",
+      "hint": "Veți fi proprietarul. Conturile și categoriile se pot modifica ulterior.",
+      "name": "Denumirea companiei",
+      "nameError": "Introduceți denumirea.",
+      "where": "Unde activați?",
+      "whereError": "Alegeți cel puțin o înregistrare.",
+      "create": "Creează compania",
+      "signInAgain": "Pentru a crea compania, autentificați-vă din nou: este o verificare de securitate."
+    },
+    "errors": {
+      "denied": "Nu aveți acces sau înregistrarea nu există.",
+      "conflict": "Datele s-au schimbat. Reîncărcați pagina și verificați.",
+      "duplicate": "O astfel de înregistrare există deja.",
+      "opening": "Data nu corespunde: înainte de soldul inițial sau în afara înregistrării.",
+      "currency": "Moneda nu corespunde înregistrării.",
+      "locked": "Acțiunea nu este posibilă: înregistrarea este folosită sau starea s-a schimbat.",
+      "future": "Data nu poate fi în viitor.",
+      "invalid": "Verificați datele introduse.",
+      "limited": "Prea multe încercări. Reveniți mai târziu.",
+      "network": "Nu există legătură cu serverul. Nimic nu este substituit, încercați din nou.",
+      "unavailable": "Serverul nu este disponibil. Reveniți mai târziu.",
+      "email": "Verificați adresa de e-mail."
+    },
+    "none": "Nespecificat",
+    "more": "Afișează mai multe",
+    "archived": "Arhivate ({count})",
+    "archivedHint": "Înregistrarea arhivată poate fi doar consultată.",
+    "pendingHint": "Această sumă nu este încă inclusă în sold.",
+    "open": "Deschide cabinetul de lucru",
+    "openingHint": "Operațiunile pot fi înregistrate începând cu această dată. Indicați soldul de la începutul acelei zile.",
+    "archiveHeld": {
+      "warning": "Pe cont sunt {amount}. După arhivare suma dispare din soldul total, iar contul nu poate fi încă restaurat din arhivă.",
+      "confirm": "Arhivează oricum",
+      "keep": "Păstrează contul"
+    },
+    "modeHint": {
+      "Lite": "Lite: vedere simplă cu liste scurte. Pro arată aceleași date în tabele.",
+      "Pro": "Pro: aceleași date în tabele detaliate. Documentele, facturile și rapoartele nu sunt încă disponibile în acest cabinet."
+    },
+    "sample": {
+      "title": "Vedeți cu date de test",
+      "hint": "Adaugă în această înregistrare două conturi, categorii, contrapărți și operațiuni în {currency} din ultimele luni. Totul este marcat cu „DEMO” și se salvează pe server ca înregistrări obișnuite: nu pot fi șterse dintr-un singur clic.",
+      "fill": "Completează cu date demo",
+      "resume": "Finalizează datele demo",
+      "running": "Se completează…",
+      "note": "Date de test",
+      "accounts": {
+        "bank": "DEMO · Cont curent",
+        "cash": "DEMO · Casă"
+      },
+      "categories": {
+        "sales": "DEMO · Vânzări",
+        "services": "DEMO · Servicii",
+        "rent": "DEMO · Chirie",
+        "goods": "DEMO · Achiziții de mărfuri",
+        "transport": "DEMO · Transport"
+      },
+      "parties": {
+        "buyer": "DEMO · Cumpărător",
+        "client": "DEMO · Client",
+        "landlord": "DEMO · Locator",
+        "supplier": "DEMO · Furnizor",
+        "carrier": "DEMO · Transportator"
+      },
+      "entries": {
+        "sales": "DEMO: vânzare de mărfuri, {period}",
+        "services": "DEMO: plata serviciilor, {period}",
+        "rent": "DEMO: chiria spațiului, {period}",
+        "goods": "DEMO: achiziție de mărfuri, {period}",
+        "transport": "DEMO: livrare, {period}",
+        "pending": "DEMO: plată așteptată, {period}"
+      }
+    }
+  },
+  "AccountShell": {
+    "proNotice": "Sunteți autentificat ca {name}. Pro arată deocamdată date demonstrative, nu ale dumneavoastră: partea de server pentru Pro nu este conectată.",
+    "openLite": "Deschide Lite cu datele mele",
+    "signIn": "Autentificare cu un cont real",
+    "soon": "mai târziu",
+    "unavailableTitle": "Indisponibil deocamdată pentru contul dumneavoastră",
+    "unavailable": "Partea de server a acestei secțiuni nu este încă realizată. Datele demonstrative nu se afișează aici, ca să nu se amestece cu ale dumneavoastră. Puteți vedea un exemplu în Pro.",
+    "openPro": "Treci la Pro (date demonstrative)",
+    "settings": "Numele, limba, modul și parola contului real.",
+    "openSettings": "Deschide setările contului",
+    "companies": "Companiile dumneavoastră de pe server"
   }
 }

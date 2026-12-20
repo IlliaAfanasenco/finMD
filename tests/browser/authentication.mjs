@@ -67,7 +67,8 @@ async function signIn(p, pwd) {
   await field(p, 'email').fill(email);
   await field(p, 'password').fill(pwd);
   await submit(p, 'sign-in');
-  await p.waitForURL(account);
+  await p.waitForURL(base + '/' + locale + '/dashboard');
+  await p.goto(account);
   await p.getByText(email, { exact: true }).waitFor();
 }
 let stage = 'http boundaries';

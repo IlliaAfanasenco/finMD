@@ -19,6 +19,12 @@ import { FormField } from '@/components/forms/Fields';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Overlays';
 import { Link } from '@/i18n/navigation';
+import { LiteReceiptEntry } from '@/features/lite-documents/components/LiteReceiptEntry';
+import { LiteInvoiceForm } from '@/features/lite-invoices/components/LiteInvoiceForm';
+import { clearDraft } from '@/features/lite-operations/draft';
+import { useDisplayMode } from '@/features/experience/display-mode';
+import { LeaveNotice, useLeaveGuard } from '@/features/lite-operations/components/LeaveNotice';
+import { LiteOperationEntry } from '@/features/lite-operations/components/LiteOperationEntry';
 import { validateQuickAction } from '../quick-action.service';
 
 type Validation = ReturnType<typeof validateQuickAction>;
@@ -27,14 +33,22 @@ export function QuickActions({
   trigger,
   initialKind,
   includeReport = false,
+  registrationId,
 }: {
   trigger: ReactElement;
   initialKind?: RecordKind;
   includeReport?: boolean;
+  registrationId?: string;
 }) {
   const t = useTranslations('QuickActions');
   const shell = useTranslations('Shell');
   const finance = useFinance();
+  const lite = useDisplayMode() === 'Lite';
+  const guard = useLeaveGuard();
+  // Lite says “issue an invoice”: the word for a bill is also the word for a bank account.
+  const liteHome = useTranslations('LiteHome');
+  const kindLabel = (value: RecordKind) =>
+    lite && value === 'invoice' ? liteHome('invoice') : t(value);
   const { company } = finance;
   const allowedKinds = recordKinds.filter((kind) =>
     finance.canInCompany(
@@ -54,7 +68,12 @@ export function QuickActions({
   const errorFor = (field: Validation['field']) =>
     result?.error && result.field === field ? t(result.error) : undefined;
 
+  function close() {
+    setOpen(false);
+    reset();
+  }
   function reset() {
+    guard.reset();
     setKind(undefined);
     setFinancialRecord(undefined);
     setResult(undefined);
@@ -92,15 +111,26 @@ export function QuickActions({
       responsive
       open={open}
       onOpenChange={(value) => {
-        setOpen(value);
-        if (value) setKind(initialKind);
-        else reset();
+        if (value) {
+          setOpen(true);
+          setKind(initialKind);
+        } else if (guard.mayClose()) close();
       }}
       trigger={trigger}
-      title={kind ? t(kind) : t('title')}
+      title={kind ? kindLabel(kind) : t('title')}
       description={t('context', { name: company.name })}
       closeLabel={shell('close')}
     >
+      {guard.asking && (
+        <LeaveNotice
+          onStay={guard.stay}
+          onLeave={() => {
+            if (kind === 'income' || kind === 'expense')
+              clearDraft({ userId: finance.access.userId, companyId: company.id, kind });
+            close();
+          }}
+        />
+      )}
       {financialRecord || result?.record ? (
         <div className="grid gap-3">
           <p role="status">{t('saved')}</p>
@@ -125,19 +155,51 @@ export function QuickActions({
             {t('another')}
           </Button>
         </div>
+      ) : lite && (kind === 'income' || kind === 'expense') ? (
+        <LiteOperationEntry
+          key={company.id + kind}
+          session={finance}
+          kind={kind}
+          registrationId={registrationId}
+          onDirty={guard.setDirty}
+          onBack={initialKind ? undefined : reset}
+          onDone={close}
+        />
       ) : kind === 'income' || kind === 'expense' ? (
         <TransactionForm
           key={company.id + kind}
           session={finance}
           intent={kind}
           fixedType
+          defaultRegistrationId={registrationId}
           onBack={reset}
           onSaved={(id) => setFinancialRecord({ id, href: recordRoutes[kind] })}
+        />
+      ) : lite && kind === 'invoice' ? (
+        <LiteInvoiceForm
+          key={company.id}
+          session={finance}
+          registrationId={registrationId}
+          onDirty={guard.setDirty}
+          onBack={initialKind ? undefined : reset}
+          onSaved={(invoice) => {
+            guard.reset();
+            setFinancialRecord({ id: invoice.id, href: '/invoices' });
+          }}
+        />
+      ) : lite && kind === 'document' ? (
+        <LiteReceiptEntry
+          key={company.id}
+          session={finance}
+          registrationId={registrationId}
+          onDirty={guard.setDirty}
+          onDone={close}
         />
       ) : kind === 'invoice' ? (
         <InvoiceForm
           key={company.id}
           session={finance}
+          defaultRegistrationId={registrationId}
           onBack={reset}
           onSaved={(id) => setFinancialRecord({ id, href: '/invoices' })}
         />
@@ -183,7 +245,7 @@ export function QuickActions({
                 className="w-full justify-between px-2 text-left"
                 onClick={() => setKind(item)}
               >
-                {t(item)}
+                {kindLabel(item)}
                 <ArrowRight aria-hidden="true" />
               </Button>
             </li>

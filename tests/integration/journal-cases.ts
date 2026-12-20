@@ -1,0 +1,331 @@
+import { randomUUID } from 'node:crypto';
+import { NextRequest } from 'next/server';
+import { describe, it, expect } from 'vitest';
+import type { PrismaClient } from '../../prisma/generated/client';
+import { createFinanceUnit } from '@/server/database/finance-unit';
+import { createFinanceCommandService } from '@/server/finance/service';
+import { journalRequest } from '@/server/finance/journal-http';
+import {
+  createJournalCommandService,
+  createJournalQueryService,
+} from '@/server/finance/journal-service';
+import type { Entry, JournalPage, Lookups, Overview } from '@/server/finance/journal-contracts';
+import { accessFixture } from './access-fixture';
+
+const now = () => new Date('2026-12-20T10:00:00Z');
+
+export function journalCases(db: PrismaClient) {
+  const directory = createFinanceCommandService(createFinanceUnit(db));
+  const write = createJournalCommandService(db, now);
+  const query = createJournalQueryService(db, randomUUID(), now);
+  const { fixture } = accessFixture(db);
+
+  async function setup() {
+    const f = await fixture();
+    const secret = f.owner.secret;
+    const registration = async (jurisdiction: 'PMR' | 'MOLDOVA') => {
+      const { id } = await f.registration(jurisdiction);
+      return { companyId: f.companyId, registrationId: id, jurisdiction };
+    };
+    const pmr = await registration('PMR');
+    const md = await registration('MOLDOVA');
+    type Scope = typeof pmr;
+    async function add(scope: Scope, resource: string, data: object) {
+      const command = { ...scope, resource, action: 'create', key: randomUUID(), data };
+      return (await directory(secret, command)).id;
+    }
+    const account = (scope: Scope, openingAmount = '100.00') =>
+      add(scope, 'accounts', {
+        name: 'Bank ' + randomUUID(),
+        type: 'bank',
+        currency: scope.jurisdiction === 'PMR' ? 'PRB' : 'MDL',
+        bank: '',
+        maskedNumber: '',
+        note: '',
+        openingDate: '2026-01-01',
+        openingAmount,
+        source: 'manual',
+      });
+    const main = await account(pmr);
+    const lei = await account(md, '50.00');
+    const category = await add(pmr, 'categories', { name: 'Rent', direction: 'expense' });
+    const entry = (fields: object = {}) => ({
+      type: 'expense',
+      accountId: main,
+      date: '2026-12-10',
+      amount: '10.10',
+      description: 'Office',
+      status: 'posted',
+      ...fields,
+    });
+    const create = (scope: Scope, data: object, who = secret, key = randomUUID()) =>
+      write(who, { ...scope, action: 'create', key, data });
+    const act = (
+      scope: Scope,
+      action: string,
+      id: string,
+      expectedVersion: number,
+      extra: object = {},
+      who = secret,
+    ) => write(who, { ...scope, action, id, expectedVersion, key: randomUUID(), ...extra });
+    const read = <T>(scope: Scope, view: string, extra: object = {}, who = secret) =>
+      query(who, { ...scope, view, ...extra }) as Promise<T>;
+    const overview = (scope: Scope = pmr) => read<Overview>(scope, 'overview');
+    return { f, secret, pmr, md, main, lei, category, entry, create, act, read, overview, account };
+  }
+
+  describe('Finance journal', () => {
+    it('saves exact amounts once and derives balances and turnover per registration', async () => {
+      const t = await setup();
+      const key = randomUUID();
+      const data = t.entry({ categoryId: t.category, amount: '10.10' });
+      const first = await t.create(t.pmr, data, t.secret, key);
+      expect(await t.create(t.pmr, data, t.secret, key)).toEqual(first);
+      await expect(
+        t.create(t.pmr, { ...data, amount: '10.11' }, t.secret, key),
+      ).rejects.toMatchObject({ status: 409 });
+      await t.create(t.pmr, t.entry({ type: 'income', amount: '0.20', date: '2026-12-20' }));
+      await t.create(t.pmr, t.entry({ amount: '1.00', date: '2026-11-30' }));
+      await t.create(t.md, t.entry({ accountId: t.lei, amount: '5.55' }));
+      const rub = await t.overview();
+      expect([rub.currency, rub.total, rub.today]).toEqual(['PRB', '89.10', '2026-12-20']);
+      expect(rub.month).toEqual({ income: '0.20', expenses: '10.10' });
+      expect(rub.previous).toEqual({ income: '0.00', expenses: '1.00' });
+      const lei = await t.overview(t.md);
+      expect([lei.currency, lei.total]).toEqual(['MDL', '44.45']);
+      const page = await t.read<JournalPage>(t.pmr, 'journal', { limit: '2' });
+      expect(page.items.map((row) => row.amount)).toEqual(['0.20', '10.10']);
+      expect(page.items[1]).toMatchObject({ categoryName: 'Rent', status: 'posted', version: 2 });
+      const rest = await t.read<JournalPage>(t.pmr, 'journal', {
+        limit: '2',
+        cursor: page.nextCursor,
+      });
+      expect(rest.items.map((row) => row.amount)).toEqual(['1.00']);
+      expect(rest.nextCursor).toBeNull();
+      // A cursor is bound to its registration.
+      await expect(t.read(t.md, 'journal', { cursor: page.nextCursor })).rejects.toMatchObject({
+        status: 400,
+      });
+      expect(await db.transactionEntry.count({ where: { companyId: t.f.companyId } })).toBe(4);
+    });
+
+    it('keeps jurisdictions and references inside one registration', async () => {
+      const t = await setup();
+      await expect(t.create(t.md, t.entry())).rejects.toMatchObject({ status: 404 });
+      await expect(t.create(t.pmr, t.entry({ accountId: t.lei }))).rejects.toMatchObject({
+        status: 404,
+      });
+      await expect(
+        t.create(t.md, t.entry({ accountId: t.lei, categoryId: t.category })),
+      ).rejects.toMatchObject({ status: 404 });
+      await expect(
+        t.create({ ...t.pmr, jurisdiction: 'MOLDOVA' }, t.entry()),
+      ).rejects.toMatchObject({ status: 404 });
+      await expect(
+        t.create(t.pmr, t.entry({ type: 'income', categoryId: t.category })),
+      ).rejects.toMatchObject({ status: 422, code: 'locked' });
+      const created = await t.create(t.pmr, t.entry());
+      await expect(t.read(t.md, 'entry', { id: created.id })).rejects.toMatchObject({
+        status: 404,
+      });
+      for (const data of [
+        t.entry({ amount: '0' }),
+        t.entry({ amount: '-1' }),
+        t.entry({ amount: '1.001' }),
+        t.entry({ amount: 1 }),
+        t.entry({ description: ' ' }),
+        t.entry({ date: '2026-02-30' }),
+      ])
+        await expect(t.create(t.pmr, data)).rejects.toMatchObject({ status: 400 });
+      await expect(t.create(t.pmr, t.entry({ date: '2026-12-21' }))).rejects.toMatchObject({
+        code: 'future',
+      });
+      await expect(t.create(t.pmr, t.entry({ date: '2025-12-31' }))).rejects.toMatchObject({
+        code: 'opening',
+      });
+    });
+
+    it('confirms, cancels and reverses without ever rewriting a posted entry', async () => {
+      const t = await setup();
+      const waiting = await t.create(t.pmr, t.entry({ status: 'pending', amount: '7.00' }));
+      expect(await t.overview()).toMatchObject({ total: '100.00', unconfirmed: 1 });
+      await expect(t.act(t.pmr, 'confirm', waiting.id, 9)).rejects.toMatchObject({ status: 409 });
+      const confirmed = await t.act(t.pmr, 'confirm', waiting.id, waiting.version);
+      expect(await t.overview()).toMatchObject({ total: '93.00', unconfirmed: 0 });
+      await expect(t.act(t.pmr, 'cancel', waiting.id, confirmed.version)).rejects.toMatchObject({
+        code: 'locked',
+      });
+      const dropped = await t.create(t.pmr, t.entry({ status: 'pending' }));
+      await t.act(t.pmr, 'cancel', dropped.id, dropped.version);
+      expect(await t.overview()).toMatchObject({ total: '93.00', unconfirmed: 0 });
+
+      const reason = { data: { date: '2026-12-20', reason: 'Wrong amount' } };
+      const reversal = await t.act(t.pmr, 'reverse', waiting.id, confirmed.version, reason);
+      expect(await t.overview()).toMatchObject({
+        total: '100.00',
+        month: { income: '0.00', expenses: '0.00' },
+      });
+      expect(await t.read<Entry>(t.pmr, 'entry', { id: waiting.id })).toMatchObject({
+        status: 'posted',
+        reversed: true,
+        amount: '7.00',
+      });
+      expect(await t.read<Entry>(t.pmr, 'entry', { id: reversal.id })).toMatchObject({
+        isReversal: true,
+        direction: 'income',
+        type: 'expense',
+      });
+      await expect(
+        t.act(t.pmr, 'reverse', waiting.id, confirmed.version, reason),
+      ).rejects.toMatchObject({ code: 'locked' });
+      await expect(
+        t.act(t.pmr, 'reverse', reversal.id, reversal.version, reason),
+      ).rejects.toMatchObject({ code: 'locked' });
+
+      const companyId = t.f.companyId;
+      await expect(
+        db.financialTransaction.updateMany({
+          where: { companyId },
+          data: { description: 'rewritten' },
+        }),
+      ).rejects.toThrow();
+      await expect(db.transactionEntry.deleteMany({ where: { companyId } })).rejects.toThrow();
+      await expect(
+        db.transactionEntry.updateMany({ where: { companyId }, data: { amount: '1.00' } }),
+      ).rejects.toThrow();
+    });
+
+    it('lets only one of two concurrent reversals succeed', async () => {
+      const t = await setup();
+      const created = await t.create(t.pmr, t.entry());
+      const reverse = () =>
+        t.act(t.pmr, 'reverse', created.id, created.version, {
+          data: { date: '2026-12-20', reason: 'Twice' },
+        });
+      const outcomes = await Promise.allSettled([reverse(), reverse()]);
+      expect(outcomes.filter((item) => item.status === 'fulfilled')).toHaveLength(1);
+      expect((await t.overview()).total).toBe('100.00');
+    });
+
+    it('freezes an opening balance and category direction once money uses them', async () => {
+      const t = await setup();
+      await t.create(t.pmr, t.entry({ categoryId: t.category }));
+      const scope = { ...t.pmr, resource: 'accounts' };
+      const card = (await db.financialAccount.findFirstOrThrow({
+        where: { companyId: t.f.companyId, id: t.main },
+      })) as { name: string };
+      const change = (openingAmount: string, name: string) =>
+        directory(t.secret, {
+          ...scope,
+          action: 'update',
+          id: t.main,
+          expectedVersion: 1,
+          key: randomUUID(),
+          data: {
+            name,
+            type: 'bank',
+            currency: 'PRB',
+            bank: '',
+            maskedNumber: '',
+            note: '',
+            openingDate: '2026-01-01',
+            openingAmount,
+            source: 'manual',
+          },
+        });
+      await expect(change('999.00', card.name)).rejects.toMatchObject({ code: 'locked' });
+      await change('100.00', 'Renamed');
+      await expect(
+        directory(t.secret, {
+          ...t.pmr,
+          resource: 'categories',
+          action: 'update',
+          id: t.category,
+          expectedVersion: 1,
+          key: randomUUID(),
+          data: { name: 'Rent', direction: 'income' },
+        }),
+      ).rejects.toMatchObject({ code: 'locked' });
+      await expect(
+        db.openingBalance.updateMany({
+          where: { companyId: t.f.companyId, accountId: t.main },
+          data: { amount: '1.00' },
+        }),
+      ).rejects.toThrow();
+    });
+
+    it('applies permissions, revocation and foreign companies to reads and writes', async () => {
+      const t = await setup();
+      const outsider = await setup();
+      const created = await t.create(t.pmr, t.entry());
+      await expect(t.read(t.pmr, 'overview', {}, outsider.secret)).rejects.toMatchObject({
+        status: 404,
+      });
+      await expect(t.create(t.pmr, t.entry(), outsider.secret)).rejects.toMatchObject({
+        status: 404,
+      });
+      await expect(outsider.read(outsider.pmr, 'entry', { id: created.id })).rejects.toMatchObject({
+        status: 404,
+      });
+
+      // An external accountant may record entries but not confirm or reverse them.
+      const helper = await t.f.join();
+      await t.f.issue({
+        operation: 'assignment.set',
+        membershipId: helper.membershipId,
+        roleId: await t.f.role(['finance.read', 'finance.create', 'finance.update']),
+        registrationId: t.pmr.registrationId,
+        expiresAt: null,
+      });
+      await expect(t.create(t.pmr, t.entry(), helper.secret)).rejects.toMatchObject({
+        status: 403,
+      });
+      const pending = await t.create(t.pmr, t.entry({ status: 'pending' }), helper.secret);
+      await expect(
+        t.act(t.pmr, 'confirm', pending.id, pending.version, {}, helper.secret),
+      ).rejects.toMatchObject({ status: 403 });
+      await expect(t.read(t.md, 'overview', {}, helper.secret)).rejects.toMatchObject({
+        status: 404,
+      });
+      expect((await t.read<Lookups>(t.pmr, 'lookups', {}, helper.secret)).categories).toHaveLength(
+        1,
+      );
+
+      await db.session.updateMany({
+        where: { userId: helper.userId },
+        data: { revokedAt: new Date() },
+      });
+      await expect(t.read(t.pmr, 'overview', {}, helper.secret)).rejects.toMatchObject({
+        status: 401,
+      });
+    });
+
+    it('protects HTTP commands with a session, an exact origin and an idempotency key', async () => {
+      const t = await setup();
+      const origin = 'http://localhost:3000';
+      const config = () => ({ origin, cookie: 'sid', secret: 'x'.repeat(32), mailOrigin: origin });
+      const send = (headers: Record<string, string>, body: object) =>
+        journalRequest(
+          new NextRequest(origin + '/api', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', ...headers },
+            body: JSON.stringify(body),
+          }),
+          t.f.companyId,
+          ['transactions'],
+          config,
+          () => db,
+        );
+      const scope = { registrationId: t.pmr.registrationId, jurisdiction: 'PMR' };
+      const body = { ...scope, data: t.entry({ date: '2026-12-10' }) };
+      const good = { origin, cookie: 'sid=' + t.secret, 'idempotency-key': randomUUID() };
+      expect((await send({ ...good, origin: origin + '0' }, body)).status).toBe(403);
+      expect((await send({ ...good, cookie: 'sid=bad' }, body)).status).toBe(401);
+      expect((await send({ origin, cookie: good.cookie }, body)).status).toBe(400);
+      expect((await send(good, { ...body, companyId: randomUUID() })).status).toBe(400);
+      const ok = await send(good, body);
+      expect(ok.status).toBe(200);
+      expect(ok.headers.get('cache-control')).toContain('no-store');
+    });
+  });
+}

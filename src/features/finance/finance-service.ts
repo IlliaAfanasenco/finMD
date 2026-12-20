@@ -4,6 +4,7 @@ import { invoiceBalance, invoiceTotal, paymentAmount } from '@/domain/finance/ca
 import {
   accountSchema,
   categorySchema,
+  comparablePartyField as comparable,
   invoiceSchema,
   partySchema,
   registrationSchema,
@@ -416,7 +417,6 @@ export function changeFinance(
           ),
         'ownership',
       );
-      const comparable = (value: string) => value.trim().normalize('NFKC').toLowerCase();
       requireValid(
         command.allowDuplicate ||
           !state.parties.some(
