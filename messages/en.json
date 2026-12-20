@@ -1748,7 +1748,8 @@
     "current": "Mode: {mode}",
     "switchTo": "Switch to {mode}",
     "saved": "Mode saved in this browser.",
-    "failed": "The mode could not be saved. The previous mode is still active, please try again."
+    "failed": "The mode could not be saved. The previous mode is still active, please try again.",
+    "accountScope": "The choice is saved in your account on the server. Permissions do not change. Lite shows server data, Pro still shows demo data."
   },
   "LiteHome": {
     "title": "Today's overview",
@@ -2300,5 +2301,17 @@
         "pending": "DEMO: expected payment, {period}"
       }
     }
+  },
+  "AccountShell": {
+    "proNotice": "You are signed in as {name}. Pro still shows demo data, not yours: its server side is not connected.",
+    "openLite": "Open Lite with my data",
+    "signIn": "Sign in with a real account",
+    "soon": "later",
+    "unavailableTitle": "Not available for your account yet",
+    "unavailable": "The server side of this section is not built yet. Demo data is not shown here, so it is never mixed with yours. You can see an example in Pro.",
+    "openPro": "Go to Pro (demo data)",
+    "settings": "Name, language, mode and password of your real account.",
+    "openSettings": "Open account settings",
+    "companies": "Your companies on the server"
   }
 }

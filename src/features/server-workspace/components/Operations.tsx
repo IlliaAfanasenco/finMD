@@ -14,11 +14,14 @@ import { Pending } from './Messages';
 export function Operations({
   context,
   version,
+  type,
   onOpen,
 }: {
   context: Context;
   // Changes after every command, so the list is read again from the server.
   version: number;
+  // The journal API has no type filter, so the loaded pages are narrowed here.
+  type?: Entry['type'];
   onOpen: (id: string) => void;
 }) {
   const t = useTranslations('ServerApp');
@@ -53,11 +56,12 @@ export function Operations({
   }, [read, version]);
 
   if (!pages) return <Pending error={error} retry={() => void read()} />;
+  const rows = type ? pages.items.filter((row) => row.direction === type) : pages.items;
   return (
     <Card className="grid gap-3">
-      {pages.items.length ? (
-        <EntryList rows={pages.items} pro={pro} onOpen={onOpen} />
-      ) : (
+      {rows.length ? (
+        <EntryList rows={rows} pro={pro} onOpen={onOpen} />
+      ) : pages.next ? null : (
         <EmptyState title={t('empty.operations')} description={t('empty.operationsHint')} />
       )}
       {pages.next && (

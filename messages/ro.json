@@ -1748,7 +1748,8 @@
     "current": "Mod: {mode}",
     "switchTo": "Treci la {mode}",
     "saved": "Modul a fost salvat în acest browser.",
-    "failed": "Modul nu a putut fi salvat. Rămâne activ modul anterior, încercați din nou."
+    "failed": "Modul nu a putut fi salvat. Rămâne activ modul anterior, încercați din nou.",
+    "accountScope": "Alegerea se salvează în contul dumneavoastră pe server. Drepturile nu se schimbă. Lite arată datele de pe server, Pro deocamdată date demonstrative."
   },
   "LiteHome": {
     "title": "Situația de astăzi",
@@ -2300,5 +2301,17 @@
         "pending": "DEMO: plată așteptată, {period}"
       }
     }
+  },
+  "AccountShell": {
+    "proNotice": "Sunteți autentificat ca {name}. Pro arată deocamdată date demonstrative, nu ale dumneavoastră: partea de server pentru Pro nu este conectată.",
+    "openLite": "Deschide Lite cu datele mele",
+    "signIn": "Autentificare cu un cont real",
+    "soon": "mai târziu",
+    "unavailableTitle": "Indisponibil deocamdată pentru contul dumneavoastră",
+    "unavailable": "Partea de server a acestei secțiuni nu este încă realizată. Datele demonstrative nu se afișează aici, ca să nu se amestece cu ale dumneavoastră. Puteți vedea un exemplu în Pro.",
+    "openPro": "Treci la Pro (date demonstrative)",
+    "settings": "Numele, limba, modul și parola contului real.",
+    "openSettings": "Deschide setările contului",
+    "companies": "Companiile dumneavoastră de pe server"
   }
 }

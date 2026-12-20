@@ -74,13 +74,25 @@ async function signIn(page, email, password) {
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
   await page.getByRole('button', { name: auth['sign-in'], exact: true }).click();
-  await page.waitForURL(base + '/ru/account');
+  await page.waitForURL(base + '/ru/dashboard');
 }
+const sections = {
+  home: 'dashboard',
+  operations: 'liteOperations',
+  accounts: 'banking',
+  counterparties: 'counterparties',
+  categories: 'financialCategories',
+};
 const nav = (page, name) =>
   page
     .getByRole('navigation', { name: t.navigation })
-    .getByRole('button', { name: t.nav[name], exact: true })
+    .getByRole('link', { name: ru.Navigation[sections[name]], exact: true })
     .click();
+// A new account starts in Pro, which is still the demo. Lite holds the server data.
+async function openLite(page) {
+  await page.getByRole('button', { name: ru.AccountShell.openLite }).click();
+  await page.getByRole('navigation', { name: t.navigation }).first().waitFor();
+}
 const main = async (page) => figures(await page.locator('main').innerText());
 async function shows(page, text) {
   await page.waitForFunction(
@@ -127,8 +139,10 @@ try {
     stage = 'registration';
     await register(page, email, password);
     await signIn(page, email, password);
+    await page.goto(base + '/ru/account');
     await page.getByRole('link', { name: t.open }).click();
-    await page.waitForURL(base + '/ru/app');
+    await page.waitForURL(base + '/ru/dashboard');
+    await openLite(page);
 
     stage = 'onboarding';
     await page.getByRole('heading', { name: t.onboarding.title }).waitFor();
@@ -249,17 +263,32 @@ try {
     await closed(page);
     assert.equal((await read('overview')).total, '1150.65');
 
-    stage = 'pro';
+    stage = 'pro stays demo';
     await page.getByRole('button', { name: 'Pro', exact: true }).click();
-    await page.getByRole('table').waitFor();
-    await shot(page, 'pro-journal');
-    await nav(page, 'home');
-    await shows(page, '1150,65');
-    await shot(page, 'pro-home');
+    await page.getByRole('button', { name: ru.AccountShell.openLite }).waitFor();
+    await page.getByRole('heading', { level: 1 }).waitFor();
+    for (const text of ['Оплата за услуги', 'Тестовая компания'])
+      assert.ok(!(await main(page)).includes(figures(text)), text);
+    await shot(page, 'pro-demo');
+    await openLite(page);
+
+    stage = 'sections without a server';
+    await page
+      .getByRole('navigation', { name: t.navigation })
+      .getByRole('link', { name: new RegExp(ru.Navigation.documents) })
+      .click();
+    await shows(page, ru.AccountShell.unavailable);
+    await shot(page, 'unavailable');
+    await page
+      .getByRole('navigation', { name: t.navigation })
+      .getByRole('link', { name: ru.Navigation.income, exact: true })
+      .click();
+    await shows(page, 'Оплата за услуги');
+    assert.ok(!(await main(page)).includes(figures('Канцтовары')));
 
     stage = 'reversal';
     await nav(page, 'operations');
-    await page.getByRole('button', { name: 'Канцтовары', exact: true }).click();
+    await page.getByRole('button', { name: /Канцтовары/ }).click();
     await dialog(page).getByRole('button', { name: t.actions.reverse }).click();
     await dialog(page).locator('form input').fill('Ошибочная запись');
     await dialog(page).getByRole('button', { name: t.actions.reverseConfirm }).click();
@@ -302,6 +331,7 @@ try {
     const otherEmail = 'qa-' + randomUUID() + '@example.invalid';
     await register(stranger.page, otherEmail, password);
     await signIn(stranger.page, otherEmail, password);
+    await openLite(stranger.page);
     for (const path of [
       `/api/access/companies/${company}/registrations`,
       `/api/companies/${company}/finance/overview?${scope}`,
@@ -326,11 +356,6 @@ try {
     await fill.dblclick();
     await shows(demo, '57838,85');
     await fill.waitFor({ state: 'hidden' });
-    await shows(demo, t.modeHint.Pro);
-    await demo.getByRole('table').first().waitFor();
-    await shot(demo, 'demo-pro-home');
-    await demo.getByRole('button', { name: 'Lite', exact: true }).click();
-    await shows(demo, t.modeHint.Lite);
     assert.equal(await demo.getByRole('table').count(), 0);
     await shot(demo, 'demo-lite-home');
     const demoUrl = new URL(demo.url());
@@ -367,23 +392,29 @@ try {
     await shows(page, '1200,75');
 
     stage = 'responsive and languages';
-    await page.getByRole('button', { name: 'Lite', exact: true }).click();
-    const path = new URL(page.url()).search.replace(/section=[a-z]+/, 'section=home');
+    const path = new URL(page.url()).search;
     await page.setViewportSize({ width: 360, height: 780 });
-    for (const [locale, messages] of Object.entries({ ru, ro, en })) {
-      await page.goto(base + '/' + locale + '/app' + path);
-      for (const section of ['home', 'operations', 'accounts', 'counterparties', 'categories']) {
-        await page
-          .getByRole('navigation', { name: messages.ServerApp.navigation })
-          .getByRole('button', { name: messages.ServerApp.nav[section], exact: true })
-          .click();
-        await page.locator('main [role="status"]').waitFor({ state: 'hidden' });
+    for (const locale of ['ru', 'ro', 'en']) {
+      for (const section of [
+        'dashboard',
+        'transactions',
+        'income',
+        'expenses',
+        'banking',
+        'counterparties',
+        'financial-categories',
+        'documents',
+      ]) {
+        await page.goto(`${base}/${locale}/${section}${path}`);
+        await page.locator('main h1').filter({ hasText: 'Тестовая компания' }).waitFor();
+        await page.waitForFunction(() => !document.querySelector('main [role="status"]'));
         const width = await page.evaluate(() => document.documentElement.scrollWidth);
         assert.ok(width <= 360, `${locale} ${section} is ${width}px wide`);
         await shot(page, `mobile-${locale}-${section}`);
       }
     }
     await page.goto(base + '/ru/app' + path);
+    await page.waitForURL((url) => url.pathname === '/ru/dashboard');
     await page.getByRole('button', { name: t.add.income, exact: true }).click();
     await dialog(page).locator('input[name="amount"]').waitFor();
     await shot(page, 'mobile-entry-form');
@@ -398,7 +429,7 @@ try {
     if (process.env.FINMD_STATE)
       await writeFile(
         process.env.FINMD_STATE,
-        JSON.stringify({ email, password, path: '/ru/app' + path, total: '1200,75' }),
+        JSON.stringify({ email, password, path: '/ru/dashboard' + path, total: '1200,75' }),
       );
     assert.deepEqual(errors, []);
     console.log('server-workspace: PASS');

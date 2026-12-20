@@ -6,6 +6,7 @@ import { Sidebar } from '@/components/navigation/Sidebar';
 import { MobileNavigation } from '@/components/navigation/MobileNavigation';
 import { useSidebarState } from '@/components/navigation/sidebar-state';
 import { DemoSignedOut } from '@/features/user-profile/components/ProfilePage';
+import { WorkspaceNotice } from '@/features/experience/components/WorkspaceNotice';
 import { useUserPreferences } from '@/features/user-profile/user-preferences';
 import { cn } from '@/lib/utils';
 import { useFinance } from '@/features/finance/use-finance';
@@ -46,9 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
       <div className="min-w-0">
         {ready && <Header />}
-        <p className="bg-muted px-4 py-2 text-center text-xs text-muted-foreground">
-          {t('demoNotice')}
-        </p>
+        <WorkspaceNotice />
         <main
           id="main-content"
           tabIndex={-1}

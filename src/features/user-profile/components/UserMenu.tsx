@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { DropdownMenu } from '@/components/ui/DropdownMenu';
 import { useRouter } from '@/i18n/navigation';
-import { saveDisplayMode, useDisplayMode } from '@/features/experience/display-mode';
+import { useDisplayMode, useSaveDisplayMode } from '@/features/experience/display-mode';
 import { setDemoSignedOut, userInitials, useUserPreferences } from '../user-preferences';
 
 export function UserMenu() {
@@ -15,6 +15,7 @@ export function UserMenu() {
   const access = useTranslations('Access');
   const experience = useTranslations('Experience');
   const mode = useDisplayMode();
+  const saveDisplayMode = useSaveDisplayMode();
   const nextMode = mode === 'Lite' ? 'Pro' : 'Lite';
   const [failedMode, setFailedMode] = useState<typeof mode>();
   const { displayName, profile } = useUserPreferences();
@@ -52,7 +53,10 @@ export function UserMenu() {
           {
             id: 'displayMode',
             label: experience('switchTo', { mode: nextMode }),
-            onSelect: () => setFailedMode(saveDisplayMode(nextMode) ? undefined : nextMode),
+            onSelect: () =>
+              void saveDisplayMode(nextMode).then((saved) =>
+                setFailedMode(saved ? undefined : nextMode),
+              ),
           },
           { id: 'switch', label: access('switcher'), onSelect: () => router.push('/access') },
           ...destinations.map(({ id, href }) => ({

@@ -74,7 +74,7 @@ export function PersonalAccount({
       </h1>
       <a
         className="flex min-h-12 items-center justify-center rounded-md bg-primary px-4 font-semibold text-primary-foreground"
-        href={'/' + locale + '/app'}
+        href={'/' + locale + '/dashboard'}
       >
         {app('open')}
       </a>
