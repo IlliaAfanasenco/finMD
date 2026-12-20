@@ -1,7 +1,6 @@
 import { ArrowDownLeft, ArrowUpRight, Camera, Receipt } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
-import { DocumentUploadDialog } from '@/features/documents/components/DocumentUploadDialog';
 import { useFinance } from '@/features/finance/use-finance';
 import { QuickActions } from '@/features/quick-actions/components/QuickActions';
 
@@ -51,9 +50,9 @@ export function LiteActions({
             ))}
         {upload && (
           <li>
-            <DocumentUploadDialog
+            <QuickActions
               key={registrationId}
-              intent="receipt"
+              initialKind="document"
               registrationId={registrationId}
               trigger={
                 <Button variant="outline" className={layout}>

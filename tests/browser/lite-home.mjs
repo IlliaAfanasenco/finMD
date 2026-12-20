@@ -120,14 +120,10 @@ assert.doesNotMatch(await scoped.page.locator('main').innerText(), /Transn\. rub
 await shot(scoped.page, 'lite-home-en-moldova-empty');
 await scoped.page.getByRole('button', { name: 'Create an invoice' }).click();
 const invoice = scoped.page.getByRole('dialog');
-assert.equal(await invoice.locator('[name=currency]').inputValue(), 'MDL');
-assert.equal(await invoice.locator('[name=registration]').inputValue(), 'it-studio-moldova');
+await invoice.getByLabel('Amount · MDL').waitFor();
 await scoped.page.keyboard.press('Escape');
 await scoped.page.getByRole('button', { name: 'Add a receipt' }).click();
-assert.equal(
-  await scoped.page.getByRole('dialog').getByRole('combobox').inputValue(),
-  'it-studio-moldova',
-);
+await scoped.page.getByRole('dialog').getByRole('button', { name: /MDL/, pressed: true }).waitFor();
 await scoped.context.close();
 
 const account = (id, registrationId, currency) => ({

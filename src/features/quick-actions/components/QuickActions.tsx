@@ -19,6 +19,9 @@ import { FormField } from '@/components/forms/Fields';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Overlays';
 import { Link } from '@/i18n/navigation';
+import { LiteReceiptEntry } from '@/features/lite-documents/components/LiteReceiptEntry';
+import { LiteInvoiceForm } from '@/features/lite-invoices/components/LiteInvoiceForm';
+import { clearDraft } from '@/features/lite-operations/draft';
 import { useDisplayMode } from '@/features/experience/display-mode';
 import { LeaveNotice, useLeaveGuard } from '@/features/lite-operations/components/LeaveNotice';
 import { LiteOperationEntry } from '@/features/lite-operations/components/LiteOperationEntry';
@@ -114,7 +117,16 @@ export function QuickActions({
       description={t('context', { name: company.name })}
       closeLabel={shell('close')}
     >
-      {guard.asking && <LeaveNotice onStay={guard.stay} onLeave={close} />}
+      {guard.asking && (
+        <LeaveNotice
+          onStay={guard.stay}
+          onLeave={() => {
+            if (kind === 'income' || kind === 'expense')
+              clearDraft({ userId: finance.access.userId, companyId: company.id, kind });
+            close();
+          }}
+        />
+      )}
       {financialRecord || result?.record ? (
         <div className="grid gap-3">
           <p role="status">{t('saved')}</p>
@@ -158,6 +170,26 @@ export function QuickActions({
           defaultRegistrationId={registrationId}
           onBack={reset}
           onSaved={(id) => setFinancialRecord({ id, href: recordRoutes[kind] })}
+        />
+      ) : lite && kind === 'invoice' ? (
+        <LiteInvoiceForm
+          key={company.id}
+          session={finance}
+          registrationId={registrationId}
+          onDirty={guard.setDirty}
+          onBack={initialKind ? undefined : reset}
+          onSaved={(invoice) => {
+            guard.reset();
+            setFinancialRecord({ id: invoice.id, href: '/invoices' });
+          }}
+        />
+      ) : lite && kind === 'document' ? (
+        <LiteReceiptEntry
+          key={company.id}
+          session={finance}
+          registrationId={registrationId}
+          onDirty={guard.setDirty}
+          onDone={close}
         />
       ) : kind === 'invoice' ? (
         <InvoiceForm

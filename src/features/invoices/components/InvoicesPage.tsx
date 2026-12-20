@@ -21,6 +21,8 @@ import { ChoiceField, choices, DetailList } from '@/features/finance/components/
 import { AuditHistory } from '@/features/finance/components/AuditHistory';
 import { useFinanceLabels } from '@/features/finance/components/finance-labels';
 import { useFinance, type FinanceSession } from '@/features/finance/use-finance';
+import { useDisplayMode } from '@/features/experience/display-mode';
+import { LiteInvoicesPage } from '@/features/lite-invoices/components/LiteInvoicesPage';
 import { TransactionForm } from '@/features/transactions/components/TransactionForm';
 import { documentHref } from '@/features/documents/model';
 import { Link } from '@/i18n/navigation';
@@ -31,9 +33,11 @@ type Mode = 'new' | 'detail' | 'edit' | 'payment' | 'refund';
 export function InvoicesPage({ record, party }: { record?: string; party?: string }) {
   const session = useFinance();
   const t = useTranslations('Finance');
+  const mode = useDisplayMode();
   if (!session.ready) return <LoadingState label={t('loading')} />;
+  const View = mode === 'Lite' ? LiteInvoicesPage : Invoices;
   return (
-    <Invoices
+    <View
       key={[session.company.id, record, party].join(':')}
       session={session}
       record={record}

@@ -1927,6 +1927,127 @@
       "question": "Close without saving? What you entered will be lost.",
       "stay": "Keep editing",
       "close": "Close"
+    },
+    "receipt": {
+      "income": "Document",
+      "expense": "Receipt"
+    },
+    "storingReceipt": "Saving the receipt…",
+    "draft": {
+      "restored": "Your unfinished entry was restored.",
+      "restart": "Start over"
     }
+  },
+  "LiteDocuments": {
+    "title": "Documents",
+    "demo": "Demo data, not real money",
+    "local": "Files are stored only in this browser. Their text is not read, so enter the amount yourself.",
+    "registration": "Registration and currency",
+    "add": "Add a receipt or document",
+    "photo": "Take a photo",
+    "file": "Choose a file",
+    "storing": "Saving the file…",
+    "hint": "Photo, PDF or document up to 25 MB. The file is saved to Documents right away, even if you close the form.",
+    "retry": "Try again",
+    "detach": "Detach",
+    "alreadyUsed": "This file is already attached to “{name}” for {amount} on {date}. Check that you are not recording the expense twice.",
+    "reused": "This file was already uploaded, so it is attached.",
+    "fromDocuments": "Choose an uploaded one",
+    "choose": "Document",
+    "notSelected": "Not selected",
+    "search": "Find a document",
+    "show": "Show",
+    "views": {
+      "all": "All",
+      "unlinked": "Not recorded"
+    },
+    "linked": "Recorded",
+    "notLinked": "Not recorded",
+    "empty": {
+      "title": "No documents yet",
+      "hint": "Photograph a receipt or choose a file.",
+      "filtered": "Nothing found"
+    },
+    "showMore": "Show more ({count})",
+    "panel": {
+      "add": "New receipt or document",
+      "view": "Document",
+      "record": "Expense from document"
+    },
+    "context": "Demo workspace · {name}",
+    "saved": "File saved",
+    "existing": "This file is already here",
+    "recordExpense": "Record the expense",
+    "done": "Done",
+    "denied": "You cannot upload documents.",
+    "allDetails": "All document details",
+    "invoice": "Invoice {number}"
+  },
+  "LiteInvoices": {
+    "title": "Invoices and bills",
+    "demo": "Demo data, not real money",
+    "registration": "Registration and currency",
+    "direction": "Who pays",
+    "side": {
+      "toPay": "To pay",
+      "toReceive": "Owed to you"
+    },
+    "add": {
+      "toPay": "Supplier bill",
+      "toReceive": "Invoice a customer"
+    },
+    "open": {
+      "toPay": "Unpaid",
+      "toReceive": "Awaiting payment"
+    },
+    "empty": {
+      "toPay": "No unpaid bills.",
+      "toReceive": "Customers have no unpaid invoices."
+    },
+    "party": {
+      "toPay": "Who sent the bill?",
+      "toReceive": "Who are you invoicing?"
+    },
+    "amount": "Amount",
+    "subject": "What for?",
+    "due": "Pay by",
+    "terms": {
+      "today": "Today",
+      "week": "In a week",
+      "twoWeeks": "In 2 weeks",
+      "other": "Another date"
+    },
+    "document": "Bill or receipt",
+    "number": "Invoice number",
+    "date": "Invoice date",
+    "defaultItem": {
+      "toPay": "Supplier bill",
+      "toReceive": "Services"
+    },
+    "save": "Save invoice",
+    "saveDraft": "Save draft",
+    "errors": {
+      "name": "Enter who the invoice is from or for.",
+      "due": "The due date cannot be before the invoice date."
+    },
+    "dueBy": "Due {date}",
+    "overdue": "{days, plural, one {# day} other {# days}} overdue",
+    "partial": "Partly paid",
+    "drafts": "Drafts ({count})",
+    "paid": "Paid ({count})",
+    "onlyParty": "Only invoices of {name}",
+    "showAll": "Show all",
+    "panel": {
+      "new": "New invoice",
+      "view": "Invoice",
+      "pay": "Invoice payment",
+      "edit": "Edit invoice",
+      "refund": "Refund"
+    },
+    "context": "Demo workspace · {name}",
+    "pay": "Record the payment",
+    "receive": "Record money received",
+    "payment": "Payment {amount} on {date}",
+    "taxNotice": "Supplier bills only. Taxes are not included."
   }
 }

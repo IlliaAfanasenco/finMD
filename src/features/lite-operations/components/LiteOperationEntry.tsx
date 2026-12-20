@@ -18,6 +18,7 @@ export function LiteOperationEntry({
   session,
   kind,
   registrationId,
+  preset,
   onDirty,
   onBack,
   onDone,
@@ -25,11 +26,12 @@ export function LiteOperationEntry({
   session: FinanceSession;
   kind: EntryKind;
   registrationId?: string;
+  preset?: EntryDefaults;
   onDirty: (dirty: boolean) => void;
   onBack?: () => void;
   onDone: () => void;
 }) {
-  const [defaults, setDefaults] = useState<EntryDefaults>({ registrationId });
+  const [defaults, setDefaults] = useState<EntryDefaults>({ registrationId, ...preset });
   const [saved, setSaved] = useState<FinancialTransaction>();
   if (!saved)
     return (

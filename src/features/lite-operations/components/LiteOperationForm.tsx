@@ -1,25 +1,22 @@
 'use client';
 
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
-import { Input } from '@/components/forms/Controls';
+import { Input, Textarea } from '@/components/forms/Controls';
 import { FormError, FormField } from '@/components/forms/Fields';
 import { useFinanceFormat } from '@/components/financial/use-finance-format';
 import { Button } from '@/components/ui/Button';
 import { ChoiceBar } from '@/components/ui/ChoiceBar';
+import { invoiceBalanceLookup } from '@/domain/finance/calculations';
 import { addDays } from '@/domain/finance/calendar';
 import type { FinancialTransaction } from '@/domain/finance/model';
 import { fromMinor } from '@/domain/finance/money';
 import { currencyByJurisdiction } from '@/features/companies/company.service';
-import {
-  ChoiceField,
-  DocumentPicker,
-  TextField,
-} from '@/features/finance/components/FinanceFields';
+import { ChoiceField, TextField } from '@/features/finance/components/FinanceFields';
 import { useFinanceLabels } from '@/features/finance/components/finance-labels';
 import { accountBalances } from '@/features/finance/finance-data';
 import type { FinanceError } from '@/features/finance/finance-service';
-import { documentIds, fieldText } from '@/features/finance/form-values';
+import { ReceiptField } from '@/features/lite-documents/components/ReceiptField';
 import type { FinanceSession } from '@/features/finance/use-finance';
 import { transactionNumber } from '@/features/transactions/transaction-rules';
 import { Link } from '@/i18n/navigation';
@@ -31,23 +28,21 @@ import {
   type EntryKind,
 } from '../lite-operations';
 import { ChoiceChips } from './ChoiceChips';
+import { clearDraft, readDraft, writeDraft, type DraftKey } from '../draft';
 
 const visibleCategories = 4;
 // Covers the dialog padding, so scrolled fields never show below the save button.
 const footer =
   'sticky -bottom-[max(1.25rem,env(safe-area-inset-bottom))] -mx-5 -mb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-wrap gap-2 border-t border-border bg-popover px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6';
-export type EntryDefaults = { registrationId?: string; accountId?: string; date?: string };
+export type EntryDefaults = {
+  registrationId?: string;
+  accountId?: string;
+  date?: string;
+  invoiceId?: string;
+  documentIds?: string[];
+};
 
-export function LiteOperationForm({
-  session,
-  kind,
-  defaults = {},
-  initial,
-  duplicate,
-  onDirty,
-  onBack,
-  onSaved,
-}: {
+type Props = {
   session: FinanceSession;
   kind: EntryKind;
   defaults?: EntryDefaults;
@@ -56,7 +51,24 @@ export function LiteOperationForm({
   onDirty: (dirty: boolean) => void;
   onBack?: () => void;
   onSaved: (row: FinancialTransaction) => void;
-}) {
+};
+
+export function LiteOperationForm(props: Props) {
+  const [version, setVersion] = useState(0);
+  return <EntryFields key={version} {...props} onRestart={() => setVersion(version + 1)} />;
+}
+
+function EntryFields({
+  session,
+  kind,
+  defaults = {},
+  initial,
+  duplicate,
+  onDirty,
+  onBack,
+  onSaved,
+  onRestart,
+}: Props & { onRestart: () => void }) {
   const t = useTranslations('LiteOperations');
   const finance = useTranslations('Finance');
   const labels = useFinanceLabels();
@@ -64,6 +76,18 @@ export function LiteOperationForm({
   const { workspace, company, today, access, target, save } = session;
   const { state, documents } = workspace;
   const existing = duplicate ? undefined : initial;
+  const draftKey: DraftKey = { userId: access.userId, companyId: company.id, kind };
+  // Only a plain new entry is remembered. Edits and prefilled payments start from their record.
+  const draftable = !initial && !defaults.invoiceId && !defaults.documentIds;
+  const [draft] = useState(() => (draftable ? readDraft(draftKey) : undefined));
+  const preset = defaults.invoiceId
+    ? state.invoices.find(({ id }) => id === defaults.invoiceId)
+    : undefined;
+  const [presetAmount] = useState(() =>
+    preset
+      ? fromMinor(invoiceBalanceLookup(state, today)(preset).remaining).replace('.', t('decimal'))
+      : undefined,
+  );
   const formId = useId();
   const amountRef = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
@@ -73,24 +97,77 @@ export function LiteOperationForm({
     (row) => row.id === existing?.registrationId || access.can('finance.create', target(row.id)),
   );
   const [selectedRegistration, setRegistration] = useState(
-    initial?.registrationId ?? defaults.registrationId ?? workspace.primaryId,
+    initial?.registrationId ??
+      draft?.registrationId ??
+      defaults.registrationId ??
+      workspace.primaryId,
   );
   const registration =
     registrations.find((row) => row.id === selectedRegistration) ?? registrations[0];
   const previousInvoiceId = existing
     ? state.payments.find(({ transactionId }) => transactionId === existing.id)?.invoiceId
     : undefined;
-  const [amount, setAmount] = useState(initial?.amount.replace('.', t('decimal')) ?? '');
-  const [date, setDate] = useState(existing?.date ?? defaults.date ?? today);
+  const [amount, setAmount] = useState(
+    initial?.amount.replace('.', t('decimal')) ?? draft?.amount ?? presetAmount ?? '',
+  );
+  const [date, setDate] = useState(existing?.date ?? draft?.date ?? defaults.date ?? today);
   const [otherDate, setOtherDate] = useState(date !== today && date !== addDays(today, -1));
-  const [selectedAccount, setAccount] = useState(initial?.accountId ?? defaults.accountId);
-  const [categoryId, setCategory] = useState(initial?.categoryId ?? '');
+  const [selectedAccount, setAccount] = useState(
+    initial?.accountId ?? draft?.accountId ?? defaults.accountId,
+  );
+  const [categoryId, setCategory] = useState(initial?.categoryId ?? draft?.categoryId ?? '');
   const [allCategories, setAllCategories] = useState(false);
-  const [partyId, setParty] = useState(initial?.partyId ?? '');
-  const [invoiceId, setInvoice] = useState(previousInvoiceId ?? '');
+  const [partyId, setParty] = useState(initial?.partyId ?? draft?.partyId ?? preset?.partyId ?? '');
+  const [invoiceId, setInvoice] = useState(
+    previousInvoiceId ?? draft?.invoiceId ?? defaults.invoiceId ?? '',
+  );
   const [problem, setProblem] = useState<'amount' | 'date'>();
   const [error, setError] = useState<FinanceError>();
   const [saving, setSaving] = useState(false);
+  const [description, setDescription] = useState(initial?.description ?? draft?.description ?? '');
+  const [comment, setComment] = useState(initial?.comment ?? draft?.comment ?? '');
+  const [receipts, setReceipts] = useState<string[]>(
+    initial && !duplicate
+      ? initial.documentIds
+      : (draft?.documentIds ?? defaults.documentIds ?? []),
+  );
+  const [uploading, setUploading] = useState(false);
+  useEffect(() => {
+    if (draft) onDirty(true);
+  }, [draft, onDirty]);
+  useEffect(() => {
+    if (!draftable) return;
+    writeDraft(
+      { userId: access.userId, companyId: company.id, kind },
+      {
+        amount,
+        description,
+        comment,
+        categoryId,
+        partyId,
+        invoiceId,
+        date,
+        accountId: selectedAccount,
+        registrationId: selectedRegistration,
+        documentIds: receipts,
+      },
+    );
+  }, [
+    draftable,
+    access.userId,
+    company.id,
+    kind,
+    amount,
+    description,
+    comment,
+    categoryId,
+    partyId,
+    invoiceId,
+    date,
+    selectedAccount,
+    selectedRegistration,
+    receipts,
+  ]);
 
   if (!registration) return <FormError>{finance('denied')}</FormError>;
   const currency = currencyByJurisdiction[registration.jurisdiction];
@@ -116,9 +193,15 @@ export function LiteOperationForm({
   const yesterday = addDays(today, -1);
   const dateChoice = otherDate ? 'other' : date === today ? 'today' : 'yesterday';
 
+  const canAttach = access.can('documents.review', target(registrationId));
+  // Receipts that are no longer available in this registration are never submitted silently.
+  const attached = receipts.filter((receipt) =>
+    documents.some((doc) => doc.id === receipt && doc.registrationId === registrationId),
+  );
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy.current || !account) return;
+    if (busy.current || !account || uploading) return;
     const value = readAmount(amount);
     if (!value) {
       setProblem('amount');
@@ -130,7 +213,6 @@ export function LiteOperationForm({
       return;
     }
     setProblem(undefined);
-    const data = new FormData(event.currentTarget);
     const category = categoryId || suggested.fallbackCategoryId;
     const row: FinancialTransaction = {
       id,
@@ -139,7 +221,7 @@ export function LiteOperationForm({
       currency,
       number: existing?.number ?? transactionNumber(id),
       description:
-        fieldText(data, 'description') ||
+        description.trim() ||
         (categoryId
           ? labels.category(categoryId, state.categories.find((r) => r.id === categoryId)?.name)
           : t(`defaultName.${kind}`)),
@@ -151,8 +233,8 @@ export function LiteOperationForm({
       accountId: account.id,
       partyId: partyId || undefined,
       categoryId: category,
-      documentIds: documentIds(data),
-      comment: fieldText(data, 'comment'),
+      documentIds: canAttach ? attached : (existing?.documentIds ?? []),
+      comment: comment.trim(),
       purpose: existing?.purpose ?? '',
     };
     busy.current = true;
@@ -166,6 +248,7 @@ export function LiteOperationForm({
     setSaving(false);
     setError(result);
     if (result) return;
+    clearDraft(draftKey);
     onDirty(false);
     onSaved(row);
   }
@@ -181,7 +264,26 @@ export function LiteOperationForm({
         setProblem(undefined);
       }}
     >
-      {!existing && registrations.length > 1 && (
+      {draft && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted p-3 text-sm"
+        >
+          <span>{t('draft.restored')}</span>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              clearDraft(draftKey);
+              onDirty(false);
+              onRestart();
+            }}
+          >
+            {t('draft.restart')}
+          </Button>
+        </div>
+      )}
+      {!existing && receipts.length === 0 && registrations.length > 1 && (
         <ChoiceBar
           label={t('registration')}
           value={registrationId}
@@ -240,7 +342,8 @@ export function LiteOperationForm({
             name="description"
             autoComplete="off"
             placeholder={t(`placeholder.${kind}`)}
-            defaultValue={initial?.description}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
           />
           <ChoiceChips
             legend={t('category')}
@@ -297,9 +400,33 @@ export function LiteOperationForm({
             }))}
             onValueChange={setAccount}
           />
+          {canAttach && (
+            <ReceiptField
+              session={session}
+              registrationId={registrationId}
+              legend={t(`receipt.${kind}`) + ' · ' + t('optional')}
+              value={attached}
+              ownerId={existing?.id}
+              onBusy={setUploading}
+              onAdd={(documentId) => {
+                onDirty(true);
+                setReceipts((current) =>
+                  current.includes(documentId) ? current : [...current, documentId],
+                );
+              }}
+              onRemove={(documentId) => {
+                onDirty(true);
+                setReceipts((current) => current.filter((item) => item !== documentId));
+              }}
+            />
+          )}
           <details
             className="rounded-md border border-border p-3"
-            open={Boolean(initial?.partyId || initial?.comment || previousInvoiceId) || undefined}
+            open={
+              Boolean(
+                initial?.partyId || initial?.comment || previousInvoiceId || defaults.invoiceId,
+              ) || undefined
+            }
           >
             <summary className="min-h-6 cursor-pointer text-sm font-semibold">{t('more')}</summary>
             <div className="mt-3 grid gap-4">
@@ -333,37 +460,33 @@ export function LiteOperationForm({
                 options={parties.map((row) => ({ value: row.id, label: row.name }))}
                 onChange={(event) => setParty(event.target.value)}
               />
-              {access.can('documents.review', target(registrationId)) ? (
-                <DocumentPicker
-                  registrationId={registrationId}
-                  documents={documents}
-                  initial={existing?.documentIds}
-                />
-              ) : (
-                existing?.documentIds.map((documentId) => (
-                  <input key={documentId} type="hidden" name="documentIds" value={documentId} />
-                ))
-              )}
-              <TextField
-                label={t('comment')}
-                name="comment"
-                multiline
-                defaultValue={initial?.comment}
-              />
+              <FormField id={formId + '-comment'} label={t('comment')}>
+                {(field) => (
+                  <Textarea
+                    {...field}
+                    name="comment"
+                    maxLength={2000}
+                    value={comment}
+                    onChange={(event) => setComment(event.target.value)}
+                  />
+                )}
+              </FormField>
             </div>
           </details>
           {error && (
             <FormError>{finance(error === 'duplicate' ? 'duplicateNumber' : error)}</FormError>
           )}
           <div className={footer}>
-            <Button type="submit" size="lg" className="flex-1" disabled={saving}>
-              {saving
-                ? t('saving')
-                : existing
-                  ? t('saveChanges')
-                  : canConfirm
-                    ? t(`submit.${kind}`)
-                    : t('submit.pending')}
+            <Button type="submit" size="lg" className="flex-1" disabled={saving || uploading}>
+              {uploading
+                ? t('storingReceipt')
+                : saving
+                  ? t('saving')
+                  : existing
+                    ? t('saveChanges')
+                    : canConfirm
+                      ? t(`submit.${kind}`)
+                      : t('submit.pending')}
             </Button>
             {onBack && (
               <Button size="lg" variant="ghost" onClick={onBack}>

@@ -1927,6 +1927,127 @@
       "question": "Închideți fără a salva? Datele introduse se vor pierde.",
       "stay": "Continuă",
       "close": "Închide"
+    },
+    "receipt": {
+      "income": "Document",
+      "expense": "Bon"
+    },
+    "storingReceipt": "Se salvează bonul…",
+    "draft": {
+      "restored": "Am restabilit înregistrarea neterminată.",
+      "restart": "Începe din nou"
     }
+  },
+  "LiteDocuments": {
+    "title": "Documente",
+    "demo": "Date demo, nu bani reali",
+    "local": "Fișierele se păstrează doar în acest browser. Textul nu este recunoscut, introduceți suma manual.",
+    "registration": "Înregistrare și monedă",
+    "add": "Adaugă un bon sau document",
+    "photo": "Fotografiază",
+    "file": "Alege un fișier",
+    "storing": "Se salvează fișierul…",
+    "hint": "Foto, PDF sau document de până la 25 MB. Fișierul se salvează imediat în „Documente”, chiar dacă închideți formularul.",
+    "retry": "Încearcă din nou",
+    "detach": "Detașează",
+    "alreadyUsed": "Acest fișier este deja atașat la „{name}”, {amount}, {date}. Verificați să nu înregistrați cheltuiala de două ori.",
+    "reused": "Fișierul era deja încărcat, l-am atașat.",
+    "fromDocuments": "Alege dintre cele încărcate",
+    "choose": "Document",
+    "notSelected": "Neselectat",
+    "search": "Caută un document",
+    "show": "Afișează",
+    "views": {
+      "all": "Toate",
+      "unlinked": "Fără înregistrare"
+    },
+    "linked": "Înregistrat",
+    "notLinked": "Fără înregistrare",
+    "empty": {
+      "title": "Nu există încă documente",
+      "hint": "Fotografiați un bon sau alegeți un fișier.",
+      "filtered": "Nu s-a găsit nimic"
+    },
+    "showMore": "Afișează mai multe ({count})",
+    "panel": {
+      "add": "Bon sau document nou",
+      "view": "Document",
+      "record": "Cheltuială după document"
+    },
+    "context": "Spațiu demonstrativ · {name}",
+    "saved": "Fișier salvat",
+    "existing": "Fișierul există deja",
+    "recordExpense": "Înregistrează cheltuiala",
+    "done": "Gata",
+    "denied": "Nu aveți dreptul de a încărca documente.",
+    "allDetails": "Toate detaliile documentului",
+    "invoice": "Factura {number}"
+  },
+  "LiteInvoices": {
+    "title": "Facturi",
+    "demo": "Date demo, nu bani reali",
+    "registration": "Înregistrare și monedă",
+    "direction": "Cine plătește",
+    "side": {
+      "toPay": "De plătit",
+      "toReceive": "De încasat"
+    },
+    "add": {
+      "toPay": "Factură de la furnizor",
+      "toReceive": "Factură către client"
+    },
+    "open": {
+      "toPay": "De achitat",
+      "toReceive": "Așteptăm plata"
+    },
+    "empty": {
+      "toPay": "Nu există facturi neachitate.",
+      "toReceive": "Clienții nu au facturi neachitate."
+    },
+    "party": {
+      "toPay": "Cine a emis factura?",
+      "toReceive": "Cui emiteți factura?"
+    },
+    "amount": "Suma",
+    "subject": "Pentru ce?",
+    "due": "De achitat până la",
+    "terms": {
+      "today": "Astăzi",
+      "week": "Peste o săptămână",
+      "twoWeeks": "Peste 2 săptămâni",
+      "other": "Altă dată"
+    },
+    "document": "Factură sau bon",
+    "number": "Numărul facturii",
+    "date": "Data facturii",
+    "defaultItem": {
+      "toPay": "Factura furnizorului",
+      "toReceive": "Servicii"
+    },
+    "save": "Salvează factura",
+    "saveDraft": "Salvează ciorna",
+    "errors": {
+      "name": "Indicați de la cine sau cui este factura.",
+      "due": "Scadența nu poate fi înainte de data facturii."
+    },
+    "dueBy": "Scadent la {date}",
+    "overdue": "Întârziere: {days, plural, one {# zi} few {# zile} other {# de zile}}",
+    "partial": "Achitată parțial",
+    "drafts": "Ciorne ({count})",
+    "paid": "Achitate ({count})",
+    "onlyParty": "Doar facturile: {name}",
+    "showAll": "Afișează toate",
+    "panel": {
+      "new": "Factură nouă",
+      "view": "Factură",
+      "pay": "Plata facturii",
+      "edit": "Modifică factura",
+      "refund": "Rambursare"
+    },
+    "context": "Spațiu demonstrativ · {name}",
+    "pay": "Înregistrează plata",
+    "receive": "Înregistrează încasarea",
+    "payment": "Plată {amount} din {date}",
+    "taxNotice": "Doar facturile furnizorilor. Impozitele nu sunt incluse."
   }
 }
