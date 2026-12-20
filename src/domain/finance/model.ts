@@ -177,3 +177,7 @@ export const emptyFinance: FinanceState = {
   payments: [],
   audit: [],
 };
+
+export function comparablePartyField(value: string) {
+  return value.trim().normalize('NFKC').toLowerCase();
+}

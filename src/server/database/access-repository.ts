@@ -148,6 +148,7 @@ export function createAccessRepository(db: Database): AccessRepository {
                       e.target_id AS "targetId",e.access_version AS "accessVersion"
                     FROM access_audit_events e WHERE e.company_id=actor.company_id
                     AND ${scoped ? Prisma.sql`e.registration_id=r.id` : Prisma.sql`e.registration_id IS NULL`}
+                    AND (e.action NOT LIKE 'finance.%' OR ${scoped ? Prisma.sql`'finance.read' = ANY(${codes})` : Prisma.sql`FALSE`})
                     ORDER BY e.occurred_at DESC,e.id DESC LIMIT 50
                   ) entry
                 ) AS events FROM actor

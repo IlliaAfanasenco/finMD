@@ -1,3 +1,4 @@
+import { financeCases } from './finance-cases';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../prisma/generated/client';
 import { accessFixture } from './access-fixture';
@@ -309,3 +310,4 @@ authenticationCases(db);
 authorizationCases(db);
 membershipManagementCases(db);
 invitationCases(db);
+financeCases(db);
