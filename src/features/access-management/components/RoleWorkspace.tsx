@@ -14,6 +14,8 @@ import { useFinance, type FinanceSession } from '@/features/finance/use-finance'
 import { useReportingState } from '@/features/reporting/reporting-store';
 import { useAccountingState } from '@/features/accounting/use-accounting';
 import { DashboardPage } from '@/features/dashboard/components/DashboardPage';
+import { useDisplayMode } from '@/features/experience/display-mode';
+import { LiteHomePage } from '@/features/lite-home/components/LiteHomePage';
 import { DocumentUploadDialog } from '@/features/documents/components/DocumentUploadDialog';
 import { QuickActions } from '@/features/quick-actions/components/QuickActions';
 import { routeAllowed } from '../route-access';
@@ -254,6 +256,7 @@ function EmployeeWorkspace({ session }: { session: FinanceSession }) {
 export function RoleWorkspace() {
   const t = useTranslations('Access');
   const session = useFinance();
+  const mode = useDisplayMode();
   const { company, access, workspace } = session;
   const role = access.profile?.workspace;
   const memberships = access.state.memberships.filter(({ userId }) => userId === access.userId);
@@ -275,6 +278,8 @@ export function RoleWorkspace() {
         : 'noCompany';
   const platform = access.can('platform.read', { kind: 'platform' });
   if (platform) return <PlatformAdminPage actions={<RoleSwitcher />} />;
+  if (mode === 'Lite' && workspace.primaryId && session.canInCompany('finance.read'))
+    return <LiteHomePage key={company.id} />;
   return (
     <div className="grid min-w-0 gap-4">
       {(role !== 'owner' && role !== 'entrepreneur') || !company.id ? (

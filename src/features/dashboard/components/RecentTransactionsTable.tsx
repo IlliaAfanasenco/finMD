@@ -211,7 +211,7 @@ function TransactionDetails({
   );
 }
 
-function useTransactionFormat() {
+export function useTransactionFormat() {
   const t = useTranslations('Dashboard');
   const finance = useTranslations('Finance');
   const { account: accountLabel, category: categoryLabel } = useFinanceLabels();

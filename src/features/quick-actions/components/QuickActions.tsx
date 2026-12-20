@@ -27,10 +27,12 @@ export function QuickActions({
   trigger,
   initialKind,
   includeReport = false,
+  registrationId,
 }: {
   trigger: ReactElement;
   initialKind?: RecordKind;
   includeReport?: boolean;
+  registrationId?: string;
 }) {
   const t = useTranslations('QuickActions');
   const shell = useTranslations('Shell');
@@ -131,6 +133,7 @@ export function QuickActions({
           session={finance}
           intent={kind}
           fixedType
+          defaultRegistrationId={registrationId}
           onBack={reset}
           onSaved={(id) => setFinancialRecord({ id, href: recordRoutes[kind] })}
         />
@@ -138,6 +141,7 @@ export function QuickActions({
         <InvoiceForm
           key={company.id}
           session={finance}
+          defaultRegistrationId={registrationId}
           onBack={reset}
           onSaved={(id) => setFinancialRecord({ id, href: '/invoices' })}
         />

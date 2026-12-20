@@ -177,9 +177,11 @@ export function DocumentUploader({
   previous,
   onVersion,
   intent,
+  registrationId: defaultRegistrationId,
 }: {
   session: FinanceSession;
   intent?: 'receipt' | 'review';
+  registrationId?: string;
   previous?: BusinessDocument;
   onVersion?: () => void;
 }) {
@@ -187,7 +189,7 @@ export function DocumentUploader({
   const finance = useTranslations('Finance');
   const labels = useFinanceLabels();
   const [registrationId, setRegistration] = useState(
-    previous?.registrationId ?? session.workspace.primaryId,
+    previous?.registrationId ?? defaultRegistrationId ?? session.workspace.primaryId,
   );
   const [rows, setRows] = useState<QueueRow[]>([]);
   const pending = useRef(new Map<string, AbortController>());
@@ -355,12 +357,14 @@ export function DocumentUploadDialog({
   onVersion,
   initialOpen,
   intent,
+  registrationId,
 }: {
   previous?: BusinessDocument;
   trigger?: ReactElement;
   onVersion?: () => void;
   initialOpen?: boolean;
   intent?: 'receipt' | 'review';
+  registrationId?: string;
 }) {
   const t = useTranslations('Documents');
   const close = useTranslations('Shell')('close');
@@ -386,6 +390,7 @@ export function DocumentUploadDialog({
     >
       <DocumentUploader
         key={session.company.id}
+        registrationId={registrationId}
         session={session}
         previous={previous}
         intent={intent}

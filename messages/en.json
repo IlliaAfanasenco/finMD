@@ -1749,5 +1749,59 @@
     "switchTo": "Switch to {mode}",
     "saved": "Mode saved in this browser.",
     "failed": "The mode could not be saved. The previous mode is still active, please try again."
+  },
+  "LiteHome": {
+    "title": "Today's overview",
+    "demo": "Demo data, not real money",
+    "registration": "Registration and currency",
+    "money": "Money in your accounts",
+    "noAccount": "This registration has no account yet. Add a bank account or cash desk to record income and expenses.",
+    "addAccount": "Add an account or cash desk",
+    "accounts": "Accounts and cash",
+    "allAccounts": "All accounts and cash ({count})",
+    "actions": "What would you like to do?",
+    "income": "Record income",
+    "expense": "Record an expense",
+    "invoice": "Create an invoice",
+    "receipt": "Add a receipt",
+    "toPay": {
+      "title": "To pay",
+      "empty": "You have no unpaid supplier bills."
+    },
+    "toReceive": {
+      "title": "Owed to you",
+      "empty": "Customers have no unpaid invoices."
+    },
+    "dueBy": "Due {date}",
+    "overdue": "{days, plural, one {# day} other {# days}} overdue",
+    "moreBills": "{count, plural, one {# more invoice} other {# more invoices}}",
+    "taxNotice": "Supplier bills only. Taxes are not included because tax calculation is not available yet.",
+    "todo": {
+      "title": "Needs attention",
+      "empty": "Nothing urgent.",
+      "unconfirmed": "{count, plural, one {# transaction to confirm} other {# transactions to confirm}}",
+      "incompleteDocuments": "{count, plural, one {# document with errors} other {# documents with errors}}",
+      "newDocuments": "{count, plural, one {# document to review} other {# documents to review}}",
+      "overdueTasks": "{count, plural, one {# overdue task} other {# overdue tasks}}"
+    },
+    "month": {
+      "title": "Money in and out",
+      "period": "Period",
+      "month": "This month",
+      "previousMonth": "Last month",
+      "income": "Money in",
+      "expenses": "Money out",
+      "surplus": "{amount} more came in than went out",
+      "shortfall": "{amount} more went out than came in",
+      "even": "Money in and out are equal",
+      "empty": "There are no confirmed income or expenses in this period.",
+      "before": "For comparison, {start} – {end}: {amount}"
+    },
+    "recent": {
+      "title": "Recent transactions",
+      "all": "All transactions",
+      "empty": "Your income and expenses will appear here.",
+      "unconfirmed": "Not confirmed"
+    }
   }
 }

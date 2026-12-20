@@ -1749,5 +1749,59 @@
     "switchTo": "Treci la {mode}",
     "saved": "Modul a fost salvat în acest browser.",
     "failed": "Modul nu a putut fi salvat. Rămâne activ modul anterior, încercați din nou."
+  },
+  "LiteHome": {
+    "title": "Situația de astăzi",
+    "demo": "Date demo, nu bani reali",
+    "registration": "Înregistrare și monedă",
+    "money": "Bani în conturi",
+    "noAccount": "Această înregistrare nu are încă un cont. Adăugați un cont bancar sau o casierie pentru a înregistra venituri și cheltuieli.",
+    "addAccount": "Adaugă un cont sau o casierie",
+    "accounts": "Conturi și casierie",
+    "allAccounts": "Toate conturile ({count})",
+    "actions": "Ce doriți să faceți?",
+    "income": "Înregistrează un venit",
+    "expense": "Înregistrează o cheltuială",
+    "invoice": "Creează o factură",
+    "receipt": "Adaugă un bon",
+    "toPay": {
+      "title": "De plătit",
+      "empty": "Nu există facturi neachitate ale furnizorilor."
+    },
+    "toReceive": {
+      "title": "De încasat",
+      "empty": "Clienții nu au facturi neachitate."
+    },
+    "dueBy": "Scadent la {date}",
+    "overdue": "Întârziere: {days, plural, one {# zi} few {# zile} other {# de zile}}",
+    "moreBills": "Încă {count, plural, one {o factură} few {# facturi} other {# de facturi}}",
+    "taxNotice": "Doar facturile furnizorilor. Impozitele nu sunt incluse, calculul lor nu este încă disponibil.",
+    "todo": {
+      "title": "Necesită atenție",
+      "empty": "Nu aveți nimic urgent.",
+      "unconfirmed": "{count, plural, one {O operațiune de confirmat} few {# operațiuni de confirmat} other {# de operațiuni de confirmat}}",
+      "incompleteDocuments": "{count, plural, one {Un document cu erori} few {# documente cu erori} other {# de documente cu erori}}",
+      "newDocuments": "{count, plural, one {Un document de verificat} few {# documente de verificat} other {# de documente de verificat}}",
+      "overdueTasks": "{count, plural, one {O sarcină întârziată} few {# sarcini întârziate} other {# de sarcini întârziate}}"
+    },
+    "month": {
+      "title": "Intrări și ieșiri",
+      "period": "Perioadă",
+      "month": "Luna aceasta",
+      "previousMonth": "Luna trecută",
+      "income": "Au intrat",
+      "expenses": "Au ieșit",
+      "surplus": "Au intrat cu {amount} mai mult decât au ieșit",
+      "shortfall": "Au ieșit cu {amount} mai mult decât au intrat",
+      "even": "Intrările și ieșirile sunt egale",
+      "empty": "Nu există venituri și cheltuieli confirmate în această perioadă.",
+      "before": "Pentru comparație, {start} – {end}: {amount}"
+    },
+    "recent": {
+      "title": "Operațiuni recente",
+      "all": "Toate operațiunile",
+      "empty": "Aici vor apărea veniturile și cheltuielile.",
+      "unconfirmed": "Neconfirmată"
+    }
   }
 }
