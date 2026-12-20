@@ -125,9 +125,20 @@ export function createFinanceCommandService(unit: FinanceUnitOfWork) {
         ) {
           after = { openingDate, openingAmount, source };
           requiresConfirm = !!before || openingAmount !== '0.00';
+          if (current && before && (await repo.used(current.id)))
+            throw new FinanceFailure(422, 'locked');
           if (requiresConfirm) access.confirm();
         }
       }
+      if (
+        cmd.action !== 'archive' &&
+        cmd.resource === 'categories' &&
+        current &&
+        'direction' in current &&
+        current.direction !== cmd.data.direction &&
+        (await repo.used(current.id))
+      )
+        throw new FinanceFailure(422, 'locked');
       if (
         cmd.action !== 'archive' &&
         cmd.resource === 'counterparties' &&

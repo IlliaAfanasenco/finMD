@@ -80,6 +80,8 @@ export interface FinanceReadRepository {
 export interface FinanceRepository extends FinanceReadRepository {
   receipt(): Promise<Receipt | null>;
   duplicate(name: string, taxId: string, except?: string): Promise<boolean>;
+  // Whether money entries depend on the record.
+  used(id: string): Promise<boolean>;
   save(id: string, opening?: Opening): Promise<void>;
   record(receipt: Receipt, before?: Opening, after?: Opening): Promise<void>;
 }
@@ -106,7 +108,15 @@ export interface FinanceUnitOfWork {
 export class FinanceFailure extends Error {
   constructor(
     readonly status: 400 | 404 | 409 | 422,
-    readonly code: 'invalid' | 'denied' | 'conflict' | 'duplicate' | 'opening' | 'currency',
+    readonly code:
+      | 'invalid'
+      | 'denied'
+      | 'conflict'
+      | 'duplicate'
+      | 'opening'
+      | 'currency'
+      | 'locked'
+      | 'future',
   ) {
     super(code);
   }

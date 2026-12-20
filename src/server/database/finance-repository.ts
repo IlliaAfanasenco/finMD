@@ -101,6 +101,7 @@ export function financeWrites(
   const { companyId, registrationId, jurisdiction } = command;
   const operation = 'finance.' + command.resource + '.' + command.action;
   const identity = { companyId, actorId, operation, key: command.key };
+  const { resource } = command;
   return {
     ...financeReads(tx, command),
     async receipt() {
@@ -129,6 +130,17 @@ export function financeWrites(
             { nameHash: normalizedHash(name) },
             ...(taxId ? [{ taxHash: normalizedHash(taxId) }] : []),
           ],
+        },
+        select: { id: true },
+      }));
+    },
+    async used(id) {
+      if (resource === 'counterparties') return false;
+      return !!(await tx.transactionEntry.findFirst({
+        where: {
+          companyId,
+          ...(resource === 'accounts' ? { accountId: id } : { categoryId: id }),
+          transaction: { status: { not: 'cancelled' } },
         },
         select: { id: true },
       }));
