@@ -56,7 +56,7 @@ function Fields({
   const t = useTranslations('ServerApp');
   const entry = useTranslations('LiteOperations');
   const errorText = useErrorText();
-  const { money } = useFinanceFormat();
+  const { money, date: formatDate } = useFinanceFormat();
   const { scope, can, onExpired } = context;
   const formId = useId();
   const amountRef = useRef<HTMLInputElement>(null);
@@ -211,6 +211,11 @@ function Fields({
             value={date}
             onChange={(event) => setDate(event.target.value)}
           />
+        )}
+        {date && date < account.openingDate && (
+          <p role="status" className="text-sm text-destructive">
+            {t('entry.beforeOpening', { date: formatDate(account.openingDate) })}
+          </p>
         )}
       </div>
       <ChoiceChips

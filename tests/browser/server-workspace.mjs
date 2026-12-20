@@ -151,12 +151,42 @@ try {
     await shows(page, 'Основной счёт');
     await shows(page, '1000,50');
 
+    stage = 'backdated entry';
+    await nav(page, 'home');
+    await page.getByRole('button', { name: t.add.expense, exact: true }).click();
+    await dialog(page).locator('input[name="amount"]').fill('1,00');
+    await dialog(page).locator('input[name="description"]').fill('Вчерашний расход');
+    await dialog(page).getByRole('radio', { name: lite.yesterday, exact: true }).check();
+    await dialog(page).getByRole('button', { name: lite.submit.expense, exact: true }).click();
+    await closed(page);
+    await shows(page, '999,50');
+
+    stage = 'archive warning';
+    await nav(page, 'accounts');
+    await page.getByRole('button', { name: /Основной счёт/ }).click();
+    await dialog(page).getByRole('button', { name: ru.Finance.archive, exact: true }).click();
+    await dialog(page).getByRole('alert').waitFor();
+    await shot(page, 'archive-warning');
+    await dialog(page).getByRole('button', { name: t.archiveHeld.keep }).click();
+    await dialog(page).getByRole('alert').waitFor({ state: 'hidden' });
+    await page.keyboard.press('Escape');
+    await closed(page);
+    await shows(page, '999,50');
+    await page.getByRole('button', { name: t.add.accounts }).click();
+    await dialog(page).locator('input[name="name"]').fill('Пустая касса');
+    await dialog(page).locator('input[name="openingAmount"]').fill('0');
+    await dialog(page).getByRole('button', { name: t.actions.save }).click();
+    await closed(page);
+    await page.getByRole('button', { name: /Пустая касса/ }).click();
+    await dialog(page).getByRole('button', { name: ru.Finance.archive, exact: true }).click();
+    await closed(page);
+
     stage = 'operations';
     await nav(page, 'home');
     await page.getByRole('button', { name: 'Lite', exact: true }).click();
     await record(page, 'income', '200,25', 'Оплата за услуги');
     await record(page, 'expense', '50,10', 'Канцтовары');
-    await shows(page, '1150,65');
+    await shows(page, '1149,65');
     await shows(page, 'Оплата за услуги');
     await shot(page, 'lite-home');
 
@@ -166,7 +196,7 @@ try {
     await page.keyboard.press('Escape');
     await dialog(page).getByRole('button', { name: lite.leave.close, exact: true }).last().click();
     await closed(page);
-    await shows(page, '1150,65');
+    await shows(page, '1149,65');
 
     stage = 'server rejects';
     const url = new URL(page.url());
@@ -177,7 +207,7 @@ try {
     const finance = `${base}/api/companies/${company}/finance`;
     const read = async (path) => (await context.request.get(`${finance}/${path}?${scope}`)).json();
     const overview = await read('overview');
-    assert.equal(overview.total, '1150.65');
+    assert.equal(overview.total, '1149.65');
     const command = {
       registrationId: registration,
       jurisdiction: 'PMR',
@@ -210,21 +240,21 @@ try {
 
     stage = 'pending entry';
     await page.reload();
-    await shows(page, '1150,65');
+    await shows(page, '1149,65');
     await nav(page, 'operations');
     await page.getByRole('button', { name: /Повтор/ }).click();
     await dialog(page).getByRole('button', { name: t.actions.confirm }).click();
     await dialog(page).getByText(t.status.posted, { exact: true }).waitFor();
     await page.keyboard.press('Escape');
     await closed(page);
-    assert.equal((await read('overview')).total, '1151.65');
+    assert.equal((await read('overview')).total, '1150.65');
 
     stage = 'pro';
     await page.getByRole('button', { name: 'Pro', exact: true }).click();
     await page.getByRole('table').waitFor();
     await shot(page, 'pro-journal');
     await nav(page, 'home');
-    await shows(page, '1151,65');
+    await shows(page, '1150,65');
     await shot(page, 'pro-home');
 
     stage = 'reversal';
@@ -236,7 +266,7 @@ try {
     await dialog(page).getByText(t.status.reversed, { exact: true }).waitFor();
     await page.keyboard.press('Escape');
     await closed(page);
-    assert.equal((await read('overview')).total, '1201.75');
+    assert.equal((await read('overview')).total, '1200.75');
 
     stage = 'jurisdiction isolation';
     await registrationBar.getByRole('button', { name: /MDL/ }).click();
@@ -293,11 +323,11 @@ try {
     await page.route('**/finance/**', (route) => route.abort());
     await nav(page, 'home');
     await shows(page, t.errors.network);
-    assert.ok(!(await main(page)).includes('1201,75'));
+    assert.ok(!(await main(page)).includes('1200,75'));
     await page.unroute('**/finance/**');
     errors.splice(0, errors.length, ...errors.filter((item) => !item.includes('ERR_FAILED')));
     await page.getByRole('button', { name: t.retry }).click();
-    await shows(page, '1201,75');
+    await shows(page, '1200,75');
 
     stage = 'responsive and languages';
     await page.getByRole('button', { name: 'Lite', exact: true }).click();
@@ -331,7 +361,7 @@ try {
     if (process.env.FINMD_STATE)
       await writeFile(
         process.env.FINMD_STATE,
-        JSON.stringify({ email, password, path: '/ru/app' + path, total: '1201,75' }),
+        JSON.stringify({ email, password, path: '/ru/app' + path, total: '1200,75' }),
       );
     assert.deepEqual(errors, []);
     console.log('server-workspace: PASS');

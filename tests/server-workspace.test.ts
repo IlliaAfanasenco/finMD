@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import en from '../messages/en.json';
 import ro from '../messages/ro.json';
 import ru from '../messages/ru.json';
+import { defaultOpeningDate, holdsMoney } from '@/features/server-workspace/accounts';
 import { financeUrl } from '@/features/server-workspace/types';
 
 function files(folder: string): string[] {
@@ -22,6 +23,17 @@ describe('server workspace', () => {
     const forbidden =
       /demo-store|use-finance'|finance-store|finance-data|workspace-records|access-session|company-context|features\/documents|mock-repository|localStorage|sessionStorage|indexedDB/;
     for (const file of sources) expect(readFileSync(file, 'utf8'), file).not.toMatch(forbidden);
+  });
+
+  it('starts a new account early enough to record yesterday', () => {
+    expect(defaultOpeningDate('2026-12-20')).toBe('2026-12-01');
+    expect(defaultOpeningDate('2026-12-01')).toBe('2026-11-01');
+    expect(defaultOpeningDate('2027-01-01')).toBe('2026-12-01');
+  });
+
+  it('warns before archiving any non-zero balance', () => {
+    expect(['0.01', '-5.00', '1000.50'].map(holdsMoney)).toEqual([true, true, true]);
+    expect(holdsMoney('0.00')).toBe(false);
   });
 
   it('keeps the selected registration in every finance address', () => {

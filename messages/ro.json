@@ -2224,7 +2224,8 @@
     },
     "entry": {
       "noAccount": "Această înregistrare nu are cont sau casierie.",
-      "addAccount": "Adaugă un cont sau o casierie"
+      "addAccount": "Adaugă un cont sau o casierie",
+      "beforeOpening": "Contul este ținut din {date}, o înregistrare mai veche nu va fi salvată. Data poate fi schimbată în secțiunea „Conturi” cât timp contul nu are operațiuni."
     },
     "onboarding": {
       "title": "Creați compania dumneavoastră",
@@ -2255,6 +2256,12 @@
     "archived": "Arhivate ({count})",
     "archivedHint": "Înregistrarea arhivată poate fi doar consultată.",
     "pendingHint": "Această sumă nu este încă inclusă în sold.",
-    "open": "Deschide cabinetul de lucru"
+    "open": "Deschide cabinetul de lucru",
+    "openingHint": "Operațiunile pot fi înregistrate începând cu această dată. Indicați soldul de la începutul acelei zile.",
+    "archiveHeld": {
+      "warning": "Pe cont sunt {amount}. După arhivare suma dispare din soldul total, iar contul nu poate fi încă restaurat din arhivă.",
+      "confirm": "Arhivează oricum",
+      "keep": "Păstrează contul"
+    }
   }
 }

@@ -2224,7 +2224,8 @@
     },
     "entry": {
       "noAccount": "This registration has no account or cash desk.",
-      "addAccount": "Add an account or cash desk"
+      "addAccount": "Add an account or cash desk",
+      "beforeOpening": "This account starts on {date}, an earlier entry will not be saved. The date can be changed under Accounts while the account has no entries."
     },
     "onboarding": {
       "title": "Create your company",
@@ -2255,6 +2256,12 @@
     "archived": "Archived ({count})",
     "archivedHint": "An archived record is read-only.",
     "pendingHint": "This amount is not included in the balance yet.",
-    "open": "Open the workspace"
+    "open": "Open the workspace",
+    "openingHint": "Entries can be recorded from this date on. Enter the balance as it was at the start of that day.",
+    "archiveHeld": {
+      "warning": "This account holds {amount}. Archiving removes it from the total balance, and the account cannot be restored from the archive yet.",
+      "confirm": "Archive anyway",
+      "keep": "Keep the account"
+    }
   }
 }

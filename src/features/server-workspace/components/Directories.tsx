@@ -17,13 +17,22 @@ import { ChoiceChips } from '@/features/lite-operations/components/ChoiceChips';
 import { LeaveNotice, useLeaveGuard } from '@/features/lite-operations/components/LeaveNotice';
 import { LiteRow } from '@/features/lite-operations/components/LiteRow';
 import type { Lookups, Overview } from '@/server/finance/journal-contracts';
+import { defaultOpeningDate, holdsMoney } from '../accounts';
 import { ApiError, getJson, sendJson, useLoad } from '../api';
 import { body, financeAction, financeUrl, type Context } from '../types';
 import { Pending, useErrorText } from './Messages';
 
 export type Directory = 'accounts' | 'counterparties' | 'categories';
 type Card_ = Record<string, unknown> & { id: string; name: string; version: number };
-type Row = { id: string; name: string; detail: string; amount: string; archived: boolean };
+type Row = {
+  id: string;
+  name: string;
+  detail: string;
+  amount: string;
+  archived: boolean;
+  // Set when archiving would take money out of the total.
+  held?: string;
+};
 
 export function Directories({
   context,
@@ -70,6 +79,7 @@ export function Directories({
         .filter(Boolean)
         .join(' · '),
       amount: money(minor(row.balance), currency),
+      held: holdsMoney(row.balance) ? money(minor(row.balance), currency) : undefined,
     }));
   } else if (resource === 'counterparties' && lookups.data) {
     rows = lookups.data.counterparties.map((row) => ({
@@ -149,6 +159,7 @@ export function Directories({
             id={panel.id}
             archived={selected?.archived}
             today={overview.data?.today}
+            held={selected?.held}
             onDirty={guard.setDirty}
             onDone={done}
           />
@@ -164,6 +175,7 @@ function Editor(props: {
   id?: string;
   archived?: boolean;
   today?: string;
+  held?: string;
   onDirty: (dirty: boolean) => void;
   onDone: () => void;
 }) {
@@ -198,6 +210,7 @@ function EditorFields({
   card,
   archived,
   today,
+  held,
   onDirty,
   onDone,
 }: Parameters<typeof Editor>[0] & { card?: Card_ }) {
@@ -217,7 +230,7 @@ function EditorFields({
     role: text('role') || 'customer',
     direction: text('direction') || 'expense',
     openingAmount: text('openingAmount').replace('.', entry('decimal')),
-    openingDate: text('openingDate') || today || '',
+    openingDate: text('openingDate') || (today ? defaultOpeningDate(today) : ''),
     digits: text('maskedNumber'),
     bank: text('bank'),
     phone: text('phone'),
@@ -226,6 +239,7 @@ function EditorFields({
   }));
   const [problem, setProblem] = useState<'name' | 'amount' | 'number' | 'email'>();
   const [error, setError] = useState<ApiError>();
+  const [confirmArchive, setConfirmArchive] = useState(false);
   const set = (name: keyof typeof values) => (value: string) =>
     setValues((current) => ({ ...current, [name]: value }));
   const editable = !archived && can(card ? 'finance.update' : 'finance.create');
@@ -278,6 +292,9 @@ function EditorFields({
       busy.current = false;
     }
   }
+
+  const archive = () =>
+    void send(`${resource}/${card?.id}/archive`, { expectedVersion: card?.version });
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -394,6 +411,7 @@ function EditorFields({
             problem === 'amount' ? account('errors.amount') : undefined,
           )}
           {field('openingDate', finance('openingDate'), { type: 'date', max: today })}
+          {editable && <p className="text-sm text-muted-foreground">{t('openingHint')}</p>}
           {field('bank', finance('bankName'))}
           {field(
             'digits',
@@ -404,6 +422,19 @@ function EditorFields({
         </>
       )}
       {error && <FormError>{errorText(error)}</FormError>}
+      {confirmArchive && held && (
+        <div role="alert" className="grid gap-2 rounded-md border border-destructive p-3">
+          <p className="text-sm">{t('archiveHeld.warning', { amount: held })}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="destructive" onClick={archive}>
+              {t('archiveHeld.confirm')}
+            </Button>
+            <Button variant="outline" onClick={() => setConfirmArchive(false)}>
+              {t('archiveHeld.keep')}
+            </Button>
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         {editable && (
           <Button type="submit" size="lg" className="flex-1">
@@ -416,12 +447,7 @@ function EditorFields({
           </Button>
         )}
         {card && !archived && can('finance.update') && can('finance.archive') && (
-          <Button
-            variant="outline"
-            onClick={() =>
-              void send(`${resource}/${card.id}/archive`, { expectedVersion: card.version })
-            }
-          >
+          <Button variant="outline" onClick={held ? () => setConfirmArchive(true) : archive}>
             {finance('archive')}
           </Button>
         )}
