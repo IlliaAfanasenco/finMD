@@ -38,7 +38,9 @@ Apply these rules to every subsequent finMD phase. Preserve security, financial 
 - Treat Lite and Pro as a personal display preference. Derive access in either mode from the same trusted identity, memberships and permission resolver. Enforce the same operation-level checks for direct requests, reads, mutations, downloads and exports.
 - Use one backend, database, domain model, set of business rules and regulatory engines. Reuse existing Phase 09 workspace scenarios and existing professional screens where applicable. Keep mode-specific layout, wording and navigation in the presentation layer.
 - Plan the account-level preference in personal settings. Default existing accounts to the current professional experience until they explicitly choose Lite.
-- Start Lite implementation in Phase 11.9 after Phase 11.8 is complete. Design subsequent tax engine, AI, OCR and government integration capabilities for both modes. See the [architecture](docs/lite-pro-architecture.md), [Lite UX](docs/lite-user-experience.md) and [Phase 11 plan](docs/phase-11-implementation-plan.md).
+- Phase 11.9 completes and accepts Lite after Phase 11.8. An early Lite slice is approved before that, limited to the presentation layer over existing shared operations: mode switching, navigation, wording and layout. This exception takes precedence over the start date in the linked plans. It does not change access, financial logic, schema or the Phase 11 order, and does not mean that 11.8 or 11.9 is complete.
+- Keep display mode and data source independent. The demo workspace stores its mode in the browser per demo profile, and personal accounts use the existing `UserPreferences.displayMode`. Never copy demo records or identifiers into server data, and never fall back to demo data when the server fails. Connect Lite to server data only through verified shared APIs.
+- Design subsequent tax engine, AI, OCR and government integration capabilities for both modes. See the [architecture](docs/lite-pro-architecture.md), [Lite UX](docs/lite-user-experience.md) and [Phase 11 plan](docs/phase-11-implementation-plan.md).
 
 ## Regulatory data
 

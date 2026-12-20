@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/Headers';
 import { Input } from '@/components/forms/Controls';
 import { FormField } from '@/components/forms/Fields';
+import { DisplayModeSetting } from '@/features/experience/components/DisplayModeSetting';
 import { LocaleSwitcher } from '@/components/navigation/LocaleSwitcher';
 import { ThemeSwitcher } from '@/components/navigation/ThemeSwitcher';
 import {
@@ -74,6 +75,7 @@ export function ProfilePage({ section }: { section: 'profile' | 'account' | 'sec
               <LocaleSwitcher />
               <ThemeSwitcher />
             </div>
+            <DisplayModeSetting />
           </>
         )}
         {section === 'security' && (

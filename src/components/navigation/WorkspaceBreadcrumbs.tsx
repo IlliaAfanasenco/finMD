@@ -3,14 +3,19 @@
 import { useTranslations } from 'next-intl';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Link, usePathname } from '@/i18n/navigation';
-import { navigation, navigationGroups } from '@/config/navigation';
+import { liteNavigationGroups, navigation, navigationGroups } from '@/config/navigation';
+import { useDisplayMode } from '@/features/experience/display-mode';
 
 export function WorkspaceBreadcrumbs() {
   const t = useTranslations('Shell');
   const nav = useTranslations('Navigation');
   const groups = useTranslations('NavigationGroups');
   const pathname = usePathname();
-  const currentItem = navigation.find((item) => item.href === pathname);
+  const lite = useDisplayMode() === 'Lite';
+  const liteItem = lite
+    ? liteNavigationGroups.flatMap(({ items }) => [...items]).find(({ href }) => href === pathname)
+    : undefined;
+  const currentItem = liteItem ?? navigation.find((item) => item.href === pathname);
   if (!currentItem) return null;
   const group = navigationGroups.find(({ items }) => items.some(({ href }) => href === pathname));
   const links =
@@ -18,7 +23,7 @@ export function WorkspaceBreadcrumbs() {
       ? []
       : [
           { id: 'dashboard', content: <Link href="/dashboard">{nav('dashboard')}</Link> },
-          ...(group && group.key !== 'workspace' && group.items.length > 1
+          ...(!lite && group && group.key !== 'workspace' && group.items.length > 1
             ? [
                 {
                   id: group.key,

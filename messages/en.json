@@ -29,7 +29,9 @@
     "regulatoryLibrary": "Regulatory library",
     "roles": "Roles and permissions",
     "auditLog": "Access audit",
-    "platformAdmin": "Platform administration"
+    "platformAdmin": "Platform administration",
+    "liteOperations": "Transactions",
+    "liteInvoices": "Invoices and bills"
   },
   "Shell": {
     "demoNotice": "Demo workspace. Use fictional data only.",
@@ -449,7 +451,9 @@
     "accounting": "Accounting",
     "management": "Management",
     "tools": "Tools",
-    "system": "System"
+    "system": "System",
+    "liteMain": "Main",
+    "liteMore": "More"
   },
   "Mobile": {
     "label": "Bottom navigation",
@@ -457,7 +461,8 @@
     "financeOverview": "Finance",
     "add": "Add",
     "documents": "Documents",
-    "more": "More"
+    "more": "More",
+    "liteOperations": "Transactions"
   },
   "Companies": {
     "switch": "Switch company",
@@ -1730,5 +1735,19 @@
     "en": "English",
     "ru": "Русский",
     "ro": "Română"
+  },
+  "Experience": {
+    "label": "Interface mode",
+    "Pro": "Pro",
+    "Lite": "Lite",
+    "description": {
+      "Pro": "All professional sections: finance, accounting, taxes and management.",
+      "Lite": "A short menu for an entrepreneur's everyday tasks. Other sections remain in Pro."
+    },
+    "scope": "This applies to this demo profile in this browser. Your data and permissions stay the same.",
+    "current": "Mode: {mode}",
+    "switchTo": "Switch to {mode}",
+    "saved": "Mode saved in this browser.",
+    "failed": "The mode could not be saved. The previous mode is still active, please try again."
   }
 }

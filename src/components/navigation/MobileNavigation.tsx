@@ -7,6 +7,7 @@ import { QuickActions } from '@/features/quick-actions/components/QuickActions';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useFinance } from '@/features/finance/use-finance';
 import { routeAllowed } from '@/features/access-management/route-access';
+import { useDisplayMode } from '@/features/experience/display-mode';
 import { cn } from '@/lib/utils';
 import { MobileMenu } from './MobileMenu';
 
@@ -17,6 +18,7 @@ export function MobileNavigation() {
   const t = useTranslations('Mobile');
   const { canInCompany } = useFinance();
   const pathname = usePathname();
+  const lite = useDisplayMode() === 'Lite';
   const currentFinance = financeNavigation.some(({ href }) => pathIsActive(pathname, href));
 
   function destination(key: keyof typeof mobileDestinations) {
@@ -42,7 +44,7 @@ export function MobileNavigation() {
     >
       <div className="mx-auto flex max-w-xl gap-0.5 [&>*]:flex-1">
         {destination('dashboard')}
-        {destination('financeOverview')}
+        {destination(lite ? 'liteOperations' : 'financeOverview')}
         <QuickActions
           trigger={
             <button type="button" className={cn(itemClass, 'text-primary')}>
