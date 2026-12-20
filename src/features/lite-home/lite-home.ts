@@ -96,9 +96,7 @@ export function getLiteHome(
         ? [{ key: 'unconfirmed' as const, count: unconfirmed, href: '/transactions' }]
         : []),
       ...attention.flatMap(({ key, count, href }) =>
-        key === 'incompleteDocuments' || key === 'newDocuments' || key === 'overdueTasks'
-          ? [{ key, count, href }]
-          : [],
+        key === 'incompleteDocuments' || key === 'newDocuments' ? [{ key, count, href }] : [],
       ),
     ],
     recent: localOperations({ ...financial, operations }, state.audit)

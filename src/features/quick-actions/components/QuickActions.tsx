@@ -45,6 +45,10 @@ export function QuickActions({
   const finance = useFinance();
   const lite = useDisplayMode() === 'Lite';
   const guard = useLeaveGuard();
+  // Lite says “issue an invoice”: the word for a bill is also the word for a bank account.
+  const liteHome = useTranslations('LiteHome');
+  const kindLabel = (value: RecordKind) =>
+    lite && value === 'invoice' ? liteHome('invoice') : t(value);
   const { company } = finance;
   const allowedKinds = recordKinds.filter((kind) =>
     finance.canInCompany(
@@ -113,7 +117,7 @@ export function QuickActions({
         } else if (guard.mayClose()) close();
       }}
       trigger={trigger}
-      title={kind ? t(kind) : t('title')}
+      title={kind ? kindLabel(kind) : t('title')}
       description={t('context', { name: company.name })}
       closeLabel={shell('close')}
     >
@@ -241,7 +245,7 @@ export function QuickActions({
                 className="w-full justify-between px-2 text-left"
                 onClick={() => setKind(item)}
               >
-                {t(item)}
+                {kindLabel(item)}
                 <ArrowRight aria-hidden="true" />
               </Button>
             </li>

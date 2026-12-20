@@ -247,7 +247,7 @@ describe('Lite home', () => {
       const { todo } = getLiteHome(demo, rows, today, demo.primaryId, 'month');
       expect(
         todo.every(({ key }) =>
-          ['unconfirmed', 'incompleteDocuments', 'newDocuments', 'overdueTasks'].includes(key),
+          ['unconfirmed', 'incompleteDocuments', 'newDocuments'].includes(key),
         ),
       ).toBe(true);
     }

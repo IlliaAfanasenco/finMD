@@ -118,7 +118,7 @@ await scoped.page.getByText('This registration has no account yet.', { exact: fa
 assert.equal(await scoped.page.getByRole('button', { name: 'Record income' }).count(), 0);
 assert.doesNotMatch(await scoped.page.locator('main').innerText(), /Transn\. rub\./);
 await shot(scoped.page, 'lite-home-en-moldova-empty');
-await scoped.page.getByRole('button', { name: 'Create an invoice' }).click();
+await scoped.page.getByRole('button', { name: 'Issue an invoice' }).click();
 const invoice = scoped.page.getByRole('dialog');
 await invoice.getByLabel('Amount · MDL').waitFor();
 await scoped.page.keyboard.press('Escape');
@@ -175,7 +175,7 @@ for (const [actor, buttons] of [
   const role = await open({ stored: { 'demo-actor': actor } });
   await home(role.page);
   await section(role.page, 'To pay').waitFor();
-  const names = /^(Record income|Record an expense|Create an invoice|Add a receipt)$/;
+  const names = /^(Record income|Record an expense|Issue an invoice|Add a receipt)$/;
   assert.equal(await role.page.getByRole('button', { name: names }).count(), buttons, actor);
   await role.context.close();
 }

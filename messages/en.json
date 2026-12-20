@@ -1762,7 +1762,7 @@
     "actions": "What would you like to do?",
     "income": "Record income",
     "expense": "Record an expense",
-    "invoice": "Create an invoice",
+    "invoice": "Issue an invoice",
     "receipt": "Add a receipt",
     "toPay": {
       "title": "To pay",
@@ -1781,8 +1781,7 @@
       "empty": "Nothing urgent.",
       "unconfirmed": "{count, plural, one {# transaction to confirm} other {# transactions to confirm}}",
       "incompleteDocuments": "{count, plural, one {# document with errors} other {# documents with errors}}",
-      "newDocuments": "{count, plural, one {# document to review} other {# documents to review}}",
-      "overdueTasks": "{count, plural, one {# overdue task} other {# overdue tasks}}"
+      "newDocuments": "{count, plural, one {# document to review} other {# documents to review}}"
     },
     "month": {
       "title": "Money in and out",

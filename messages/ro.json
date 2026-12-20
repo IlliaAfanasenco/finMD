@@ -1762,7 +1762,7 @@
     "actions": "Ce doriți să faceți?",
     "income": "Înregistrează un venit",
     "expense": "Înregistrează o cheltuială",
-    "invoice": "Creează o factură",
+    "invoice": "Emite o factură",
     "receipt": "Adaugă un bon",
     "toPay": {
       "title": "De plătit",
@@ -1781,8 +1781,7 @@
       "empty": "Nu aveți nimic urgent.",
       "unconfirmed": "{count, plural, one {O operațiune de confirmat} few {# operațiuni de confirmat} other {# de operațiuni de confirmat}}",
       "incompleteDocuments": "{count, plural, one {Un document cu erori} few {# documente cu erori} other {# de documente cu erori}}",
-      "newDocuments": "{count, plural, one {Un document de verificat} few {# documente de verificat} other {# de documente de verificat}}",
-      "overdueTasks": "{count, plural, one {O sarcină întârziată} few {# sarcini întârziate} other {# de sarcini întârziate}}"
+      "newDocuments": "{count, plural, one {Un document de verificat} few {# documente de verificat} other {# de documente de verificat}}"
     },
     "month": {
       "title": "Intrări și ieșiri",
