@@ -27,12 +27,19 @@ type ProvisioningPolicy = (
   scope: { userId: string; organizationId: string },
 ) => Promise<boolean>;
 
+// Optional steps that must commit or roll back together with the company.
+type ProvisioningSteps = {
+  organization?: (tx: Transaction, id: string) => Promise<unknown>;
+  company?: (tx: Transaction, companyId: string) => Promise<unknown>;
+};
+
 // The trusted provisioning caller supplies its organization permission policy.
 export async function provisionCompanyWithOwner(
   db: Database,
   canProvision: ProvisioningPolicy,
   secret: string,
   input: unknown,
+  steps: ProvisioningSteps = {},
 ) {
   const validated = command.safeParse(input);
   if (!validated.success) throw new AuthFailure(400, 'invalid');
@@ -45,6 +52,7 @@ export async function provisionCompanyWithOwner(
     return await accessTransaction(db, async (tx) => {
       actorId = undefined;
       const session = await requireVerifiedSession(tx, secret, async () => {
+        await steps.organization?.(tx, organizationId);
         const [organization] = await tx.$queryRaw<{ id: string }[]>`
           SELECT id FROM organizations WHERE id = ${organizationId}::uuid AND archived_at IS NULL
           FOR SHARE`;
@@ -115,6 +123,7 @@ export async function provisionCompanyWithOwner(
         data: { companyId, membershipId: member.id, roleId: role.id, assignedAt: now },
       });
       requireState((await activeOwners(tx, companyId, now)).length === 1);
+      await steps.company?.(tx, companyId);
       const event = await writeAccessSuccess(
         tx,
         { companyId, actorId, action, correlationId },
