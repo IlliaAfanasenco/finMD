@@ -1803,5 +1803,130 @@
       "empty": "Your income and expenses will appear here.",
       "unconfirmed": "Not confirmed"
     }
+  },
+  "LiteOperations": {
+    "decimal": ".",
+    "title": {
+      "transactions": "Transactions",
+      "income": "Income",
+      "expenses": "Expenses"
+    },
+    "demo": "Demo data, not real money",
+    "registration": "Registration and currency",
+    "add": {
+      "income": "Record income",
+      "expense": "Record an expense",
+      "transfer": "Move between accounts"
+    },
+    "search": "Find a transaction",
+    "show": "Show",
+    "views": {
+      "all": "All",
+      "income": "Income",
+      "expense": "Expenses",
+      "unconfirmed": "Not confirmed"
+    },
+    "found": "Found: {count}",
+    "showAll": "Show all",
+    "totals": {
+      "income": "In {amount}",
+      "expense": "Out {amount}"
+    },
+    "empty": {
+      "title": "No transactions yet",
+      "hint": "Record your first income or expense. It will appear here right away.",
+      "filtered": "Nothing found"
+    },
+    "showMore": "Show more ({count})",
+    "panel": {
+      "details": "Transaction",
+      "edit": "Edit transaction",
+      "repeat": "Repeat transaction",
+      "transfer": "Move between accounts"
+    },
+    "context": "Demo workspace · {name}",
+    "amount": "How much?",
+    "amountPlaceholder": "0.00",
+    "description": {
+      "income": "What was it for?",
+      "expense": "What did you spend it on?"
+    },
+    "placeholder": {
+      "income": "For example, website payment",
+      "expense": "For example, office rent"
+    },
+    "defaultName": {
+      "income": "Income",
+      "expense": "Expense"
+    },
+    "category": "Category",
+    "optional": "optional",
+    "allCategories": "All categories",
+    "date": "When?",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "otherDate": "Another date",
+    "account": {
+      "income": "Where did the money arrive?",
+      "expense": "Where did you pay from?"
+    },
+    "more": "Add details",
+    "invoice": {
+      "income": "Payment of your invoice",
+      "expense": "Payment of a supplier bill"
+    },
+    "noInvoice": "Not linked to an invoice",
+    "party": {
+      "income": "From whom?",
+      "expense": "To whom?"
+    },
+    "notSpecified": "Not specified",
+    "comment": "Comment",
+    "submit": {
+      "income": "Save income",
+      "expense": "Save expense",
+      "pending": "Send for confirmation"
+    },
+    "saveChanges": "Save changes",
+    "saving": "Saving…",
+    "back": "Back",
+    "noAccount": "First add an account or cash desk in this currency.",
+    "addAccount": "Add an account or cash desk",
+    "errors": {
+      "amount": "Enter an amount above zero, for example 1250.50.",
+      "date": "Choose today or a past date."
+    },
+    "saved": {
+      "income": "Income recorded",
+      "expense": "Expense recorded",
+      "pending": "Sent for confirmation",
+      "balance": "{account}: now {amount}"
+    },
+    "done": "Done",
+    "another": {
+      "income": "Record more income",
+      "expense": "Record another expense"
+    },
+    "view": "Open the record",
+    "accountLabel": "Account",
+    "accounts": "Accounts",
+    "document": "Document",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "repeat": "Repeat",
+    "cancelEntry": "Void entry",
+    "cancelTitle": "Void this entry?",
+    "cancelHint": "The amount will no longer count towards your balance. The entry stays in the list marked as voided.",
+    "keep": "Keep it",
+    "unconfirmedHint": "This amount is not included in the balance yet.",
+    "status": {
+      "unconfirmed": "Not confirmed",
+      "cancelled": "Voided"
+    },
+    "leave": {
+      "question": "Close without saving? What you entered will be lost.",
+      "stay": "Keep editing",
+      "close": "Close"
+    }
   }
 }

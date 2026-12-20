@@ -1803,5 +1803,130 @@
       "empty": "Aici vor apărea veniturile și cheltuielile.",
       "unconfirmed": "Neconfirmată"
     }
+  },
+  "LiteOperations": {
+    "decimal": ",",
+    "title": {
+      "transactions": "Operațiuni",
+      "income": "Venituri",
+      "expenses": "Cheltuieli"
+    },
+    "demo": "Date demo, nu bani reali",
+    "registration": "Înregistrare și monedă",
+    "add": {
+      "income": "Înregistrează un venit",
+      "expense": "Înregistrează o cheltuială",
+      "transfer": "Transferă între conturi"
+    },
+    "search": "Caută o operațiune",
+    "show": "Afișează",
+    "views": {
+      "all": "Toate",
+      "income": "Venituri",
+      "expense": "Cheltuieli",
+      "unconfirmed": "Neconfirmate"
+    },
+    "found": "Găsite: {count}",
+    "showAll": "Afișează toate",
+    "totals": {
+      "income": "Au intrat {amount}",
+      "expense": "Au ieșit {amount}"
+    },
+    "empty": {
+      "title": "Nu există încă operațiuni",
+      "hint": "Înregistrați primul venit sau prima cheltuială. Va apărea imediat aici.",
+      "filtered": "Nu s-a găsit nimic"
+    },
+    "showMore": "Afișează mai multe ({count})",
+    "panel": {
+      "details": "Operațiune",
+      "edit": "Modifică operațiunea",
+      "repeat": "Repetă operațiunea",
+      "transfer": "Transfer între conturi"
+    },
+    "context": "Spațiu demonstrativ · {name}",
+    "amount": "Cât?",
+    "amountPlaceholder": "0,00",
+    "description": {
+      "income": "Pentru ce ați primit banii?",
+      "expense": "Pe ce ați cheltuit?"
+    },
+    "placeholder": {
+      "income": "De exemplu, plata pentru site",
+      "expense": "De exemplu, chiria biroului"
+    },
+    "defaultName": {
+      "income": "Venit",
+      "expense": "Cheltuială"
+    },
+    "category": "Categorie",
+    "optional": "opțional",
+    "allCategories": "Toate categoriile",
+    "date": "Când?",
+    "today": "Astăzi",
+    "yesterday": "Ieri",
+    "otherDate": "Altă dată",
+    "account": {
+      "income": "Unde au intrat banii?",
+      "expense": "De unde ați plătit?"
+    },
+    "more": "Adaugă detalii",
+    "invoice": {
+      "income": "Plata facturii emise",
+      "expense": "Plata facturii furnizorului"
+    },
+    "noInvoice": "Fără legătură cu o factură",
+    "party": {
+      "income": "De la cine?",
+      "expense": "Cui?"
+    },
+    "notSpecified": "Nespecificat",
+    "comment": "Comentariu",
+    "submit": {
+      "income": "Înregistrează venitul",
+      "expense": "Înregistrează cheltuiala",
+      "pending": "Trimite spre confirmare"
+    },
+    "saveChanges": "Salvează modificările",
+    "saving": "Se salvează…",
+    "back": "Înapoi",
+    "noAccount": "Adăugați mai întâi un cont sau o casierie în această monedă.",
+    "addAccount": "Adaugă un cont sau o casierie",
+    "errors": {
+      "amount": "Introduceți o sumă mai mare decât zero, de exemplu 1250,50.",
+      "date": "Alegeți data de astăzi sau o dată trecută."
+    },
+    "saved": {
+      "income": "Venit înregistrat",
+      "expense": "Cheltuială înregistrată",
+      "pending": "Trimis spre confirmare",
+      "balance": "{account}: acum {amount}"
+    },
+    "done": "Gata",
+    "another": {
+      "income": "Încă un venit",
+      "expense": "Încă o cheltuială"
+    },
+    "view": "Deschide înregistrarea",
+    "accountLabel": "Cont",
+    "accounts": "Conturi",
+    "document": "Document",
+    "confirm": "Confirmă",
+    "edit": "Modifică",
+    "repeat": "Repetă",
+    "cancelEntry": "Anulează înregistrarea",
+    "cancelTitle": "Anulați această înregistrare?",
+    "cancelHint": "Suma nu va mai fi inclusă în sold. Înregistrarea rămâne în listă cu mențiunea „Anulată”.",
+    "keep": "Nu anula",
+    "unconfirmedHint": "Această sumă nu este încă inclusă în sold.",
+    "status": {
+      "unconfirmed": "Neconfirmată",
+      "cancelled": "Anulată"
+    },
+    "leave": {
+      "question": "Închideți fără a salva? Datele introduse se vor pierde.",
+      "stay": "Continuă",
+      "close": "Închide"
+    }
   }
 }

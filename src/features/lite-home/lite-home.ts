@@ -6,6 +6,7 @@ import { currencyByJurisdiction } from '@/features/companies/company.service';
 import { getPeriod } from '@/features/dashboard/services/periods';
 import { summarizeWorkspace } from '@/features/dashboard/services/workspace-overview';
 import { scopeFinance, type FinanceWorkspace } from '@/features/finance/finance-data';
+import { localOperations } from '@/features/lite-operations/lite-operations';
 import type { WorkspaceRecord } from '@/features/workspace-records/record.service';
 
 export const litePeriods = ['month', 'previousMonth'] as const;
@@ -100,7 +101,9 @@ export function getLiteHome(
           : [],
       ),
     ],
-    recent: operations.filter(({ status }) => status !== 'cancelled').slice(0, 5),
+    recent: localOperations({ ...financial, operations }, state.audit)
+      .filter(({ row }) => row.status !== 'cancelled')
+      .slice(0, 5),
   };
 }
 export type LiteHome = ReturnType<typeof getLiteHome>;

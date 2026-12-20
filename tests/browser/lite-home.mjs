@@ -81,7 +81,7 @@ await page.getByRole('button', { name: 'Record an expense' }).click();
 const dialog = page.getByRole('dialog');
 await dialog.locator('[name=description]').fill('Lite test expense');
 await dialog.locator('[name=amount]').fill('12.34');
-await dialog.locator('button[value=posted]').click();
+await dialog.locator('button[type=submit]').click();
 await dialog.getByRole('status').waitFor();
 await page.keyboard.press('Escape');
 await dialog.waitFor({ state: 'detached' });
@@ -166,10 +166,9 @@ assert.match(await section(both.page, 'Money in your accounts').innerText(), /50
 await both.page.getByRole('button', { name: 'Record income' }).click();
 const options = await both.page
   .getByRole('dialog')
-  .getByLabel('Account', { exact: true })
-  .locator('option')
-  .allInnerTexts();
-assert.deepEqual(options, ['Lei account · MDL']);
+  .locator('[name=account]')
+  .evaluateAll((items) => items.map((item) => item.value));
+assert.deepEqual(options, ['Lei account']);
 await both.context.close();
 console.log('PASS PMR and Moldova keep separate balances, currencies and forms');
 

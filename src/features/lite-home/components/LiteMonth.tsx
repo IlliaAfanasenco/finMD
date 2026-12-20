@@ -1,11 +1,11 @@
 import { useTranslations } from 'next-intl';
 import { useFinanceFormat } from '@/components/financial/use-finance-format';
 import { Card } from '@/components/ui/Card';
+import { ChoiceBar } from '@/components/ui/ChoiceBar';
 import { displayRatio } from '@/domain/finance/money';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { litePeriods, type LiteHome, type LitePeriod } from '../lite-home';
-import { ChoiceBar } from './ChoiceBar';
 
 const rows = [
   { key: 'income', href: '/income', color: 'bg-chart-2' },

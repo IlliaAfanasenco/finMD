@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card';
 import type { Currency } from '@/domain/finance/model';
 import { PanelLink } from '@/features/dashboard/components/PanelLink';
 import type { LiteHome } from '../lite-home';
-import { LiteRow } from './LiteRow';
+import { LiteRow } from '@/features/lite-operations/components/LiteRow';
 
 const visibleBills = { toPay: 4, toReceive: 3 };
 

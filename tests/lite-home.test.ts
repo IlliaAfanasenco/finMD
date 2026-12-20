@@ -213,7 +213,7 @@ describe('Lite home', () => {
     const previous = home(pmr, 'previousMonth');
     expect(previous.cash).toBe(home(pmr).cash);
     expect(previous.flow).toEqual({ income: 0n, expenses: 0n, net: 0n });
-    const ids = home(pmr).recent.map(({ id }) => id);
+    const ids = home(pmr).recent.map(({ row }) => row.id);
     expect(ids).toContain('waiting');
     expect(ids).not.toContain('void');
     expect(ids).not.toContain('future');

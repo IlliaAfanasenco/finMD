@@ -6,12 +6,12 @@ import { ErrorState } from '@/components/feedback/States';
 import { useFinanceFormat } from '@/components/financial/use-finance-format';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ChoiceBar } from '@/components/ui/ChoiceBar';
 import { PageHeader } from '@/components/ui/Headers';
 import { currencyByJurisdiction } from '@/features/companies/company.service';
 import { useFinanceLabels } from '@/features/finance/components/finance-labels';
 import { useFinance } from '@/features/finance/use-finance';
 import { getLiteHome, type LitePeriod } from '../lite-home';
-import { ChoiceBar } from './ChoiceBar';
 import { LiteActions } from './LiteActions';
 import { LiteBills } from './LiteBills';
 import { LiteMoney } from './LiteMoney';
@@ -76,7 +76,7 @@ export function LiteHomePage() {
           </div>
           <div className="grid min-w-0 gap-4 lg:gap-5">
             <LiteMonth home={home} value={period} onValueChange={setPeriod} />
-            <LiteRecent operations={home.recent} />
+            <LiteRecent operations={home.recent} currency={home.currency} />
           </div>
         </div>
       )}

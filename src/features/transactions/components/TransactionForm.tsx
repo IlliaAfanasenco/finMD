@@ -21,6 +21,7 @@ import { useFinanceLabels } from '@/features/finance/components/finance-labels';
 import { decimalText, documentIds, fieldText } from '@/features/finance/form-values';
 import type { FinanceError } from '@/features/finance/finance-service';
 import type { FinanceSession } from '@/features/finance/use-finance';
+import { transactionNumber } from '../transaction-rules';
 import { readTransfer } from '@/features/transfers/transfer-form';
 import { Link } from '@/i18n/navigation';
 
@@ -157,8 +158,7 @@ export function TransactionForm({
         id,
         companyId: company.id,
         registrationId,
-        number:
-          fieldText(data, 'number') || (existing?.number ?? 'TX-' + id.slice(0, 8).toUpperCase()),
+        number: fieldText(data, 'number') || (existing?.number ?? transactionNumber(id)),
         description: fieldText(data, 'description'),
         date: fieldText(data, 'date'),
         type,

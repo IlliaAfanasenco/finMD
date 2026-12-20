@@ -19,6 +19,9 @@ import { FormField } from '@/components/forms/Fields';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Overlays';
 import { Link } from '@/i18n/navigation';
+import { useDisplayMode } from '@/features/experience/display-mode';
+import { LeaveNotice, useLeaveGuard } from '@/features/lite-operations/components/LeaveNotice';
+import { LiteOperationEntry } from '@/features/lite-operations/components/LiteOperationEntry';
 import { validateQuickAction } from '../quick-action.service';
 
 type Validation = ReturnType<typeof validateQuickAction>;
@@ -37,6 +40,8 @@ export function QuickActions({
   const t = useTranslations('QuickActions');
   const shell = useTranslations('Shell');
   const finance = useFinance();
+  const lite = useDisplayMode() === 'Lite';
+  const guard = useLeaveGuard();
   const { company } = finance;
   const allowedKinds = recordKinds.filter((kind) =>
     finance.canInCompany(
@@ -56,7 +61,12 @@ export function QuickActions({
   const errorFor = (field: Validation['field']) =>
     result?.error && result.field === field ? t(result.error) : undefined;
 
+  function close() {
+    setOpen(false);
+    reset();
+  }
   function reset() {
+    guard.reset();
     setKind(undefined);
     setFinancialRecord(undefined);
     setResult(undefined);
@@ -94,15 +104,17 @@ export function QuickActions({
       responsive
       open={open}
       onOpenChange={(value) => {
-        setOpen(value);
-        if (value) setKind(initialKind);
-        else reset();
+        if (value) {
+          setOpen(true);
+          setKind(initialKind);
+        } else if (guard.mayClose()) close();
       }}
       trigger={trigger}
       title={kind ? t(kind) : t('title')}
       description={t('context', { name: company.name })}
       closeLabel={shell('close')}
     >
+      {guard.asking && <LeaveNotice onStay={guard.stay} onLeave={close} />}
       {financialRecord || result?.record ? (
         <div className="grid gap-3">
           <p role="status">{t('saved')}</p>
@@ -127,6 +139,16 @@ export function QuickActions({
             {t('another')}
           </Button>
         </div>
+      ) : lite && (kind === 'income' || kind === 'expense') ? (
+        <LiteOperationEntry
+          key={company.id + kind}
+          session={finance}
+          kind={kind}
+          registrationId={registrationId}
+          onDirty={guard.setDirty}
+          onBack={initialKind ? undefined : reset}
+          onDone={close}
+        />
       ) : kind === 'income' || kind === 'expense' ? (
         <TransactionForm
           key={company.id + kind}

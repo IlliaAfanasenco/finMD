@@ -65,7 +65,21 @@ const expected = [
 assert.deepEqual(await links(page), expected);
 assert.equal(new URL(page.url()).pathname, '/en/transactions');
 assert.equal(await page.getByRole('banner').getByRole('button').first().innerText(), company);
-assert.deepEqual(await page.locator('main table tbody tr').allInnerTexts(), rows);
+// Lite shows the same records as a list instead of the Pro table.
+const list = (await page.locator('main section ul button').allInnerTexts()).map((text) =>
+  text.split('\n').map((line) => line.trim()),
+);
+const unmatched = [...list];
+for (const row of rows) {
+  const cells = row.split('\t').map((cell) => cell.trim());
+  // Entries of one day can be ordered differently. Own transfers are neutral in Lite.
+  const index = unmatched.findIndex(([title, ...details]) => {
+    const amount = details.find((line) => line.includes('Transn. rub.'))?.split('\u00a0')[0];
+    return cells.includes(title) && (cells.includes(amount) || cells.includes('-' + amount));
+  });
+  assert.notEqual(index, -1, 'missing in Lite: ' + row);
+  unmatched.splice(index, 1);
+}
 await page.getByText('Demo workspace. Use fictional data only.').waitFor();
 await shot(page, 'lite-desktop');
 console.log('PASS switch keeps page, company, records and the demo notice');
