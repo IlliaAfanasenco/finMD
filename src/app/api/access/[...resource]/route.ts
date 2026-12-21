@@ -1,5 +1,5 @@
 import { createInvitationService } from '@/server/access/invitations';
-import { mailpit } from '@/server/auth/email';
+import { mailer } from '@/server/auth/email';
 import { createAccessManagementRepository } from '@/server/database/access-management-repository';
 import type { NextRequest } from 'next/server';
 import { accessRequest, accessMutation } from '@/server/access/http';
@@ -29,7 +29,7 @@ export async function POST(
 ) {
   return accessMutation(request, (await params).resource, authConfig, (config, secret, input) =>
     createInvitationService(
-      createAccessManagementRepository(getDatabaseClient(), mailpit(config)),
+      createAccessManagementRepository(getDatabaseClient(), mailer(config)),
     ).execute(secret, input),
   );
 }

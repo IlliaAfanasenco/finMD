@@ -5,7 +5,7 @@ import { getDatabaseClient } from '@/server/database/connection';
 import { createAccountService } from '@/server/auth/service';
 import { createAccountRepository } from '@/server/database/auth/repository';
 import { authConfig } from './config';
-import { mailpit } from './email';
+import { mailer } from './email';
 import { absoluteSeconds, authCommand, AuthFailure } from './policy';
 
 const headers = {
@@ -38,7 +38,7 @@ export async function accountRequest(request: NextRequest, operation: string) {
     if (message)
       after(async () => {
         try {
-          await mailpit(config).send(message);
+          await mailer(config).send(message);
         } catch {
           console.error('Local authentication mail unavailable.');
         }

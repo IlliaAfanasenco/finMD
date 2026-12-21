@@ -75,6 +75,19 @@ export function journalRepository(tx: Transaction, scope: FinanceScope) {
           AND a.id=${accountId}::uuid FOR SHARE`;
       return row;
     },
+    // Current balance of one account: its opening plus every posted signed entry.
+    async accountBalance(accountId: string) {
+      const [row] = await tx.$queryRaw<{ balance: string }[]>`
+        SELECT (o.amount + COALESCE((
+          SELECT SUM(CASE WHEN e.direction='income' THEN e.amount ELSE -e.amount END)
+          FROM transaction_entries e
+          JOIN financial_transactions t ON (t.company_id,t.id)=(e.company_id,e.transaction_id)
+          WHERE e.company_id=o.company_id AND e.account_id=o.account_id AND t.status='posted'
+        ),0))::numeric(40,2)::text AS balance
+        FROM opening_balances o
+        WHERE o.company_id=${companyId}::uuid AND o.account_id=${accountId}::uuid`;
+      return row?.balance;
+    },
     category(id: string) {
       return tx.transactionCategory.findFirst({
         where: { companyId, registrationId, id },

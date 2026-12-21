@@ -153,6 +153,12 @@ export function createJournalCommandService(db: Database, clock = () => new Date
         if (account.archived && !allowArchived) throw new FinanceFailure(422, 'locked');
         if (date < account.openingDate) throw new FinanceFailure(422, 'opening');
       }
+      // An outgoing posted amount may not take the account below zero.
+      async function enough(accountId: string, outgoing: string) {
+        const balance = await repo.accountBalance(accountId);
+        if (balance === undefined || minor(balance) < minor(outgoing))
+          throw new FinanceFailure(422, 'insufficient');
+      }
       let result: { id: string; version: number };
       if (cmd.action === 'create') {
         const { data } = cmd;
@@ -169,6 +175,8 @@ export function createJournalCommandService(db: Database, clock = () => new Date
           if (!party) throw new FinanceFailure(404, 'denied');
           if (party.archived) throw new FinanceFailure(422, 'locked');
         }
+        if (data.type === 'expense' && data.status === 'posted')
+          await enough(data.accountId, data.amount);
         result = await repo.create({
           data,
           authorId: actorId,
@@ -187,6 +195,7 @@ export function createJournalCommandService(db: Database, clock = () => new Date
           inRegistration(cmd.data.date);
           if (cmd.data.date < current.date) throw new FinanceFailure(422, 'opening');
           await openAccount(current.accountId, cmd.data.date, true);
+          if (current.type === 'income') await enough(current.accountId, current.amount);
           result = await repo.create({
             data: {
               type: current.type,
@@ -212,6 +221,7 @@ export function createJournalCommandService(db: Database, clock = () => new Date
           if (status === 'posted') {
             inRegistration(current.date);
             await openAccount(current.accountId, current.date);
+            if (current.type === 'expense') await enough(current.accountId, current.amount);
           }
           if (!(await repo.transition(transactionId, cmd.expectedVersion, status, now)))
             throw new FinanceFailure(409, 'conflict');

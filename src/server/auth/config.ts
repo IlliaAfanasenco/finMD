@@ -20,7 +20,9 @@ export function authConfig() {
   return {
     origin,
     secret,
-    mailOrigin: trustedOrigin(process.env.MAILPIT_ORIGIN, true),
+    mailOrigin: process.env.MAILPIT_ORIGIN
+      ? trustedOrigin(process.env.MAILPIT_ORIGIN, true)
+      : undefined,
     cookie: origin.startsWith('https:') ? '__Host-finmd-session' : 'finmd-local-session',
   };
 }

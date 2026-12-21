@@ -2245,6 +2245,7 @@
       "currency": "The currency does not match the registration.",
       "locked": "Not possible: the record is in use or its status has changed.",
       "future": "The date cannot be in the future.",
+      "insufficient": "The account balance is not enough: the balance cannot become negative.",
       "invalid": "Check what you entered.",
       "limited": "Too many attempts. Try again later.",
       "network": "No connection to the server. Nothing is substituted, please try again.",

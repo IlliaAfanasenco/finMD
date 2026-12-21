@@ -6,4 +6,4 @@
 
 Порядок релиза: резервная копия БД, `pnpm check:env`, `pnpm db:migrate:deploy`, `pnpm db:migrate:status`, запуск нового образа. Пробы: `/api/health` (жив ли процесс) и `/api/health?ready=1` (доступна ли БД, иначе 503).
 
-Известное ограничение: отправка писем реализована только через локальный Mailpit (`MAILPIT_ORIGIN`). Для продакшена нужен реальный почтовый провайдер; до этого подтверждение e-mail и сброс пароля в облаке не работают. Подробнее об окружении Northflank: [northflank-backend-deployment.md](northflank-backend-deployment.md).
+Почта: при заданных `RESEND_API_KEY` и `MAIL_FROM` (адрес на подтверждённом у провайдера домене) письма уходят через Resend; иначе используется локальный Mailpit (`MAILPIT_ORIGIN`). Другой провайдер добавляется как ещё одна реализация `EmailService` в `src/server/auth/email.ts`. Подробнее об окружении Northflank: [northflank-backend-deployment.md](northflank-backend-deployment.md).
