@@ -145,6 +145,21 @@ export function journalCases(db: PrismaClient) {
       });
     });
 
+    it('never lets a posted outgoing amount make an account balance negative', async () => {
+      const t = await setup();
+      await expect(t.create(t.pmr, t.entry({ amount: '100.01' }))).rejects.toMatchObject({
+        status: 422,
+        code: 'insufficient',
+      });
+      await t.create(t.pmr, t.entry({ amount: '100.00' }));
+      expect(await t.overview()).toMatchObject({ total: '0.00' });
+      // A pending expense may exist, but it cannot be confirmed without the money.
+      const waiting = await t.create(t.pmr, t.entry({ status: 'pending', amount: '1.00' }));
+      await expect(t.act(t.pmr, 'confirm', waiting.id, waiting.version)).rejects.toMatchObject({
+        code: 'insufficient',
+      });
+    });
+
     it('confirms, cancels and reverses without ever rewriting a posted entry', async () => {
       const t = await setup();
       const waiting = await t.create(t.pmr, t.entry({ status: 'pending', amount: '7.00' }));

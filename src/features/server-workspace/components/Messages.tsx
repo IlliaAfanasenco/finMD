@@ -13,6 +13,7 @@ const known = [
   'currency',
   'locked',
   'future',
+  'insufficient',
   'invalid',
   'limited',
   'network',

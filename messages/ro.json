@@ -2245,6 +2245,7 @@
       "currency": "Moneda nu corespunde înregistrării.",
       "locked": "Acțiunea nu este posibilă: înregistrarea este folosită sau starea s-a schimbat.",
       "future": "Data nu poate fi în viitor.",
+      "insufficient": "Sold insuficient în cont: soldul nu poate deveni negativ.",
       "invalid": "Verificați datele introduse.",
       "limited": "Prea multe încercări. Reveniți mai târziu.",
       "network": "Nu există legătură cu serverul. Nimic nu este substituit, încercați din nou.",
