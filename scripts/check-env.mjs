@@ -2,6 +2,8 @@
 // Usage: node scripts/check-env.mjs   (run before `next start` or as a release step)
 const errors = [];
 const env = process.env;
+if (!env.RESEND_API_KEY || !env.MAIL_FROM)
+  errors.push('RESEND_API_KEY and MAIL_FROM are required for e-mail verification');
 if (!env.DATABASE_URL || !URL.canParse(env.DATABASE_URL))
   errors.push('DATABASE_URL is missing or not a URL');
 if (!env.AUTH_SECRET || env.AUTH_SECRET.length < 32)
