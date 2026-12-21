@@ -10,6 +10,7 @@
     "dev": "next dev",
     "build": "pnpm db:generate && next build --webpack",
     "start": "next start -H 0.0.0.0",
+    "check:env": "node scripts/check-env.mjs",
     "lint": "eslint .",
     "typecheck": "pnpm db:generate && tsc --noEmit",
     "format": "prettier --write .",
