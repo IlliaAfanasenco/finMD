@@ -4,9 +4,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import en from '../../messages/en.json' with { type: 'json' };
 import ru from '../../messages/ru.json' with { type: 'json' };
-import ro from '../../messages/ro.json' with { type: 'json' };
 
 const playwright = await import(process.env.FINMD_PLAYWRIGHT ?? 'playwright');
 const base = process.env.FINMD_URL ?? 'http://localhost:3000';
