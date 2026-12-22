@@ -2382,7 +2382,17 @@
       "mb": "{count} MB",
       "invoice": "Factură"
     },
-    "export": "Exportă în CSV (ultimele 12 luni)"
+    "export": "Exportă în CSV (ultimele 12 luni)",
+    "calendar": {
+      "empty": "Nu există termene apropiate",
+      "emptyHint": "Aici vor apărea scadențele facturilor dvs.",
+      "overdue": "Restante",
+      "week": "Următoarele 7 zile",
+      "later": "Mai târziu",
+      "toReceive": "Așteptăm plata",
+      "toPay": "De plătit",
+      "open": "Deschide facturile"
+    }
   },
   "AccountShell": {
     "proNotice": "Sunteți autentificat ca {name}. Pro arată deocamdată date demonstrative, nu ale dumneavoastră: partea de server pentru Pro nu este conectată.",

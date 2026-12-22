@@ -49,3 +49,55 @@ jobs:
           docker run -d --name finmd -p 3000:3000 finmd:ci
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:3000/api/health && exit 0; sleep 2; done
           docker logs finmd; exit 1
+  e2e:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18.7-bookworm
+        env:
+          POSTGRES_USER: finmd
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: finmd_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U finmd -d finmd_e2e" --health-interval 3s
+          --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://finmd:ci-only-password@localhost:5432/finmd_e2e
+      AUTH_ORIGIN: http://localhost:3000
+      AUTH_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      MAILPIT_ORIGIN: http://127.0.0.1:8025
+      FINMD_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate:deploy
+      - run: pnpm build
+      - name: Start the local mail stand-in and the app
+        run: |
+          node scripts/dev-mail.mjs > mail.log 2>&1 &
+          pnpm start > app.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://localhost:3000/api/health && break; sleep 2; done
+      - name: Install a browser for the test
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.52.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser test of the signed-in Lite app
+        env:
+          FINMD_PLAYWRIGHT: ${{ runner.temp }}/pw/node_modules/playwright/index.mjs
+          FINMD_EVIDENCE: ${{ runner.temp }}/evidence
+        run: node tests/browser/server-workspace.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-evidence
+          path: |
+            ${{ runner.temp }}/evidence
+            app.log
+            mail.log
+          if-no-files-found: ignore

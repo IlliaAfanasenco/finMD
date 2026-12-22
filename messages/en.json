@@ -2382,7 +2382,17 @@
       "mb": "{count} MB",
       "invoice": "Invoice"
     },
-    "export": "Export to CSV (last 12 months)"
+    "export": "Export to CSV (last 12 months)",
+    "calendar": {
+      "empty": "No upcoming deadlines",
+      "emptyHint": "Payment due dates of your invoices will appear here.",
+      "overdue": "Overdue",
+      "week": "Next 7 days",
+      "later": "Later",
+      "toReceive": "Awaiting payment",
+      "toPay": "To pay",
+      "open": "Open invoices"
+    }
   },
   "AccountShell": {
     "proNotice": "You are signed in as {name}. Pro still shows demo data, not yours: its server side is not connected.",

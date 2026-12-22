@@ -23,6 +23,7 @@ import { sendJson, useLoad } from './api';
 import type { Context, Scope } from './types';
 import { Directories, type Directory } from './components/Directories';
 import { Documents } from './components/Documents';
+import { DueCalendar } from './components/DueCalendar';
 import { EntryDetails } from './components/EntryDetails';
 import { EntryForm } from './components/EntryForm';
 import { Home } from './components/Home';
@@ -41,6 +42,7 @@ type View =
   | { kind: 'operations'; type?: EntryType }
   | { kind: 'invoices' }
   | { kind: 'documents' }
+  | { kind: 'calendar' }
   | { kind: 'directory'; resource: Directory };
 
 // Sections with a server side, by the first segment of the shared route.
@@ -51,6 +53,7 @@ const views: Record<string, View> = {
   expenses: { kind: 'operations', type: 'expense' },
   invoices: { kind: 'invoices' },
   documents: { kind: 'documents' },
+  calendar: { kind: 'calendar' },
   banking: { kind: 'directory', resource: 'accounts' },
   counterparties: { kind: 'directory', resource: 'counterparties' },
   'financial-categories': { kind: 'directory', resource: 'categories' },
@@ -449,7 +452,8 @@ function Section({
       {context.can('finance.create') &&
         view.kind !== 'directory' &&
         view.kind !== 'invoices' &&
-        view.kind !== 'documents' && (
+        view.kind !== 'documents' &&
+        view.kind !== 'calendar' && (
           <div className="grid grid-cols-2 gap-2 sm:flex">
             {(['income', 'expense'] as const)
               .filter((type) => view.kind === 'home' || !view.type || view.type === type)
@@ -491,6 +495,8 @@ function Section({
         />
       ) : view.kind === 'operations' ? (
         <Operations context={context} version={version} type={view.type} onOpen={open} />
+      ) : view.kind === 'calendar' ? (
+        <DueCalendar context={context} onOpenInvoices={() => onNavigate('/invoices')} />
       ) : view.kind === 'documents' ? (
         <Documents context={context} onChanged={changed} />
       ) : view.kind === 'invoices' ? (
