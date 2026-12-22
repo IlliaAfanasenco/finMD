@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 import type { PrismaClient } from '../../prisma/generated/client';
-import { createOwnCompany } from '@/server/workspace/onboarding';
+import { addRegistration, createOwnCompany } from '@/server/workspace/onboarding';
 import { createJournalQueryService } from '@/server/finance/journal-service';
 import type { Lookups } from '@/server/finance/journal-contracts';
 import { digest, newSecret } from '@/server/database/auth/storage';
@@ -83,6 +83,36 @@ export function onboardingCases(db: PrismaClient) {
         await expect(
           createOwnCompany(db, owner.secret, { ...command(), ...patch }),
         ).rejects.toMatchObject({ status: 400 });
+    });
+
+    it('lets only the owner add a second jurisdiction, once', async () => {
+      const owner = await person();
+      const input = { ...command(), jurisdictions: ['PMR'] };
+      await createOwnCompany(db, owner.secret, input);
+      const { companyId } = input;
+      const ask = { companyId, jurisdiction: 'MOLDOVA', language: 'ro' };
+      const first = await addRegistration(db, owner.secret, ask);
+      expect(first.created).toBe(true);
+      expect(await addRegistration(db, owner.secret, ask)).toEqual({
+        registrationId: first.registrationId,
+        created: false,
+      });
+      const row = await db.companyRegistration.findUniqueOrThrow({
+        where: { id: first.registrationId },
+      });
+      expect([row.jurisdiction, row.baseCurrency]).toEqual(['MOLDOVA', 'MDL']);
+      expect(await db.transactionCategory.count({ where: { registrationId: row.id } })).toBe(9);
+      expect(await db.companyRegistration.count({ where: { companyId } })).toBe(2);
+      expect(await db.auditEvent.count({ where: { companyId, action: 'registration.add' } })).toBe(
+        1,
+      );
+      const outsider = await person();
+      await expect(addRegistration(db, outsider.secret, ask)).rejects.toMatchObject({
+        status: 404,
+      });
+      await expect(
+        addRegistration(db, owner.secret, { ...ask, jurisdiction: 'MARS' }),
+      ).rejects.toMatchObject({ status: 400 });
     });
   });
 }

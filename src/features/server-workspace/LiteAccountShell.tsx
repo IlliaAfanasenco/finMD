@@ -124,6 +124,7 @@ function Shell({ account }: { account: SignedInAccount }) {
     company ? `/api/access/companies/${company.id}/registrations` : undefined,
     signIn,
   );
+  const [addFailed, setAddFailed] = useState(false);
   const places = registrations.data?.registrations;
   const registration = places?.find((row) => row.id === selection.registration) ?? places?.[0];
   const placeLabel = (row: RegistrationSummary) =>
@@ -267,6 +268,38 @@ function Shell({ account }: { account: SignedInAccount }) {
                 <p role="status">{t('noRegistration')}</p>
               ) : (
                 <>
+                  {places.length === 1 && (
+                    <Button
+                      variant="outline"
+                      className="sm:w-fit"
+                      onClick={() => {
+                        const jurisdiction =
+                          registration.jurisdiction === 'PMR' ? 'MOLDOVA' : 'PMR';
+                        void sendJson(
+                          '/api/workspace',
+                          { companyId: company.id, jurisdiction, language: locale },
+                          undefined,
+                          'PATCH',
+                        ).then(
+                          (result) => {
+                            registrations.reload();
+                            setSelection({
+                              company: company.id,
+                              registration: (result as { registrationId: string }).registrationId,
+                            });
+                          },
+                          () => setAddFailed(true),
+                        );
+                      }}
+                    >
+                      {t(
+                        registration.jurisdiction === 'PMR'
+                          ? 'addRegistration.moldova'
+                          : 'addRegistration.pmr',
+                      )}
+                    </Button>
+                  )}
+                  {addFailed && <FormError>{t('addRegistration.failed')}</FormError>}
                   {places.length > 1 && (
                     <ChoiceBar
                       label={t('registration')}

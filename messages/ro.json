@@ -2392,6 +2392,11 @@
       "toReceive": "Așteptăm plata",
       "toPay": "De plătit",
       "open": "Deschide facturile"
+    },
+    "addRegistration": {
+      "moldova": "Adaugă evidența Republicii Moldova",
+      "pmr": "Adaugă evidența PMR",
+      "failed": "Nu s-a putut adăuga. Autentificați-vă din nou și reîncercați. Doar proprietarul poate adăuga."
     }
   },
   "AccountShell": {

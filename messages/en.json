@@ -2392,6 +2392,11 @@
       "toReceive": "Awaiting payment",
       "toPay": "To pay",
       "open": "Open invoices"
+    },
+    "addRegistration": {
+      "moldova": "Add Republic of Moldova books",
+      "pmr": "Add PMR books",
+      "failed": "Could not add. Sign in again and retry. Only the owner can add."
     }
   },
   "AccountShell": {
