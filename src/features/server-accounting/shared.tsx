@@ -1,9 +1,9 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useFinanceFormat } from '@/components/financial/use-finance-format';
 import type { Permission } from '@/domain/access/permissions';
-import { fromMinor, minor } from '@/domain/finance/money';
+import { minor } from '@/domain/finance/money';
 import { ApiError, sendJson } from '@/features/server-workspace/api';
 import { financeAction, body, type Scope } from '@/features/server-workspace/types';
 import { useErrorText } from '@/features/server-workspace/components/Messages';
@@ -55,14 +55,10 @@ export function useCommand(ctx: Ctx, onDone: () => void) {
   return { send, saving, error };
 }
 
+// The shared formatter follows the interface language, like every other figure of the app.
 export function useMoney(currency: 'PRB' | 'MDL') {
-  const t = useTranslations('ServerAccounting');
-  return (value: string) =>
-    new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
-      Number(fromMinor(minor(value))),
-    ) +
-    ' ' +
-    t(`currency.${currency}`);
+  const { money } = useFinanceFormat();
+  return (value: string) => money(minor(value), currency);
 }
 
 export const tableClass = 'w-full text-sm';
