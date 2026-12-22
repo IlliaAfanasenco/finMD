@@ -60,5 +60,11 @@
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0",
     "vitest": "^4.1.12"
+  },
+  "pnpm": {
+    "overrides": {
+      "effect": ">=3.22.1",
+      "mysql2": ">=3.25.0"
+    }
   }
 }
