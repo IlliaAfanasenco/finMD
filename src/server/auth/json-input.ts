@@ -1,5 +1,6 @@
 import { AuthFailure } from './policy';
-export async function readInput(request: Request) {
+// Commands are small. A caller that carries many lines passes a larger limit.
+export async function readInput(request: Request, limit = 8192) {
   if (request.headers.get('content-type')?.split(';')[0] !== 'application/json' || !request.body)
     throw new AuthFailure(400, 'invalid');
   const chunks: Uint8Array[] = [];
@@ -9,7 +10,7 @@ export async function readInput(request: Request) {
     const { value, done } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > 8192) {
+    if (size > limit) {
       await reader.cancel();
       throw new AuthFailure(413, 'invalid');
     }

@@ -75,7 +75,7 @@ export async function accountingRequest(
       throw new AuthFailure(404, 'denied');
     if (request.headers.get('origin') !== settings.origin) throw new AuthFailure(403, 'denied');
     if (params.size) throw new AuthFailure(400, 'invalid');
-    const body = await readInput(request);
+    const body = await readInput(request, 65536);
     if (Object.keys(body).some((name) => !bodyFields.includes(name)))
       throw new AuthFailure(400, 'invalid');
     return Response.json(
