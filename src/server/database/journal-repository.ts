@@ -148,7 +148,7 @@ export function journalRepository(tx: Transaction, scope: FinanceScope) {
           where: { companyId_id: { companyId, id: transactionId } },
           data: { status: 'posted', version: 2, postedAt: now },
         });
-      return { id: entryId, version: posted ? 2 : 1 };
+      return { id: entryId, transactionId, version: posted ? 2 : 1 };
     },
     // One posted transaction with two entries; the shape is enforced again by the database.
     async createTransfer(input: {

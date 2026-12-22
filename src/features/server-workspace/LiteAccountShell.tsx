@@ -25,6 +25,7 @@ import { Directories, type Directory } from './components/Directories';
 import { EntryDetails } from './components/EntryDetails';
 import { EntryForm } from './components/EntryForm';
 import { Home } from './components/Home';
+import { Invoices } from './components/Invoices';
 import { Pending } from './components/Messages';
 import { Onboarding } from './components/Onboarding';
 import { Operations } from './components/Operations';
@@ -37,6 +38,7 @@ type Panel = { mode: 'new'; type: EntryType | 'transfer' } | { mode: 'view'; id:
 type View =
   | { kind: 'home' }
   | { kind: 'operations'; type?: EntryType }
+  | { kind: 'invoices' }
   | { kind: 'directory'; resource: Directory };
 
 // Sections with a server side, by the first segment of the shared route.
@@ -45,6 +47,7 @@ const views: Record<string, View> = {
   transactions: { kind: 'operations' },
   income: { kind: 'operations', type: 'income' },
   expenses: { kind: 'operations', type: 'expense' },
+  invoices: { kind: 'invoices' },
   banking: { kind: 'directory', resource: 'accounts' },
   counterparties: { kind: 'directory', resource: 'counterparties' },
   'financial-categories': { kind: 'directory', resource: 'categories' },
@@ -440,7 +443,7 @@ function Section({
       {title && view.kind !== 'home' && (
         <h2 className="text-section font-semibold">{nav(title.key)}</h2>
       )}
-      {context.can('finance.create') && view.kind !== 'directory' && (
+      {context.can('finance.create') && view.kind !== 'directory' && view.kind !== 'invoices' && (
         <div className="grid grid-cols-2 gap-2 sm:flex">
           {(['income', 'expense'] as const)
             .filter((type) => view.kind === 'home' || !view.type || view.type === type)
@@ -482,6 +485,12 @@ function Section({
         />
       ) : view.kind === 'operations' ? (
         <Operations context={context} version={version} type={view.type} onOpen={open} />
+      ) : view.kind === 'invoices' ? (
+        <Invoices
+          context={context}
+          onChanged={changed}
+          onCounterparties={() => onNavigate('/counterparties')}
+        />
       ) : (
         <Directories context={context} resource={view.resource} onChanged={changed} />
       )}

@@ -2261,7 +2261,8 @@
       "limited": "Too many attempts. Try again later.",
       "network": "No connection to the server. Nothing is substituted, please try again.",
       "unavailable": "The server is unavailable right now. Try again later.",
-      "email": "Check the email address."
+      "email": "Check the email address.",
+      "overpaid": "The amount is more than what is left to pay on this invoice."
     },
     "none": "Not specified",
     "more": "Show more",
@@ -2312,6 +2313,50 @@
         "transport": "DEMO: delivery, {period}",
         "pending": "DEMO: expected payment, {period}"
       }
+    },
+    "invoices": {
+      "outgoing": "Awaiting payment",
+      "incoming": "To pay",
+      "add": {
+        "outgoing": "Issue an invoice",
+        "incoming": "Record a bill you received"
+      },
+      "empty": "No invoices yet",
+      "emptyHint": "Issue an invoice to a customer and it will appear here with its due date.",
+      "number": "Invoice number",
+      "numberAuto": "May be left empty: a number is assigned automatically",
+      "counterparty": "Counterparty",
+      "noCounterparty": "Add a counterparty first to issue an invoice.",
+      "addCounterparty": "Add a counterparty",
+      "issueDate": "Invoice date",
+      "dueDate": "Due date",
+      "amount": "Amount",
+      "description": "What is it for",
+      "save": "Save invoice",
+      "dueOn": "due {date}",
+      "total": "Invoice amount",
+      "paid": "Paid",
+      "remaining": "Left to pay",
+      "state": {
+        "open": "Unpaid",
+        "partial": "Partly paid",
+        "paid": "Paid",
+        "overdue": "Overdue",
+        "cancelled": "Cancelled"
+      },
+      "payTitle": {
+        "outgoing": "Record a payment from the customer",
+        "incoming": "Record a payment on this bill"
+      },
+      "paySubmit": "Record payment",
+      "payFor": "Payment for invoice {number}",
+      "payAccount": "Which account received the money?",
+      "payAccountOut": "Which account did you pay from?",
+      "cancel": "Cancel invoice",
+      "cancelHint": "The invoice will be cancelled. This is possible while it has no payments.",
+      "keep": "Keep",
+      "cancelLocked": "Cannot cancel: the invoice has a payment. Cancel the payment entry first.",
+      "overdue": "overdue by {days, plural, one {# day} other {# days}}"
     }
   },
   "AccountShell": {

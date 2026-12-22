@@ -2261,7 +2261,8 @@
       "limited": "Prea multe încercări. Reveniți mai târziu.",
       "network": "Nu există legătură cu serverul. Nimic nu este substituit, încercați din nou.",
       "unavailable": "Serverul nu este disponibil. Reveniți mai târziu.",
-      "email": "Verificați adresa de e-mail."
+      "email": "Verificați adresa de e-mail.",
+      "overpaid": "Suma depășește ce a rămas de plătit pe această factură."
     },
     "none": "Nespecificat",
     "more": "Afișează mai multe",
@@ -2312,6 +2313,50 @@
         "transport": "DEMO: livrare, {period}",
         "pending": "DEMO: plată așteptată, {period}"
       }
+    },
+    "invoices": {
+      "outgoing": "Așteptăm plata",
+      "incoming": "De plătit",
+      "add": {
+        "outgoing": "Emite o factură",
+        "incoming": "Înregistrează o factură primită"
+      },
+      "empty": "Încă nu există facturi",
+      "emptyHint": "Emiteți o factură unui client și va apărea aici cu termenul de plată.",
+      "number": "Număr factură",
+      "numberAuto": "Poate rămâne gol: numărul se atribuie automat",
+      "counterparty": "Contraparte",
+      "noCounterparty": "Adăugați mai întâi o contraparte pentru a emite o factură.",
+      "addCounterparty": "Adaugă o contraparte",
+      "issueDate": "Data facturii",
+      "dueDate": "Scadența",
+      "amount": "Suma",
+      "description": "Pentru ce este factura",
+      "save": "Salvează factura",
+      "dueOn": "până la {date}",
+      "total": "Suma facturii",
+      "paid": "Achitat",
+      "remaining": "Rămas de plătit",
+      "state": {
+        "open": "Neachitată",
+        "partial": "Achitată parțial",
+        "paid": "Achitată",
+        "overdue": "Restantă",
+        "cancelled": "Anulată"
+      },
+      "payTitle": {
+        "outgoing": "Înregistrează o plată de la client",
+        "incoming": "Înregistrează o plată pe factură"
+      },
+      "paySubmit": "Înregistrează plata",
+      "payFor": "Plată pentru factura {number}",
+      "payAccount": "În ce cont au intrat banii?",
+      "payAccountOut": "Din ce cont ați plătit?",
+      "cancel": "Anulează factura",
+      "cancelHint": "Factura va fi anulată. Este posibil cât timp nu are plăți.",
+      "keep": "Păstrează",
+      "cancelLocked": "Nu se poate anula: factura are o plată. Anulați mai întâi operațiunea de plată.",
+      "overdue": "restantă de {days, plural, one {# zi} few {# zile} other {# de zile}}"
     }
   },
   "AccountShell": {
