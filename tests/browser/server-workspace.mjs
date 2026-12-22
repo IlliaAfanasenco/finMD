@@ -355,6 +355,72 @@ try {
     await closed(page);
     await shows(page, 'Реклама');
 
+    stage = 'invoice, payment, receipt and transfer';
+    const sidebar = page.getByRole('navigation', { name: t.navigation });
+    await sidebar.getByRole('link', { name: new RegExp(ru.Navigation.liteInvoices) }).click();
+    await page.getByRole('button', { name: t.invoices.add.outgoing, exact: true }).click();
+    await dialog(page).locator('input[name="amount"]').fill('300');
+    await dialog(page).locator('input[name="description"]').fill('Услуги декабря');
+    await dialog(page).getByRole('button', { name: t.invoices.save, exact: true }).click();
+    await closed(page);
+    await shows(page, 'Покупатель Тест');
+    await page.getByRole('button', { name: /Покупатель Тест/ }).click();
+    await dialog(page).locator('input[name="amount"]').fill('100');
+    await dialog(page).getByRole('button', { name: t.invoices.paySubmit, exact: true }).click();
+    await closed(page);
+    const invoices = await (await context.request.get(`${finance}/invoices?${scope}`)).json();
+    assert.equal(invoices.items.length, 1);
+    assert.deepEqual(
+      [invoices.items[0].paid, invoices.items[0].remaining, invoices.items[0].state],
+      ['100.00', '200.00', 'partial'],
+    );
+    assert.equal(invoices.items[0].number, 'INV-' + invoices.today.slice(0, 4) + '-0001');
+    await sidebar.getByRole('link', { name: new RegExp(ru.Navigation.calendar) }).click();
+    await shows(page, 'Покупатель Тест');
+    await shot(page, 'deadlines');
+
+    await sidebar.getByRole('link', { name: new RegExp(ru.Navigation.documents) }).click();
+    await page.locator('#document-file').setInputFiles({
+      name: 'чек.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\nтестовый чек'),
+    });
+    await shows(page, 'чек.pdf');
+    await page.getByRole('button', { name: /чек\.pdf/ }).click();
+    const href = await dialog(page)
+      .getByRole('link', { name: t.documents.download })
+      .getAttribute('href');
+    const file = await context.request.get(base + href);
+    assert.equal(file.status(), 200);
+    assert.equal(file.headers()['content-type'], 'application/pdf');
+    assert.match(file.headers()['content-disposition'], /^attachment/);
+    assert.equal(file.headers()['x-content-type-options'], 'nosniff');
+    await page.keyboard.press('Escape');
+    await closed(page);
+    await page.locator('#document-file').setInputFiles({
+      name: 'виртуальный.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('MZ not a document'),
+    });
+    await page.getByRole('alert').waitFor();
+
+    await nav(page, 'accounts');
+    await page.getByRole('button', { name: t.add.accounts }).click();
+    await dialog(page).locator('input[name="name"]').fill('Сейф');
+    await dialog(page).locator('input[name="openingAmount"]').fill('50');
+    await dialog(page).getByRole('button', { name: t.actions.save }).click();
+    await closed(page);
+    const before = await read('overview');
+    await nav(page, 'home');
+    await page.getByRole('button', { name: t.add.transfer, exact: true }).click();
+    await dialog(page).locator('input[name="amount"]').fill('100');
+    await dialog(page).getByRole('button', { name: t.entry.transferSubmit, exact: true }).click();
+    await closed(page);
+    const after = await read('overview');
+    assert.equal(after.total, before.total);
+    assert.equal(after.accounts.find((row) => row.name === 'Сейф').balance, '150.00');
+    assert.deepEqual(after.month, before.month);
+
     stage = 'another user';
     const stranger = await open();
     const otherEmail = 'qa-' + randomUUID() + '@example.invalid';
