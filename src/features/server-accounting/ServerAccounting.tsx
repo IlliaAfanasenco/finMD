@@ -13,10 +13,8 @@ import { Chart } from './Chart';
 import { Journal } from './Journal';
 import { Periods } from './Periods';
 import { Reports } from './Reports';
+import { sections, type Section } from './sections';
 import type { Ctx } from './shared';
-
-export const sections = ['chart', 'periods', 'journal', 'trial-balance', 'ledger'] as const;
-export type Section = (typeof sections)[number];
 
 // Pro bookkeeping of a signed-in person. Every figure comes from the server ledger.
 export function ServerAccounting({ section }: { section: Section | 'overview' }) {

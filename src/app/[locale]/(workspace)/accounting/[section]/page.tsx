@@ -2,7 +2,8 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { AccountingWorkspace } from '@/features/accounting/components/AccountingWorkspace';
 import { accountingSections } from '@/features/accounting/navigation';
-import { sections, ServerAccounting } from '@/features/server-accounting/ServerAccounting';
+import { sections } from '@/features/server-accounting/sections';
+import { ServerAccounting } from '@/features/server-accounting/ServerAccounting';
 import { getWorkspaceAccount } from '@/server/auth/current-account';
 
 export function generateStaticParams() {
