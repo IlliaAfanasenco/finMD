@@ -364,6 +364,8 @@ try {
     await page.goto(base + '/ru/dashboard');
     await page.getByRole('button', { name: ru.AccountShell.openLite }).click();
     await page.getByRole('navigation', { name: t.navigation }).first().waitFor();
+    // A reload forgets the chosen registration, so the PMR books are chosen again.
+    await registrationBar.getByRole('button', { name: /PRB/ }).click();
 
     stage = 'documents, invoices and deadlines';
     for (const [name, text] of [
