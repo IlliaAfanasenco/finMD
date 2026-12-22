@@ -2357,6 +2357,30 @@
       "keep": "Păstrează",
       "cancelLocked": "Nu se poate anula: factura are o plată. Anulați mai întâi operațiunea de plată.",
       "overdue": "restantă de {days, plural, one {# zi} few {# zile} other {# de zile}}"
+    },
+    "documents": {
+      "upload": "Încarcă un bon sau un document",
+      "pick": "Alegeți un fișier PDF, JPG, PNG sau WebP de până la 5 MB.",
+      "tooBig": "Fișierul depășește 5 MB.",
+      "wrongType": "Sunt acceptate doar fișiere PDF, JPG, PNG și WebP.",
+      "empty": "Încă nu există documente",
+      "emptyHint": "Încărcați o fotografie a unui bon sau un PDF și va fi păstrat împreună cu compania.",
+      "uploading": "Se încarcă…",
+      "uploaded": "Fișierul a fost salvat.",
+      "link": "Operațiune asociată",
+      "noLink": "Nelegat de o operațiune",
+      "linkTo": "Leagă de o operațiune",
+      "linkChoose": "Alegeți o operațiune",
+      "linkSave": "Leagă",
+      "download": "Descarcă",
+      "archive": "Elimină din listă",
+      "archiveHint": "Fișierul rămâne în arhiva companiei, dar dispare din listă.",
+      "archivedTitle": "Documente eliminate",
+      "added": "Adăugat",
+      "size": "Dimensiune",
+      "kb": "{count} KB",
+      "mb": "{count} MB",
+      "invoice": "Factură"
     }
   },
   "AccountShell": {

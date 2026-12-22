@@ -330,7 +330,7 @@ export function journalCases(db: PrismaClient) {
       };
       expect(list.items).toHaveLength(2);
       expect(list.items.find((row) => row.id === first.id)).toMatchObject({
-        name: 'Receipt_ 1_2.pdf',
+        name: 'Receipt: 1_2.pdf',
         mime: 'application/pdf',
         size: pdf.length,
         entryId: created.id,

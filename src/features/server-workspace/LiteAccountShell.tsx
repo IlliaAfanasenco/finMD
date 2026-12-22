@@ -22,6 +22,7 @@ import type { CompanySummary, RegistrationSummary } from '@/server/access/servic
 import { sendJson, useLoad } from './api';
 import type { Context, Scope } from './types';
 import { Directories, type Directory } from './components/Directories';
+import { Documents } from './components/Documents';
 import { EntryDetails } from './components/EntryDetails';
 import { EntryForm } from './components/EntryForm';
 import { Home } from './components/Home';
@@ -39,6 +40,7 @@ type View =
   | { kind: 'home' }
   | { kind: 'operations'; type?: EntryType }
   | { kind: 'invoices' }
+  | { kind: 'documents' }
   | { kind: 'directory'; resource: Directory };
 
 // Sections with a server side, by the first segment of the shared route.
@@ -48,6 +50,7 @@ const views: Record<string, View> = {
   income: { kind: 'operations', type: 'income' },
   expenses: { kind: 'operations', type: 'expense' },
   invoices: { kind: 'invoices' },
+  documents: { kind: 'documents' },
   banking: { kind: 'directory', resource: 'accounts' },
   counterparties: { kind: 'directory', resource: 'counterparties' },
   'financial-categories': { kind: 'directory', resource: 'categories' },
@@ -443,38 +446,41 @@ function Section({
       {title && view.kind !== 'home' && (
         <h2 className="text-section font-semibold">{nav(title.key)}</h2>
       )}
-      {context.can('finance.create') && view.kind !== 'directory' && view.kind !== 'invoices' && (
-        <div className="grid grid-cols-2 gap-2 sm:flex">
-          {(['income', 'expense'] as const)
-            .filter((type) => view.kind === 'home' || !view.type || view.type === type)
-            .map((type) => (
+      {context.can('finance.create') &&
+        view.kind !== 'directory' &&
+        view.kind !== 'invoices' &&
+        view.kind !== 'documents' && (
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            {(['income', 'expense'] as const)
+              .filter((type) => view.kind === 'home' || !view.type || view.type === type)
+              .map((type) => (
+                <Button
+                  key={type}
+                  size="lg"
+                  className="max-sm:px-2 max-sm:text-sm"
+                  onClick={() => setPanel({ mode: 'new', type })}
+                >
+                  {type === 'income' ? (
+                    <ArrowDownLeft aria-hidden="true" />
+                  ) : (
+                    <ArrowUpRight aria-hidden="true" />
+                  )}
+                  {t(`add.${type}`)}
+                </Button>
+              ))}
+            {context.can('finance.confirm') && view.kind === 'home' && (
               <Button
-                key={type}
                 size="lg"
-                className="max-sm:px-2 max-sm:text-sm"
-                onClick={() => setPanel({ mode: 'new', type })}
+                variant="outline"
+                className="col-span-2 max-sm:text-sm"
+                onClick={() => setPanel({ mode: 'new', type: 'transfer' })}
               >
-                {type === 'income' ? (
-                  <ArrowDownLeft aria-hidden="true" />
-                ) : (
-                  <ArrowUpRight aria-hidden="true" />
-                )}
-                {t(`add.${type}`)}
+                <ArrowLeftRight aria-hidden="true" />
+                {t('add.transfer')}
               </Button>
-            ))}
-          {context.can('finance.confirm') && view.kind === 'home' && (
-            <Button
-              size="lg"
-              variant="outline"
-              className="col-span-2 max-sm:text-sm"
-              onClick={() => setPanel({ mode: 'new', type: 'transfer' })}
-            >
-              <ArrowLeftRight aria-hidden="true" />
-              {t('add.transfer')}
-            </Button>
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        )}
       {view.kind === 'home' ? (
         <Home
           context={context}
@@ -485,6 +491,8 @@ function Section({
         />
       ) : view.kind === 'operations' ? (
         <Operations context={context} version={version} type={view.type} onOpen={open} />
+      ) : view.kind === 'documents' ? (
+        <Documents context={context} onChanged={changed} />
       ) : view.kind === 'invoices' ? (
         <Invoices
           context={context}
