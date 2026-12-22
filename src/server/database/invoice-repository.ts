@@ -44,7 +44,7 @@ export function invoiceRepository(tx: Transaction, { companyId, registrationId }
     async list(today: string, direction?: 'outgoing' | 'incoming') {
       const rows = await tx.$queryRaw<Row[]>`SELECT ${columns} ${from} WHERE ${scoped}
         ${direction ? Prisma.sql`AND i.direction=${direction}` : Prisma.empty}
-        ORDER BY i.due_date, i.id LIMIT 500`;
+        ORDER BY i.due_date, i.number, i.id LIMIT 500`;
       return rows.map(finish(today));
     },
     async get(id: string, today: string) {
