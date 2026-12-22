@@ -480,11 +480,11 @@ try {
     await page.route('**/finance/**', (route) => route.abort());
     await nav(page, 'home');
     await shows(page, t.errors.network);
-    assert.ok(!(await main(page)).includes('1200,75'));
+    assert.ok(!(await main(page)).includes('1300,75'));
     await page.unroute('**/finance/**');
     errors.splice(0, errors.length, ...errors.filter((item) => !item.includes('ERR_FAILED')));
     await page.getByRole('button', { name: t.retry }).click();
-    await shows(page, '1200,75');
+    await shows(page, '1300,75');
 
     stage = 'responsive and languages';
     const path = new URL(page.url()).search;
@@ -526,7 +526,7 @@ try {
     if (process.env.FINMD_STATE)
       await writeFile(
         process.env.FINMD_STATE,
-        JSON.stringify({ email, password, path: '/ru/dashboard' + path, total: '1200,75' }),
+        JSON.stringify({ email, password, path: '/ru/dashboard' + path, total: '1300,75' }),
       );
     assert.deepEqual(errors, []);
     console.log('server-workspace: PASS');
