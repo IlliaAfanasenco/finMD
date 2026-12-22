@@ -85,11 +85,12 @@ jobs:
           for i in $(seq 1 30); do curl -fs http://localhost:3000/api/health && break; sleep 2; done
       - name: Install a browser for the test
         run: |
-          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.52.0
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.52.0 axe-core@4.10.2
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
       - name: Browser test of the signed-in Lite app
         env:
           FINMD_PLAYWRIGHT: ${{ runner.temp }}/pw/node_modules/playwright/index.mjs
+          FINMD_AXE: ${{ runner.temp }}/pw/node_modules/axe-core/axe.min.js
           FINMD_EVIDENCE: ${{ runner.temp }}/evidence
         run: node tests/browser/server-workspace.mjs
       - if: always()

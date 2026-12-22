@@ -34,6 +34,28 @@ async function open(options = {}) {
   });
   return { context, page };
 }
+// With FINMD_AXE (path to axe.min.js) every checked page must have no serious accessibility problem.
+async function accessible(page, name) {
+  if (!process.env.FINMD_AXE) return;
+  await page.addScriptTag({ path: process.env.FINMD_AXE });
+  const found = await page.evaluate(async () => {
+    const result = await globalThis.axe.run(document, {
+      runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+    });
+    return result.violations
+      .filter((item) => item.impact === 'serious' || item.impact === 'critical')
+      .map(
+        (item) =>
+          item.id +
+          ': ' +
+          item.nodes
+            .map((node) => node.target.join(' '))
+            .slice(0, 3)
+            .join(' | '),
+      );
+  });
+  assert.deepEqual(found, [], `accessibility on ${name}`);
+}
 async function shot(page, name) {
   if (!evidence) return;
   await mkdir(evidence, { recursive: true });
@@ -120,6 +142,7 @@ try {
     await page.goto(base + saved.path);
     await shows(page, saved.total);
     await nav(page, 'operations');
+    await accessible(page, 'lite page');
     await shows(page, 'Оплата за услуги');
     await shot(page, 'after-restart');
     assert.deepEqual(errors, []);
@@ -165,6 +188,7 @@ try {
 
     stage = 'backdated entry';
     await nav(page, 'home');
+    await accessible(page, 'lite page');
     await page.getByRole('button', { name: t.add.expense, exact: true }).click();
     await dialog(page).locator('input[name="amount"]').fill('1,00');
     await dialog(page).locator('input[name="description"]').fill('Вчерашний расход');
@@ -281,6 +305,7 @@ try {
         .getByRole('link', { name: new RegExp(name) })
         .click();
       await shows(page, text);
+      await accessible(page, name);
     }
     await shot(page, 'lite-sections');
     await page
