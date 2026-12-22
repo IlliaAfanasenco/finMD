@@ -29,7 +29,7 @@ async function open(options = {}) {
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     // Expected refusals are asserted through the API, their console lines are not failures.
-    if (message.type() === 'error' && !/status of (401|403|404|409|422)/.test(message.text()))
+    if (message.type() === 'error' && !/status of (400|401|403|404|409|422)/.test(message.text()))
       errors.push(message.text());
   });
   return { context, page };
@@ -355,6 +355,72 @@ try {
     await closed(page);
     await shows(page, 'Реклама');
 
+    stage = 'invoice, payment, receipt and transfer';
+    const sidebar = page.getByRole('navigation', { name: t.navigation });
+    await sidebar.getByRole('link', { name: new RegExp(ru.Navigation.liteInvoices) }).click();
+    await page.getByRole('button', { name: t.invoices.add.outgoing, exact: true }).click();
+    await dialog(page).locator('input[name="amount"]').fill('300');
+    await dialog(page).locator('input[name="description"]').fill('Услуги декабря');
+    await dialog(page).getByRole('button', { name: t.invoices.save, exact: true }).click();
+    await closed(page);
+    await shows(page, 'Покупатель Тест');
+    await page.getByRole('button', { name: /Покупатель Тест/ }).click();
+    await dialog(page).locator('input[name="amount"]').fill('100');
+    await dialog(page).getByRole('button', { name: t.invoices.paySubmit, exact: true }).click();
+    await closed(page);
+    const invoices = await (await context.request.get(`${finance}/invoices?${scope}`)).json();
+    assert.equal(invoices.items.length, 1);
+    assert.deepEqual(
+      [invoices.items[0].paid, invoices.items[0].remaining, invoices.items[0].state],
+      ['100.00', '200.00', 'partial'],
+    );
+    assert.equal(invoices.items[0].number, 'INV-' + invoices.today.slice(0, 4) + '-0001');
+    await sidebar.getByRole('link', { name: new RegExp(ru.Navigation.calendar) }).click();
+    await shows(page, 'Покупатель Тест');
+    await shot(page, 'deadlines');
+
+    await sidebar.getByRole('link', { name: new RegExp(ru.Navigation.documents) }).click();
+    await page.locator('#document-file').setInputFiles({
+      name: 'чек.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\nтестовый чек'),
+    });
+    await shows(page, 'чек.pdf');
+    await page.getByRole('button', { name: /чек\.pdf/ }).click();
+    const href = await dialog(page)
+      .getByRole('link', { name: t.documents.download })
+      .getAttribute('href');
+    const file = await context.request.get(base + href);
+    assert.equal(file.status(), 200);
+    assert.equal(file.headers()['content-type'], 'application/pdf');
+    assert.match(file.headers()['content-disposition'], /^attachment/);
+    assert.equal(file.headers()['x-content-type-options'], 'nosniff');
+    await page.keyboard.press('Escape');
+    await closed(page);
+    await page.locator('#document-file').setInputFiles({
+      name: 'виртуальный.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('MZ not a document'),
+    });
+    await page.getByRole('alert').waitFor();
+
+    await nav(page, 'accounts');
+    await page.getByRole('button', { name: t.add.accounts }).click();
+    await dialog(page).locator('input[name="name"]').fill('Сейф');
+    await dialog(page).locator('input[name="openingAmount"]').fill('50');
+    await dialog(page).getByRole('button', { name: t.actions.save }).click();
+    await closed(page);
+    const before = await read('overview');
+    await nav(page, 'home');
+    await page.getByRole('button', { name: t.add.transfer, exact: true }).click();
+    await dialog(page).locator('input[name="amount"]').fill('100');
+    await dialog(page).getByRole('button', { name: t.entry.transferSubmit, exact: true }).click();
+    await closed(page);
+    const after = await read('overview');
+    assert.equal(after.total, before.total);
+    assert.equal(after.accounts.find((row) => row.name === 'Сейф').balance, '150.00');
+    assert.deepEqual(after.month, before.month);
+
     stage = 'another user';
     const stranger = await open();
     const otherEmail = 'qa-' + randomUUID() + '@example.invalid';
@@ -411,14 +477,15 @@ try {
       assert.ok(!stored.includes(text), text);
 
     stage = 'no demo substitution';
+    await nav(page, 'categories');
     await page.route('**/finance/**', (route) => route.abort());
     await nav(page, 'home');
     await shows(page, t.errors.network);
-    assert.ok(!(await main(page)).includes('1200,75'));
+    assert.ok(!(await main(page)).includes('1350,75'));
     await page.unroute('**/finance/**');
     errors.splice(0, errors.length, ...errors.filter((item) => !item.includes('ERR_FAILED')));
     await page.getByRole('button', { name: t.retry }).click();
-    await shows(page, '1200,75');
+    await shows(page, '1350,75');
 
     stage = 'responsive and languages';
     const path = new URL(page.url()).search;
@@ -460,7 +527,7 @@ try {
     if (process.env.FINMD_STATE)
       await writeFile(
         process.env.FINMD_STATE,
-        JSON.stringify({ email, password, path: '/ru/dashboard' + path, total: '1200,75' }),
+        JSON.stringify({ email, password, path: '/ru/dashboard' + path, total: '1350,75' }),
       );
     assert.deepEqual(errors, []);
     console.log('server-workspace: PASS');
