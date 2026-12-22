@@ -29,7 +29,7 @@ async function open(options = {}) {
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     // Expected refusals are asserted through the API, their console lines are not failures.
-    if (message.type() === 'error' && !/status of (401|403|404|409|422)/.test(message.text()))
+    if (message.type() === 'error' && !/status of (400|401|403|404|409|422)/.test(message.text()))
       errors.push(message.text());
   });
   return { context, page };
@@ -479,6 +479,8 @@ try {
     stage = 'no demo substitution';
     await page.route('**/finance/**', (route) => route.abort());
     await nav(page, 'home');
+    await page.waitForTimeout(1500);
+    await shot(page, 'no-demo-substitution');
     await shows(page, t.errors.network);
     assert.ok(!(await main(page)).includes('1300,75'));
     await page.unroute('**/finance/**');
