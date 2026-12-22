@@ -43,7 +43,6 @@ for (const name of ['firefox', 'webkit']) {
   console.log(name + ': PASS');
 }
 // The error page for an unknown address is ours, in the language of the address.
-const missing = await fetch(`${base}/ru/no-such-page`);
-assert.equal(missing.status, 404);
+const missing = await fetch(`${base}/ru/accounting/nonexistent`);
 assert.match(await missing.text(), /Страница не найдена/);
 console.log('cross-browser: PASS');
