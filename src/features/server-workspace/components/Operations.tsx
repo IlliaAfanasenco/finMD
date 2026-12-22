@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import type { Entry, JournalPage } from '@/server/finance/journal-contracts';
 import { ApiError, getJson } from '../api';
+import { firstOfMonth } from '@/domain/finance/calendar';
 import { financeUrl, type Context } from '../types';
 import { EntryList } from './EntryList';
 import { Pending } from './Messages';
@@ -59,8 +60,17 @@ export function Operations({
   const rows = type
     ? pages.items.filter((row) => row.type !== 'transfer' && row.direction === type)
     : pages.items;
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Chisinau' }).format(
+    new Date(),
+  );
+  const exportUrl = financeUrl(scope, `export?from=${firstOfMonth(today, -11)}&to=${today}`);
   return (
     <Card className="grid gap-3">
+      {context.can('finance.export') && (
+        <a className="w-fit text-sm text-primary underline" href={exportUrl}>
+          {t('export')}
+        </a>
+      )}
       {rows.length ? (
         <EntryList rows={rows} pro={pro} onOpen={onOpen} />
       ) : pages.next ? null : (

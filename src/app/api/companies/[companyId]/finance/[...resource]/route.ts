@@ -4,6 +4,7 @@ import { getDatabaseClient } from '@/server/database/connection';
 import { createFinanceUnit } from '@/server/database/finance-unit';
 import { financeRequest } from '@/server/finance/http';
 import { documentRequest } from '@/server/finance/document-http';
+import { exportRequest } from '@/server/finance/export-http';
 import { invoiceRequest } from '@/server/finance/invoice-http';
 import { journalRequest, journalResources } from '@/server/finance/journal-http';
 
@@ -13,6 +14,8 @@ async function handle(
   { params }: { params: Promise<{ companyId: string; resource: string[] }> },
 ) {
   const { companyId, resource } = await params;
+  if (resource[0] === 'export')
+    return exportRequest(request, companyId, resource, authConfig, getDatabaseClient);
   if (resource[0] === 'documents')
     return documentRequest(request, companyId, resource, authConfig, getDatabaseClient);
   if (resource[0] === 'invoices')
