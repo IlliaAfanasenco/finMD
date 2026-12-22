@@ -56,7 +56,9 @@ export function Operations({
   }, [read, version]);
 
   if (!pages) return <Pending error={error} retry={() => void read()} />;
-  const rows = type ? pages.items.filter((row) => row.direction === type) : pages.items;
+  const rows = type
+    ? pages.items.filter((row) => row.type !== 'transfer' && row.direction === type)
+    : pages.items;
   return (
     <Card className="grid gap-3">
       {rows.length ? (
