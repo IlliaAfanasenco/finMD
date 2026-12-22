@@ -1,17 +1,31 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
-import { getMessages, setRequestLocale } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { ThemeProvider } from '@/components/layout/ThemeProvider';
 import '../globals.css';
 export const viewport: Viewport = { viewportFit: 'cover', interactiveWidget: 'resizes-content' };
-export const metadata: Metadata = {
-  title: 'Business OS',
-  description: 'Business management workspace',
-};
+// Search engines index nothing until the owner sets ALLOW_INDEXING=1 for a public launch.
+const indexing = process.env.ALLOW_INDEXING === '1';
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'Metadata' });
+  const origin = process.env.AUTH_ORIGIN;
+  return {
+    title: { default: 'Business OS', template: '%s · Business OS' },
+    description: t('description'),
+    applicationName: 'Business OS',
+    ...(origin && URL.canParse(origin) ? { metadataBase: new URL(origin) } : {}),
+    robots: indexing ? { index: true, follow: true } : { index: false, follow: false },
+  };
+}
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }

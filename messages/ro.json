@@ -2516,5 +2516,16 @@
       "opening": "Sold inițial",
       "closing": "Sold final"
     }
+  },
+  "Errors": {
+    "title": "A apărut o eroare",
+    "hint": "Pagina nu s-a deschis. Încercați din nou. Datele dvs. sunt în siguranță.",
+    "retry": "Reîncercați",
+    "notFoundTitle": "Pagina nu a fost găsită",
+    "notFoundHint": "Nu există o astfel de pagină sau nu aveți acces la ea.",
+    "home": "La pagina principală"
+  },
+  "Metadata": {
+    "description": "Aplicație de afaceri pentru evidență, facturi și documente pentru antreprenorii din Moldova și Transnistria."
   }
 }

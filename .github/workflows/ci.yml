@@ -86,7 +86,11 @@ jobs:
       - name: Install a browser for the test
         run: |
           npm install --prefix "$RUNNER_TEMP/pw" playwright@1.52.0 axe-core@4.10.2
-          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium firefox webkit
+      - name: Sign-in page in Firefox and WebKit
+        env:
+          FINMD_PLAYWRIGHT: ${{ runner.temp }}/pw/node_modules/playwright/index.mjs
+        run: node tests/browser/cross-browser.mjs
       - name: Browser test of the signed-in Lite app
         env:
           FINMD_PLAYWRIGHT: ${{ runner.temp }}/pw/node_modules/playwright/index.mjs

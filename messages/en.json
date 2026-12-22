@@ -2516,5 +2516,16 @@
       "opening": "Opening balance",
       "closing": "Closing balance"
     }
+  },
+  "Errors": {
+    "title": "Something went wrong",
+    "hint": "The page did not open. Try again. Your data is safe.",
+    "retry": "Try again",
+    "notFoundTitle": "Page not found",
+    "notFoundHint": "There is no such page, or you have no access to it.",
+    "home": "Go to the start page"
+  },
+  "Metadata": {
+    "description": "A business app for bookkeeping, invoices and documents for entrepreneurs in Moldova and Transnistria."
   }
 }
