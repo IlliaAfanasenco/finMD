@@ -26,6 +26,7 @@ enum MembershipStatus {
 
 model User {
   transactions        FinancialTransaction[]
+  invoices            Invoice[]
   openingBalances     OpeningBalance[]
   financeReceipts     FinanceCommandReceipt[]
   acceptedInvitations Invitation[]
@@ -68,6 +69,7 @@ model Organization {
 
 model Company {
   transactions      FinancialTransaction[]
+  invoices          Invoice[]
   financeReceipts   FinanceCommandReceipt[]
   id                String                  @id @default(uuid()) @db.Uuid
   organizationId    String                  @map("organization_id") @db.Uuid
@@ -476,6 +478,7 @@ model Counterparty {
   nameHash       String              @map("name_hash")
   taxHash        String?             @map("tax_hash")
   entries        TransactionEntry[]
+  invoices       Invoice[]
 
   @@id([companyId, id])
   @@unique([companyId, registrationId, id])
@@ -536,6 +539,7 @@ model FinancialTransaction {
   original    FinancialTransaction?  @relation("reversal", fields: [companyId, reversalOf], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
   reversals   FinancialTransaction[] @relation("reversal")
   entries     TransactionEntry[]
+  payments    InvoicePayment[]
 
   @@id([companyId, id])
   @@unique([companyId, number])
@@ -565,4 +569,44 @@ model TransactionEntry {
   @@index([companyId, registrationId, date, id])
   @@index([companyId, accountId, date, id])
   @@map("transaction_entries")
+}
+
+model Invoice {
+  id             String           @db.Uuid
+  companyId      String           @map("company_id") @db.Uuid
+  registrationId String           @map("registration_id") @db.Uuid
+  direction      String
+  number         String           @db.VarChar(60)
+  counterpartyId String           @map("counterparty_id") @db.Uuid
+  issueDate      DateTime         @map("issue_date") @db.Date
+  dueDate        DateTime         @map("due_date") @db.Date
+  amount         Decimal          @db.Decimal(17, 2)
+  currency       Currency
+  description    String           @db.VarChar(200)
+  status         String
+  version        Int              @default(1)
+  authorId       String           @map("author_id") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  company        Company          @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  author         User             @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  counterparty   Counterparty     @relation(fields: [companyId, registrationId, counterpartyId], references: [companyId, registrationId, id], onDelete: Restrict, onUpdate: Restrict)
+  payments       InvoicePayment[]
+
+  @@id([companyId, id])
+  @@unique([companyId, registrationId, direction, number])
+  @@index([companyId, registrationId, direction, dueDate])
+  @@map("invoices")
+}
+
+model InvoicePayment {
+  companyId     String               @map("company_id") @db.Uuid
+  invoiceId     String               @map("invoice_id") @db.Uuid
+  transactionId String               @map("transaction_id") @db.Uuid
+  amount        Decimal              @db.Decimal(17, 2)
+  invoice       Invoice              @relation(fields: [companyId, invoiceId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  transaction   FinancialTransaction @relation(fields: [companyId, transactionId], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([companyId, transactionId])
+  @@index([companyId, invoiceId])
+  @@map("invoice_payments")
 }

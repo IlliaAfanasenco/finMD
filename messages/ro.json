@@ -2261,7 +2261,8 @@
       "limited": "Prea multe încercări. Reveniți mai târziu.",
       "network": "Nu există legătură cu serverul. Nimic nu este substituit, încercați din nou.",
       "unavailable": "Serverul nu este disponibil. Reveniți mai târziu.",
-      "email": "Verificați adresa de e-mail."
+      "email": "Verificați adresa de e-mail.",
+      "overpaid": "Suma depășește ce a rămas de plătit pe această factură."
     },
     "none": "Nespecificat",
     "more": "Afișează mai multe",

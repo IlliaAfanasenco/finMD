@@ -14,6 +14,7 @@ const known = [
   'locked',
   'future',
   'insufficient',
+  'overpaid',
   'invalid',
   'limited',
   'network',

@@ -2261,7 +2261,8 @@
       "limited": "Too many attempts. Try again later.",
       "network": "No connection to the server. Nothing is substituted, please try again.",
       "unavailable": "The server is unavailable right now. Try again later.",
-      "email": "Check the email address."
+      "email": "Check the email address.",
+      "overpaid": "The amount is more than what is left to pay on this invoice."
     },
     "none": "Not specified",
     "more": "Show more",

@@ -6,6 +6,7 @@ import { fromMinor, minor } from '@/domain/finance/money';
 import { writeAccessSuccess } from '@/server/database/access-audit';
 import type { Database } from '@/server/database/auth/storage';
 import { runFinance } from '@/server/database/finance-unit';
+import { invoiceRepository } from '@/server/database/invoice-repository';
 import { journalRepository } from '@/server/database/journal-repository';
 import { FinanceFailure } from './contracts';
 import {
@@ -177,15 +178,34 @@ export function createJournalCommandService(db: Database, clock = () => new Date
           if (!party) throw new FinanceFailure(404, 'denied');
           if (party.archived) throw new FinanceFailure(422, 'locked');
         }
+        const { invoiceId, ...entryFields } = data;
+        const invoice = invoiceId ? invoiceRepository(tx, cmd) : undefined;
+        if (invoice && invoiceId) {
+          const due = await invoice.forPayment(invoiceId);
+          if (!due) throw new FinanceFailure(404, 'denied');
+          if (
+            due.status !== 'open' ||
+            data.type !== (due.direction === 'outgoing' ? 'income' : 'expense')
+          )
+            throw new FinanceFailure(422, 'locked');
+          if (data.counterpartyId && data.counterpartyId !== due.counterpartyId)
+            throw new FinanceFailure(400, 'invalid');
+          if (minor(data.amount) + minor(due.committed) > minor(due.amount))
+            throw new FinanceFailure(422, 'overpaid');
+          entryFields.counterpartyId = due.counterpartyId;
+        }
         if (data.type === 'expense' && data.status === 'posted')
           await enough(data.accountId, data.amount);
-        result = await repo.create({
-          data,
+        const created = await repo.create({
+          data: entryFields,
           authorId: actorId,
           currency,
           direction: data.type,
           now,
         });
+        if (invoice && invoiceId)
+          await invoice.linkPayment(invoiceId, created.transactionId, data.amount);
+        result = { id: created.id, version: created.version };
       } else if (cmd.action === 'transfer') {
         const { data } = cmd;
         inRegistration(data.date);

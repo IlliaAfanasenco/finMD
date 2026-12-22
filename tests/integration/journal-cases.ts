@@ -10,6 +10,11 @@ import {
   createJournalQueryService,
 } from '@/server/finance/journal-service';
 import type { Entry, JournalPage, Lookups, Overview } from '@/server/finance/journal-contracts';
+import {
+  createInvoiceCommandService,
+  createInvoiceQueryService,
+} from '@/server/finance/invoice-service';
+import type { InvoiceList } from '@/server/finance/invoice-contracts';
 import { accessFixture } from './access-fixture';
 
 const now = () => new Date('2026-12-20T10:00:00Z');
@@ -18,6 +23,11 @@ export function journalCases(db: PrismaClient) {
   const directory = createFinanceCommandService(createFinanceUnit(db));
   const write = createJournalCommandService(db, now);
   const query = createJournalQueryService(db, randomUUID(), now);
+  const invoices = createInvoiceCommandService(db, now);
+  const invoiceList = createInvoiceQueryService(db, now) as (
+    secret: string,
+    input: object,
+  ) => Promise<InvoiceList>;
   const { fixture } = accessFixture(db);
 
   async function setup() {
@@ -71,7 +81,22 @@ export function journalCases(db: PrismaClient) {
     const read = <T>(scope: Scope, view: string, extra: object = {}, who = secret) =>
       query(who, { ...scope, view, ...extra }) as Promise<T>;
     const overview = (scope: Scope = pmr) => read<Overview>(scope, 'overview');
-    return { f, secret, pmr, md, main, lei, category, entry, create, act, read, overview, account };
+    return {
+      f,
+      secret,
+      pmr,
+      md,
+      main,
+      lei,
+      category,
+      entry,
+      create,
+      act,
+      read,
+      overview,
+      account,
+      add,
+    };
   }
 
   describe('Finance journal', () => {
@@ -186,6 +211,89 @@ export function journalCases(db: PrismaClient) {
       await expect(transfer({ amount: '60.01' })).rejects.toMatchObject({ code: 'insufficient' });
       await expect(transfer({ toAccountId: t.lei })).rejects.toMatchObject({ status: 404 });
       await expect(transfer({ date: '2025-12-31' })).rejects.toMatchObject({ code: 'opening' });
+    });
+
+    it('settles invoices through linked payments and blocks overpayment', async () => {
+      const t = await setup();
+      const party = await t.add(t.pmr, 'counterparties', {
+        name: 'Client ' + randomUUID(),
+        role: 'customer',
+        type: 'organization',
+        registration: '',
+        taxId: '',
+        address: '',
+        email: '',
+        phone: '',
+        contact: '',
+        bankDetails: '',
+        note: '',
+        allowDuplicate: false,
+      });
+      const invoice = (data: object = {}, key = randomUUID()) =>
+        invoices(t.secret, {
+          ...t.pmr,
+          action: 'create',
+          key,
+          data: {
+            direction: 'outgoing',
+            counterpartyId: party,
+            issueDate: '2026-12-01',
+            dueDate: '2026-12-15',
+            amount: '50.00',
+            description: 'Work',
+            ...data,
+          },
+        });
+      const key = randomUUID();
+      const first = await invoice({}, key);
+      expect(await invoice({}, key)).toMatchObject({ id: first.id });
+      const second = await invoice();
+      const list = await invoiceList(t.secret, { ...t.pmr, view: 'list' });
+      expect(list.items.map((row) => row.number)).toEqual(['INV-2026-0001', 'INV-2026-0002']);
+      expect(list.items[0]).toMatchObject({ state: 'overdue', remaining: '50.00', paid: '0.00' });
+      const pay = (amount: string, extra: object = {}) =>
+        t.create(t.pmr, {
+          type: 'income',
+          accountId: t.main,
+          date: '2026-12-10',
+          amount,
+          description: 'Payment',
+          status: 'posted',
+          invoiceId: first.id,
+          ...extra,
+        });
+      await pay('20.00');
+      await expect(pay('30.01')).rejects.toMatchObject({ code: 'overpaid' });
+      await expect(pay('1.00', { type: 'expense' })).rejects.toMatchObject({ code: 'locked' });
+      await expect(
+        invoices(t.secret, {
+          ...t.pmr,
+          action: 'cancel',
+          id: first.id,
+          expectedVersion: 1,
+          key: randomUUID(),
+        }),
+      ).rejects.toMatchObject({ code: 'locked' });
+      const paid = await pay('30.00');
+      const settled = await invoiceList(t.secret, { ...t.pmr, view: 'list' });
+      expect(settled.items[0]).toMatchObject({ state: 'paid', remaining: '0.00', paid: '50.00' });
+      // Reversing a payment reopens the invoice.
+      await t.act(t.pmr, 'reverse', paid.id, paid.version, {
+        data: { date: '2026-12-11', reason: 'Mistake' },
+      });
+      const reopened = await invoiceList(t.secret, { ...t.pmr, view: 'list' });
+      expect(reopened.items[0]).toMatchObject({ state: 'overdue', remaining: '30.00' });
+      const dropped = await invoices(t.secret, {
+        ...t.pmr,
+        action: 'cancel',
+        id: second.id,
+        expectedVersion: 1,
+        key: randomUUID(),
+      });
+      expect(dropped.version).toBe(2);
+      await expect(invoice({ number: 'INV-2026-0001' })).rejects.toMatchObject({
+        code: 'duplicate',
+      });
     });
 
     it('never lets a posted outgoing amount make an account balance negative', async () => {

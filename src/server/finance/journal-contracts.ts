@@ -22,6 +22,8 @@ export const entryData = z.strictObject({
   categoryId: uuid.optional(),
   counterpartyId: uuid.optional(),
   status: z.enum(['posted', 'pending']),
+  // Set when the entry settles an invoice (or part of it).
+  invoiceId: uuid.optional(),
 });
 export const transferData = z
   .strictObject({
