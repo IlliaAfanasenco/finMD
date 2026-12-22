@@ -2228,6 +2228,8 @@
       "beforeOpening": "This account starts on {date}, an earlier entry will not be saved. The date can be changed under Accounts while the account has no entries."
     },
     "onboarding": {
+      "add": "Add a company",
+      "cancel": "Cancel",
       "title": "Create your company",
       "hint": "You will be its owner. Accounts and categories can be changed later.",
       "name": "Company name",

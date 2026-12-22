@@ -29,6 +29,7 @@ import { Pending } from './components/Messages';
 import { Onboarding } from './components/Onboarding';
 import { Operations } from './components/Operations';
 
+const maxCompanies = 5;
 type Selection = { company?: string; registration?: string };
 type EntryType = 'income' | 'expense';
 type Panel = { mode: 'new'; type: EntryType } | { mode: 'view'; id: string };
@@ -106,6 +107,7 @@ function Shell({ account }: { account: SignedInAccount }) {
       window.history.replaceState(null, '', window.location.pathname + search);
   }, [selection, pathname]);
 
+  const [adding, setAdding] = useState(false);
   const list = companies.data?.companies;
   const company = list?.find((row) => row.id === selection.company) ?? list?.[0];
   const registrations = useLoad<{ registrations: RegistrationSummary[] }>(
@@ -215,16 +217,25 @@ function Shell({ account }: { account: SignedInAccount }) {
           {modeFailed && <FormError>{experience('failed')}</FormError>}
           {!list ? (
             <Pending error={companies.error} retry={companies.reload} />
-          ) : !company ? (
+          ) : !company || adding ? (
             <Onboarding
               onSignIn={signIn}
+              onCancel={company ? () => setAdding(false) : undefined}
               onCreated={(id) => {
                 setSelection({ company: id });
+                setAdding(false);
                 companies.reload();
               }}
             />
           ) : (
             <>
+              {list.length < maxCompanies && (
+                <div>
+                  <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+                    {t('onboarding.add')}
+                  </Button>
+                </div>
+              )}
               {list.length > 1 && (
                 <label className="grid max-w-sm gap-1 text-sm font-semibold">
                   {t('company')}

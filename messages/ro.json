@@ -2228,6 +2228,8 @@
       "beforeOpening": "Contul este ținut din {date}, o înregistrare mai veche nu va fi salvată. Data poate fi schimbată în secțiunea „Conturi” cât timp contul nu are operațiuni."
     },
     "onboarding": {
+      "add": "Adaugă o companie",
+      "cancel": "Anulează",
       "title": "Creați compania dumneavoastră",
       "hint": "Veți fi proprietarul. Conturile și categoriile se pot modifica ulterior.",
       "name": "Denumirea companiei",
