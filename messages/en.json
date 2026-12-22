@@ -2401,7 +2401,7 @@
     }
   },
   "AccountShell": {
-    "proNotice": "You are signed in as {name}. Pro still shows demo data, not yours: its server side is not connected.",
+    "proNotice": "You are signed in as {name}. Pro still shows demo data, not yours. The exception is Bookkeeping, which runs on the server with your data.",
     "openLite": "Open Lite with my data",
     "signIn": "Sign in with a real account",
     "soon": "later",

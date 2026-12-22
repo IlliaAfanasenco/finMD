@@ -2401,7 +2401,7 @@
     }
   },
   "AccountShell": {
-    "proNotice": "Sunteți autentificat ca {name}. Pro arată deocamdată date demonstrative, nu ale dumneavoastră: partea de server pentru Pro nu este conectată.",
+    "proNotice": "Sunteți autentificat ca {name}. Pro afișează încă date demonstrative, nu ale dvs. Excepție: secțiunea Contabilitate lucrează pe server cu datele dvs.",
     "openLite": "Deschide Lite cu datele mele",
     "signIn": "Autentificare cu un cont real",
     "soon": "mai târziu",
