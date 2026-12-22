@@ -36,15 +36,17 @@ function parse<T>(schema: z.ZodType<T>, input: unknown) {
   if (!result.success || unsafeText(result.data)) throw new FinanceFailure(400, 'invalid');
   return result.data;
 }
-const databaseCode = (error: unknown) => {
-  const meta = (error as { meta?: { code?: string } } | null)?.meta;
-  return meta?.code ?? (error as { code?: string } | null)?.code;
-};
-// 23514 is a rule of the ledger refusing the change, 23505 a duplicate account code.
+// The driver reports a database error in several shapes, so the SQLSTATE is looked for in all.
+function sqlState(error: unknown) {
+  const meta = (error as { meta?: unknown } | null)?.meta;
+  const text = JSON.stringify(meta ?? {}) + String((error as Error | null)?.message ?? '');
+  return ['23514', '23505'].find((code) => text.includes(code));
+}
+// 23514 is a rule of the ledger refusing the change, 23505 a duplicate such as an account code.
 function translate(error: unknown): never {
-  const code = databaseCode(error);
-  if (code === '23514') throw new FinanceFailure(422, 'locked');
-  if (code === '23505' || (error as { code?: string })?.code === 'P2002')
+  const state = sqlState(error);
+  if (state === '23514') throw new FinanceFailure(422, 'locked');
+  if (state === '23505' || (error as { code?: string })?.code === 'P2002')
     throw new FinanceFailure(422, 'duplicate');
   throw error;
 }

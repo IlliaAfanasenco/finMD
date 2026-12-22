@@ -152,8 +152,8 @@ export function accountingRepository(tx: Transaction, { companyId, registrationI
           credit: string;
         }[]
       >`SELECT a.id AS "accountId", a.code, a.name, a.type,
-          COALESCE(sum(l.amount) FILTER (WHERE l.side='debit'),0)::text AS debit,
-          COALESCE(sum(l.amount) FILTER (WHERE l.side='credit'),0)::text AS credit
+          COALESCE(sum(l.amount) FILTER (WHERE l.side='debit'),0)::numeric(40,2)::text AS debit,
+          COALESCE(sum(l.amount) FILTER (WHERE l.side='credit'),0)::numeric(40,2)::text AS credit
         FROM accounting_accounts a
         JOIN journal_lines l ON (l.company_id,l.account_id)=(a.company_id,a.id)
         JOIN journal_entries e ON (e.company_id,e.id)=(l.company_id,l.entry_id)
@@ -183,7 +183,7 @@ export function accountingRepository(tx: Transaction, { companyId, registrationI
       const sign = debitNormal(accountRow.type) ? 1n : -1n;
       // Turnover of earlier periods is carried in, so a balance-sheet account keeps its balance.
       const [before] = await tx.$queryRaw<{ net: string }[]>`
-        SELECT COALESCE(sum(CASE l.side WHEN 'debit' THEN l.amount ELSE -l.amount END),0)::text AS net
+        SELECT COALESCE(sum(CASE l.side WHEN 'debit' THEN l.amount ELSE -l.amount END),0)::numeric(40,2)::text AS net
         FROM journal_lines l JOIN journal_entries e ON (e.company_id,e.id)=(l.company_id,l.entry_id)
         WHERE l.company_id=${companyId}::uuid AND l.registration_id=${registrationId}::uuid
           AND l.account_id=${accountRow.id}::uuid AND e.status='posted'
