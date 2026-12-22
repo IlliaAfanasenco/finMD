@@ -5,6 +5,7 @@ import { AuthFailure, token } from '@/server/auth/policy';
 import { AccessConflict } from '@/server/access/management';
 import { getDatabaseClient } from '@/server/database/connection';
 import { createOwnCompany } from '@/server/workspace/onboarding';
+import { logUnexpected } from '@/server/log';
 
 export const dynamic = 'force-dynamic';
 const headers = {
@@ -29,6 +30,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof AuthFailure || error instanceof AccessConflict)
       return Response.json({ code: error.code }, { headers, status: error.status });
+    logUnexpected('workspace', error);
     return Response.json({ code: 'unavailable' }, { headers, status: 503 });
   }
 }

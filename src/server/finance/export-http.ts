@@ -4,6 +4,7 @@ import type { AuthConfig } from '@/server/auth/config';
 import type { Database } from '@/server/database/auth/storage';
 import { FinanceFailure } from './contracts';
 import { createExportService } from './export-service';
+import { logUnexpected } from '@/server/log';
 
 const headers = {
   'Cache-Control': 'private, no-store',
@@ -43,6 +44,7 @@ export async function exportRequest(
   } catch (error) {
     if (error instanceof AuthFailure || error instanceof FinanceFailure)
       return Response.json({ code: error.code }, { headers, status: error.status });
+    logUnexpected('export', error);
     return Response.json({ code: 'unavailable' }, { headers, status: 503 });
   }
 }
