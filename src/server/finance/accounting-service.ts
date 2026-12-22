@@ -136,7 +136,7 @@ export function createAccountingCommandService(db: Database, clock = () => new D
           }
           case 'entry.create': {
             const period = await repo.periodOn(c.data.operationDate);
-            if (!period) throw new FinanceFailure(422, 'opening');
+            if (!period) throw new FinanceFailure(422, 'period');
             if (period.status !== 'open') throw new FinanceFailure(422, 'locked');
             assertBalanced(c.data.lines);
             const id = await repo.createEntry(actorId, period.id, c.data);
@@ -163,7 +163,7 @@ export function createAccountingCommandService(db: Database, clock = () => new D
             if (!original || original.status !== 'posted' || original.kind !== 'manual')
               throw new FinanceFailure(422, 'locked');
             const period = await repo.periodOn(c.data.operationDate);
-            if (!period) throw new FinanceFailure(422, 'opening');
+            if (!period) throw new FinanceFailure(422, 'period');
             if (period.status !== 'open') throw new FinanceFailure(422, 'locked');
             const id = await repo.createEntry(
               actorId,

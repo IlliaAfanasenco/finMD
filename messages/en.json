@@ -2262,7 +2262,8 @@
       "network": "No connection to the server. Nothing is substituted, please try again.",
       "unavailable": "The server is unavailable right now. Try again later.",
       "email": "Check the email address.",
-      "overpaid": "The amount is more than what is left to pay on this invoice."
+      "overpaid": "The amount is more than what is left to pay on this invoice.",
+      "period": "There is no period for this date. Create one first."
     },
     "none": "Not specified",
     "more": "Show more",
@@ -2410,5 +2411,110 @@
     "settings": "Name, language, mode and password of your real account.",
     "openSettings": "Open account settings",
     "companies": "Your companies on the server"
+  },
+  "ServerAccounting": {
+    "title": "Bookkeeping",
+    "hint": "The data is kept on the server and visible to everyone with access to the books.",
+    "noCompany": "No company is available.",
+    "noRegistration": "The company has no registration.",
+    "noAccess": "You have no access to the books of this registration.",
+    "company": "Company",
+    "registration": "Registration",
+    "sections": "Bookkeeping sections",
+    "required": "Fill in this field",
+    "currency": {
+      "PRB": "PMR rub.",
+      "MDL": "MDL"
+    },
+    "tabs": {
+      "chart": "Chart of accounts",
+      "periods": "Periods",
+      "journal": "Journal",
+      "trial-balance": "Trial balance",
+      "ledger": "General ledger"
+    },
+    "types": {
+      "asset": "Asset",
+      "liability": "Liability",
+      "equity": "Equity",
+      "revenue": "Revenue",
+      "expense": "Expense"
+    },
+    "chart": {
+      "add": "Add account",
+      "code": "Code",
+      "name": "Name",
+      "type": "Type",
+      "status": "Status",
+      "actions": "Actions",
+      "group": "group",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "parent": "Belongs to group",
+      "noParent": "No group",
+      "postingHint": "Posting account (not a group)",
+      "save": "Save account",
+      "empty": "The chart of accounts is empty",
+      "emptyHint": "Add the accounts your accountant uses."
+    },
+    "periods": {
+      "add": "Add period",
+      "start": "Start",
+      "end": "End",
+      "status": "Status",
+      "open": "Open",
+      "closed": "Closed",
+      "close": "Close",
+      "reopen": "Reopen",
+      "invalid": "Enter a period: the end is not before the start.",
+      "empty": "No periods yet",
+      "emptyHint": "Create a period to keep the journal.",
+      "closeHint": "A period can be closed when it has no drafts. Nothing can be posted into a closed period."
+    },
+    "journal": {
+      "period": "Period",
+      "add": "New entry",
+      "date": "Date",
+      "memo": "Description",
+      "lines": "Lines",
+      "account": "Account",
+      "chooseAccount": "Choose an account",
+      "side": "Side",
+      "debit": "Debit",
+      "credit": "Credit",
+      "amount": "Amount",
+      "addLine": "Add line",
+      "removeLine": "Remove",
+      "balanced": "Debit equals credit",
+      "difference": "Out of balance by {amount}",
+      "fix": "Fill in every field and balance debit with credit.",
+      "postNow": "Post at once",
+      "save": "Save",
+      "post": "Post",
+      "discard": "Discard draft",
+      "reverse": "Reverse",
+      "reverseMemo": "Reversal: {memo}",
+      "reversal": "Reversal",
+      "status": {
+        "draft": "Draft",
+        "posted": "Posted",
+        "void": "Void"
+      },
+      "empty": "No entries in this period",
+      "emptyHint": "Add the first entry.",
+      "noPeriod": "No period",
+      "noPeriodHint": "Create a period on the Periods tab first."
+    },
+    "reports": {
+      "empty": "No posted entries in this period",
+      "emptyHint": "Post entries and the report fills in.",
+      "total": "Total",
+      "unbalanced": "Does not balance",
+      "balance": "Balance",
+      "opening": "Opening balance",
+      "closing": "Closing balance"
+    }
   }
 }
