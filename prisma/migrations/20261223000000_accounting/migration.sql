@@ -1,7 +1,6 @@
 -- Pro bookkeeping: chart of accounts, periods and double-entry journal. The database refuses
 -- unbalanced, backdated-into-closed-period or edited posted entries, whoever sends them.
 BEGIN;
-Loaded Prisma config from prisma.config.ts.
 
 -- CreateTable
 CREATE TABLE "accounting_accounts" (
