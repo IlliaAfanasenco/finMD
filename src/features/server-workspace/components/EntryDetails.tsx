@@ -41,6 +41,7 @@ export function EntryDetails({
   const waiting = entry.status === 'pending' || entry.status === 'draft';
   const reversible =
     entry.status === 'posted' &&
+    entry.type !== 'transfer' &&
     !entry.isReversal &&
     !entry.reversed &&
     (['finance.update', 'finance.archive', 'finance.create', 'finance.confirm'] as const).every(
@@ -122,6 +123,7 @@ export function EntryDetails({
           </Button>
         )}
       </div>
+      {entry.type === 'transfer' && <p className="text-sm">{t('entry.transferLocked')}</p>}
       {reversible && reversing && (
         <form
           noValidate

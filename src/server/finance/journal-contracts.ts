@@ -23,10 +23,22 @@ export const entryData = z.strictObject({
   counterpartyId: uuid.optional(),
   status: z.enum(['posted', 'pending']),
 });
+export const transferData = z
+  .strictObject({
+    fromAccountId: uuid,
+    toAccountId: uuid,
+    date,
+    amount,
+    description: z.string().trim().min(1).max(200),
+    comment: z.string().trim().max(2000).default(''),
+  })
+  .refine((value) => value.fromAccountId !== value.toAccountId);
+export type TransferData = z.infer<typeof transferData>;
 export type EntryData = z.infer<typeof entryData>;
 
 export const journalCommand = z.discriminatedUnion('action', [
   z.strictObject({ ...write, action: z.literal('create'), data: entryData }),
+  z.strictObject({ ...write, action: z.literal('transfer'), data: transferData }),
   z.strictObject({ ...write, ...target, action: z.literal('confirm') }),
   z.strictObject({ ...write, ...target, action: z.literal('cancel') }),
   z.strictObject({
@@ -61,7 +73,7 @@ export type Entry = {
   id: string;
   version: number;
   number: string;
-  type: 'income' | 'expense';
+  type: 'income' | 'expense' | 'transfer';
   direction: 'income' | 'expense';
   status: EntryStatus;
   date: string;

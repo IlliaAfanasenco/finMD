@@ -2163,7 +2163,8 @@
       "expense": "Înregistrează o cheltuială",
       "accounts": "Adaugă un cont sau o casierie",
       "counterparties": "Adaugă o contraparte",
-      "categories": "Adaugă o categorie"
+      "categories": "Adaugă o categorie",
+      "transfer": "Transfer între conturi"
     },
     "home": {
       "money": "Bani în conturi",
@@ -2178,7 +2179,8 @@
     },
     "types": {
       "income": "Venit",
-      "expense": "Cheltuială"
+      "expense": "Cheltuială",
+      "transfer": "Transfer"
     },
     "fields": {
       "date": "Data",
@@ -2225,9 +2227,18 @@
     "entry": {
       "noAccount": "Această înregistrare nu are cont sau casierie.",
       "addAccount": "Adaugă un cont sau o casierie",
-      "beforeOpening": "Contul este ținut din {date}, o înregistrare mai veche nu va fi salvată. Data poate fi schimbată în secțiunea „Conturi” cât timp contul nu are operațiuni."
+      "beforeOpening": "Contul este ținut din {date}, o înregistrare mai veche nu va fi salvată. Data poate fi schimbată în secțiunea „Conturi” cât timp contul nu are operațiuni.",
+      "transferFrom": "Din ce cont?",
+      "transferTo": "În ce cont?",
+      "transferSubmit": "Transferă",
+      "transferNeed": "Sunt necesare două conturi",
+      "transferNeedHint": "Adăugați un al doilea cont pentru a muta bani între conturi.",
+      "transferConfirmOnly": "Transferul necesită dreptul de a confirma înregistrări.",
+      "transferLocked": "Un transfer nu poate fi anulat. Faceți un transfer în sens invers."
     },
     "onboarding": {
+      "add": "Adaugă o companie",
+      "cancel": "Anulează",
       "title": "Creați compania dumneavoastră",
       "hint": "Veți fi proprietarul. Conturile și categoriile se pot modifica ulterior.",
       "name": "Denumirea companiei",

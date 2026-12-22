@@ -12,9 +12,11 @@ import { useErrorText } from './Messages';
 export function Onboarding({
   onCreated,
   onSignIn,
+  onCancel,
 }: {
   onCreated: (companyId: string) => void;
   onSignIn: () => void;
+  onCancel?: () => void;
 }) {
   const t = useTranslations('ServerApp');
   const companies = useTranslations('Companies');
@@ -104,6 +106,11 @@ export function Onboarding({
         <Button type="submit" size="lg" disabled={busy}>
           {t('onboarding.create')}
         </Button>
+        {onCancel && (
+          <Button type="button" variant="outline" onClick={onCancel}>
+            {t('onboarding.cancel')}
+          </Button>
+        )}
       </form>
     </Card>
   );

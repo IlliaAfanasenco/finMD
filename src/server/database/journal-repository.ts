@@ -4,6 +4,7 @@ import type {
   AccountBalance,
   Entry,
   EntryData,
+  TransferData,
   Flow,
   Lookups,
 } from '@/server/finance/journal-contracts';
@@ -68,11 +69,12 @@ export function journalRepository(tx: Transaction, scope: FinanceScope) {
       return row?.transactionId;
     },
     async lockAccount(accountId: string) {
+      // NO KEY UPDATE serializes postings on one account so balance checks cannot race.
       const [row] = await tx.$queryRaw<{ archived: boolean; openingDate: string }[]>`
         SELECT a.archived, to_char(o.opening_date,'YYYY-MM-DD') AS "openingDate"
         FROM financial_accounts a JOIN opening_balances o ON (o.company_id,o.account_id)=(a.company_id,a.id)
         WHERE a.company_id=${companyId}::uuid AND a.registration_id=${registrationId}::uuid
-          AND a.id=${accountId}::uuid FOR SHARE`;
+          AND a.id=${accountId}::uuid FOR NO KEY UPDATE OF a`;
       return row;
     },
     // Current balance of one account: its opening plus every posted signed entry.
@@ -147,6 +149,52 @@ export function journalRepository(tx: Transaction, scope: FinanceScope) {
           data: { status: 'posted', version: 2, postedAt: now },
         });
       return { id: entryId, version: posted ? 2 : 1 };
+    },
+    // One posted transaction with two entries; the shape is enforced again by the database.
+    async createTransfer(input: {
+      data: TransferData;
+      authorId: string;
+      currency: 'PRB' | 'MDL';
+      now: Date;
+    }) {
+      const { data, authorId, currency, now } = input;
+      const transactionId = orderedId(+now);
+      const outId = orderedId(+now);
+      const inId = orderedId(+now);
+      await tx.financialTransaction.create({
+        data: {
+          id: transactionId,
+          companyId,
+          type: 'transfer',
+          number: 'TX-' + transactionId.replaceAll('-', '').slice(-16).toUpperCase(),
+          status: 'pending',
+          authorId,
+          description: data.description,
+          comment: data.comment,
+        },
+      });
+      for (const [id, accountId, direction] of [
+        [outId, data.fromAccountId, 'expense'],
+        [inId, data.toAccountId, 'income'],
+      ] as const)
+        await tx.transactionEntry.create({
+          data: {
+            id,
+            companyId,
+            transactionId,
+            registrationId,
+            accountId,
+            currency,
+            date: new Date(data.date),
+            direction,
+            amount: data.amount,
+          },
+        });
+      await tx.financialTransaction.update({
+        where: { companyId_id: { companyId, id: transactionId } },
+        data: { status: 'posted', version: 2, postedAt: now },
+      });
+      return { id: outId, version: 2 };
     },
     async transition(
       transactionId: string,

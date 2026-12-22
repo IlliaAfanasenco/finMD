@@ -145,6 +145,49 @@ export function journalCases(db: PrismaClient) {
       });
     });
 
+    it('moves money between two accounts without touching income or expense', async () => {
+      const t = await setup();
+      const savings = await t.account(t.pmr, '5.00');
+      const transfer = (data: object, key = randomUUID()) =>
+        write(t.secret, {
+          ...t.pmr,
+          action: 'transfer',
+          key,
+          data: {
+            fromAccountId: t.main,
+            toAccountId: savings,
+            date: '2026-12-10',
+            amount: '40.00',
+            description: 'To savings',
+            ...data,
+          },
+        });
+      const key = randomUUID();
+      const first = await transfer({}, key);
+      expect(await transfer({}, key)).toMatchObject({ id: first.id });
+      const view = await t.overview();
+      expect(view.total).toBe('105.00');
+      expect(view.accounts.find((row) => row.id === t.main)?.balance).toBe('60.00');
+      expect(view.accounts.find((row) => row.id === savings)?.balance).toBe('45.00');
+      expect(view.month).toEqual({ income: '0.00', expenses: '0.00' });
+      const rows = (await t.read<JournalPage>(t.pmr, 'journal')).items;
+      expect(
+        rows
+          .filter((row) => row.type === 'transfer')
+          .map((row) => row.direction)
+          .sort(),
+      ).toEqual(['expense', 'income']);
+      await expect(
+        t.act(t.pmr, 'reverse', first.id, first.version, {
+          data: { date: '2026-12-11', reason: 'x' },
+        }),
+      ).rejects.toMatchObject({ code: 'locked' });
+      await expect(transfer({ toAccountId: t.main })).rejects.toMatchObject({ status: 400 });
+      await expect(transfer({ amount: '60.01' })).rejects.toMatchObject({ code: 'insufficient' });
+      await expect(transfer({ toAccountId: t.lei })).rejects.toMatchObject({ status: 404 });
+      await expect(transfer({ date: '2025-12-31' })).rejects.toMatchObject({ code: 'opening' });
+    });
+
     it('never lets a posted outgoing amount make an account balance negative', async () => {
       const t = await setup();
       await expect(t.create(t.pmr, t.entry({ amount: '100.01' }))).rejects.toMatchObject({

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Boxes, Ellipsis } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Boxes, Ellipsis } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Select } from '@/components/forms/Controls';
 import { FormError } from '@/components/forms/Fields';
@@ -28,10 +28,12 @@ import { Home } from './components/Home';
 import { Pending } from './components/Messages';
 import { Onboarding } from './components/Onboarding';
 import { Operations } from './components/Operations';
+import { TransferForm } from './components/TransferForm';
 
+const maxCompanies = 5;
 type Selection = { company?: string; registration?: string };
 type EntryType = 'income' | 'expense';
-type Panel = { mode: 'new'; type: EntryType } | { mode: 'view'; id: string };
+type Panel = { mode: 'new'; type: EntryType | 'transfer' } | { mode: 'view'; id: string };
 type View =
   | { kind: 'home' }
   | { kind: 'operations'; type?: EntryType }
@@ -106,6 +108,7 @@ function Shell({ account }: { account: SignedInAccount }) {
       window.history.replaceState(null, '', window.location.pathname + search);
   }, [selection, pathname]);
 
+  const [adding, setAdding] = useState(false);
   const list = companies.data?.companies;
   const company = list?.find((row) => row.id === selection.company) ?? list?.[0];
   const registrations = useLoad<{ registrations: RegistrationSummary[] }>(
@@ -215,16 +218,25 @@ function Shell({ account }: { account: SignedInAccount }) {
           {modeFailed && <FormError>{experience('failed')}</FormError>}
           {!list ? (
             <Pending error={companies.error} retry={companies.reload} />
-          ) : !company ? (
+          ) : !company || adding ? (
             <Onboarding
               onSignIn={signIn}
+              onCancel={company ? () => setAdding(false) : undefined}
               onCreated={(id) => {
                 setSelection({ company: id });
+                setAdding(false);
                 companies.reload();
               }}
             />
           ) : (
             <>
+              {list.length < maxCompanies && (
+                <div>
+                  <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+                    {t('onboarding.add')}
+                  </Button>
+                </div>
+              )}
               {list.length > 1 && (
                 <label className="grid max-w-sm gap-1 text-sm font-semibold">
                   {t('company')}
@@ -447,6 +459,17 @@ function Section({
                 {t(`add.${type}`)}
               </Button>
             ))}
+          {context.can('finance.confirm') && view.kind === 'home' && (
+            <Button
+              size="lg"
+              variant="outline"
+              className="col-span-2 max-sm:text-sm"
+              onClick={() => setPanel({ mode: 'new', type: 'transfer' })}
+            >
+              <ArrowLeftRight aria-hidden="true" />
+              {t('add.transfer')}
+            </Button>
+          )}
         </div>
       )}
       {view.kind === 'home' ? (
@@ -473,7 +496,20 @@ function Section({
         closeLabel={lite('leave.close')}
       >
         {guard.asking && <LeaveNotice onStay={guard.stay} onLeave={close} />}
-        {panel?.mode === 'new' ? (
+        {panel?.mode === 'new' && panel.type === 'transfer' ? (
+          <TransferForm
+            context={context}
+            onDirty={guard.setDirty}
+            onSaved={() => {
+              close();
+              changed();
+            }}
+            onAccounts={() => {
+              close();
+              onNavigate('/banking');
+            }}
+          />
+        ) : panel?.mode === 'new' && panel.type !== 'transfer' ? (
           <EntryForm
             key={panel.type}
             context={context}
@@ -488,7 +524,7 @@ function Section({
               onNavigate('/banking');
             }}
           />
-        ) : panel ? (
+        ) : panel?.mode === 'view' ? (
           <EntryDetails key={panel.id} context={context} id={panel.id} onChanged={changed} />
         ) : null}
       </Dialog>
