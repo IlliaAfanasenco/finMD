@@ -6,6 +6,7 @@ import type { Database } from '@/server/database/auth/storage';
 import { FinanceFailure } from './contracts';
 import { maxDocumentBytes } from './document-contracts';
 import { createDocumentCommandService, createDocumentQueryService } from './document-service';
+import { logUnexpected } from '@/server/log';
 
 const headers = {
   'Cache-Control': 'private, no-store',
@@ -115,6 +116,7 @@ export async function documentRequest(
   } catch (error) {
     if (error instanceof AuthFailure || error instanceof FinanceFailure)
       return Response.json({ code: error.code }, { headers, status: error.status });
+    logUnexpected('documents', error);
     return Response.json({ code: 'unavailable' }, { headers, status: 503 });
   }
 }

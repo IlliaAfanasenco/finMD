@@ -1,6 +1,10 @@
 # Business OS (finMD)
 
-Локализованное рабочее пространство Business OS с финансовым обзором, журналом операций, финансовыми счетами, коммерческими счетами на оплату и справочниками.
+**finMD Lite** — рабочее приложение для предпринимателей Молдовы и Приднестровья: компании и регистрации, счета и кассы, доходы и расходы, переводы между счетами, счета на оплату с оплатами, чеки и документы, календарь сроков, выгрузка CSV. Данные хранятся на сервере (PostgreSQL), вход по подтверждённой почте. Профессиональный режим (Pro) остаётся демонстрацией на тестовых данных.
+
+- Развёртывание и эксплуатация: [docs/deployment.md](docs/deployment.md), [docs/operations.md](docs/operations.md).
+- Проверки: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:integration` (нужна БД), браузерный сценарий `tests/browser/server-workspace.mjs` (запускается в CI).
+- Продуктовые требования Lite: [docs/lite-user-experience.md](docs/lite-user-experience.md), [docs/lite-pro-architecture.md](docs/lite-pro-architecture.md).
 
 ## Запуск (macOS / Linux / Windows)
 
