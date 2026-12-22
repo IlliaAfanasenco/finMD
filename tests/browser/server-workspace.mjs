@@ -270,13 +270,19 @@ try {
     await shot(page, 'pro-demo');
     await openLite(page);
 
-    stage = 'sections without a server';
-    await page
-      .getByRole('navigation', { name: t.navigation })
-      .getByRole('link', { name: new RegExp(ru.Navigation.documents) })
-      .click();
-    await shows(page, ru.AccountShell.unavailable);
-    await shot(page, 'unavailable');
+    stage = 'documents, invoices and deadlines';
+    for (const [name, text] of [
+      [ru.Navigation.documents, t.documents.empty],
+      [ru.Navigation.liteInvoices, t.invoices.empty],
+      [ru.Navigation.calendar, t.calendar.empty],
+    ]) {
+      await page
+        .getByRole('navigation', { name: t.navigation })
+        .getByRole('link', { name: new RegExp(name) })
+        .click();
+      await shows(page, text);
+    }
+    await shot(page, 'lite-sections');
     await page
       .getByRole('navigation', { name: t.navigation })
       .getByRole('link', { name: ru.Navigation.income, exact: true })
@@ -402,6 +408,8 @@ try {
         'counterparties',
         'financial-categories',
         'documents',
+        'invoices',
+        'calendar',
       ]) {
         await page.goto(`${base}/${locale}/${section}${path}`);
         await page.locator('main h1').filter({ hasText: 'Тестовая компания' }).waitFor();
