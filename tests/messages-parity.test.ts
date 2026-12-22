@@ -14,7 +14,8 @@ function texts(value: unknown, prefix = ''): [string, string][] {
     return Object.entries(value).flatMap(([key, child]) => texts(child, prefix + key + '.'));
   return [];
 }
-const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\s*[,}]/g)].map((m) => m[1]).sort();
+const placeholders = (text: string) =>
+  [...text.matchAll(/\{(\w+)\s*[,}]/g)].map((m) => m[1]).sort();
 
 describe('messages', () => {
   it('have the same keys in ru, ro and en', () => {

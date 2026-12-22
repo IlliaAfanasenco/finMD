@@ -94,6 +94,7 @@ export function Documents({ context, onChanged }: { context: Context; onChanged:
             accept={accepted}
             className="sr-only"
             id="document-file"
+            aria-label={t('documents.upload')}
             tabIndex={-1}
             onChange={(event) => void choose(event.target.files?.[0])}
           />
