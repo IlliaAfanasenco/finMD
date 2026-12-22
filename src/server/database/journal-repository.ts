@@ -55,6 +55,12 @@ export function journalRepository(tx: Transaction, scope: FinanceScope) {
         ${after ? Prisma.sql`AND (e.date,e.id) < (${after.date}::date,${after.id}::uuid)` : Prisma.empty}
         ORDER BY e.date DESC, e.id DESC LIMIT ${take}`;
     },
+    // Posted entries of a period, oldest first, for the spreadsheet export.
+    exportRows(from: string, to: string) {
+      return tx.$queryRaw<Entry[]>`SELECT ${columns} ${joins} WHERE ${scoped(scope)}
+        AND t.status='posted' AND e.date BETWEEN ${from}::date AND ${to}::date
+        ORDER BY e.date, e.id LIMIT 20000`;
+    },
     async entry(id: string) {
       const [row] = await tx.$queryRaw<
         Entry[]

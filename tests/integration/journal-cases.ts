@@ -20,6 +20,7 @@ import {
   createDocumentQueryService,
 } from '@/server/finance/document-service';
 import type { DocumentCard, DocumentFile } from '@/server/finance/document-contracts';
+import { createExportService } from '@/server/finance/export-service';
 import { accessFixture } from './access-fixture';
 
 const now = () => new Date('2026-12-20T10:00:00Z');
@@ -29,6 +30,7 @@ export function journalCases(db: PrismaClient) {
   const write = createJournalCommandService(db, now);
   const query = createJournalQueryService(db, randomUUID(), now);
   const invoices = createInvoiceCommandService(db, now);
+  const exporter = createExportService(db);
   const documents = createDocumentCommandService(db, now);
   const documentList = createDocumentQueryService(db);
   const invoiceList = createInvoiceQueryService(db, now) as (
@@ -375,6 +377,20 @@ export function journalCases(db: PrismaClient) {
           key: randomUUID(),
         }),
       ).rejects.toMatchObject({ code: 'locked' });
+    });
+
+    it('exports posted operations as a safe CSV for users who may export', async () => {
+      const t = await setup();
+      await t.create(t.pmr, t.entry({ description: '=HYPERLINK("x")', amount: '12.50' }));
+      await t.create(t.pmr, t.entry({ status: 'pending', description: 'Not yet' }));
+      const csv = await exporter(t.secret, { ...t.pmr, from: '2026-12-01', to: '2026-12-20' });
+      const lines = csv.trim().split('\r\n');
+      expect(lines).toHaveLength(2);
+      expect(lines[1]).toContain(`"'=HYPERLINK(""x"")"`);
+      expect(lines[1]).toContain(',-12.50,');
+      await expect(
+        exporter(t.secret, { ...t.pmr, from: '2026-12-20', to: '2026-12-01' }),
+      ).rejects.toMatchObject({ status: 400 });
     });
 
     it('never lets a posted outgoing amount make an account balance negative', async () => {
