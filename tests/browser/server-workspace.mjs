@@ -23,7 +23,13 @@ const lite = ru.LiteOperations;
 const figures = (text) => text.replace(/\s/g, '');
 
 async function open(options = {}) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
+  // The test helpers evaluate functions in the page, which the page's CSP forbids. Its own policy
+  // is checked separately by checkPolicy.
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    bypassCSP: true,
+    ...options,
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   page.on('pageerror', (error) => errors.push(error.message));
@@ -64,6 +70,25 @@ async function shot(page, name) {
     path: join(evidence, name + '.png'),
     animations: 'disabled',
   });
+}
+// Without bypass: the page must hydrate and trigger no CSP violation under its own policy.
+async function checkPolicy() {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const violations = [];
+  page.on('console', (message) => {
+    if (/Content Security Policy/i.test(message.text())) violations.push(message.text());
+  });
+  const response = await page.goto(base + '/ru/auth/sign-in');
+  const policy = response.headers()['content-security-policy'] ?? '';
+  assert.match(policy, /script-src 'self' 'nonce-[\w=+/-]+' 'strict-dynamic'/);
+  assert.ok(!policy.includes("'unsafe-inline'") || !/script-src[^;]*'unsafe-inline'/.test(policy));
+  // Typing works only when React has hydrated, which needs the nonced scripts to run.
+  await page.locator('input[name="email"]').fill('probe@example.invalid');
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('input[name="email"]').inputValue(), 'probe@example.invalid');
+  await context.close();
+  assert.deepEqual(violations, []);
 }
 async function register(page, email, password) {
   await page.goto(base + '/ru/auth/sign-up');
@@ -151,6 +176,9 @@ try {
     const email = 'qa-' + randomUUID() + '@example.invalid';
     const password = randomUUID();
     const { context, page } = await open();
+
+    stage = 'content security policy';
+    await checkPolicy();
 
     stage = 'signed out';
     await page.goto(base + '/ru/app');
