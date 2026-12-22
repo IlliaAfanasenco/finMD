@@ -19,6 +19,7 @@ import type { Ctx } from './shared';
 // Pro bookkeeping of a signed-in person. Every figure comes from the server ledger.
 export function ServerAccounting({ section }: { section: Section | 'overview' }) {
   const t = useTranslations('ServerAccounting');
+  const places = useTranslations('Companies');
   const locale = useLocale();
   const expired = () => window.location.replace('/' + locale + '/auth/sign-in');
   const [tab, setTab] = useState<Section>(section === 'overview' ? 'journal' : section);
@@ -51,7 +52,8 @@ export function ServerAccounting({ section }: { section: Section | 'overview' })
 
   if (!companies.data) return <Pending error={companies.error} retry={companies.reload} />;
   if (!company) return <p role="status">{t('noCompany')}</p>;
-  const names = (row: RegistrationSummary) => row.name || row.jurisdiction;
+  const names = (row: RegistrationSummary) =>
+    row.name || places(row.jurisdiction === 'PMR' ? 'pmr' : 'moldova');
   const picker = (
     <div className="flex flex-wrap items-end gap-3">
       {companies.data.companies.length > 1 && (
