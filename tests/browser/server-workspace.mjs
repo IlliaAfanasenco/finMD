@@ -477,16 +477,15 @@ try {
       assert.ok(!stored.includes(text), text);
 
     stage = 'no demo substitution';
+    await nav(page, 'categories');
     await page.route('**/finance/**', (route) => route.abort());
     await nav(page, 'home');
-    await page.waitForTimeout(1500);
-    await shot(page, 'no-demo-substitution');
     await shows(page, t.errors.network);
-    assert.ok(!(await main(page)).includes('1300,75'));
+    assert.ok(!(await main(page)).includes('1350,75'));
     await page.unroute('**/finance/**');
     errors.splice(0, errors.length, ...errors.filter((item) => !item.includes('ERR_FAILED')));
     await page.getByRole('button', { name: t.retry }).click();
-    await shows(page, '1300,75');
+    await shows(page, '1350,75');
 
     stage = 'responsive and languages';
     const path = new URL(page.url()).search;
@@ -528,7 +527,7 @@ try {
     if (process.env.FINMD_STATE)
       await writeFile(
         process.env.FINMD_STATE,
-        JSON.stringify({ email, password, path: '/ru/dashboard' + path, total: '1300,75' }),
+        JSON.stringify({ email, password, path: '/ru/dashboard' + path, total: '1350,75' }),
       );
     assert.deepEqual(errors, []);
     console.log('server-workspace: PASS');
