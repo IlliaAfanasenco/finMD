@@ -1,5 +1,6 @@
 import { financeCases } from './finance-cases';
 import { journalCases } from './journal-cases';
+import { accountingCases } from './accounting-cases';
 import { onboardingCases } from './onboarding-cases';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../prisma/generated/client';
@@ -315,3 +316,4 @@ invitationCases(db);
 financeCases(db);
 journalCases(db);
 onboardingCases(db);
+accountingCases(db);

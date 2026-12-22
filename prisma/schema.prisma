@@ -28,6 +28,7 @@ model User {
   transactions        FinancialTransaction[]
   invoices            Invoice[]
   documents           Document[]
+  journalEntries      JournalEntry[]
   openingBalances     OpeningBalance[]
   financeReceipts     FinanceCommandReceipt[]
   acceptedInvitations Invitation[]
@@ -69,22 +70,26 @@ model Organization {
 }
 
 model Company {
-  transactions      FinancialTransaction[]
-  invoices          Invoice[]
-  documents         Document[]
-  financeReceipts   FinanceCommandReceipt[]
-  id                String                  @id @default(uuid()) @db.Uuid
-  organizationId    String                  @map("organization_id") @db.Uuid
-  name              String
-  archivedAt        DateTime?               @map("archived_at") @db.Timestamptz(3)
-  organization      Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  accessVersion     Int                     @default(0) @map("access_version")
-  registrations     CompanyRegistration[]
-  accessEvents      AuditEvent[]
-  accessCommands    AccessCommandReceipt[]
-  ownershipRequests OwnershipRequest[]
-  memberships       Membership[]
-  roles             Role[]
+  transactions       FinancialTransaction[]
+  invoices           Invoice[]
+  documents          Document[]
+  accountingAccounts AccountingAccount[]
+  accountingPeriods  AccountingPeriod[]
+  journalEntries     JournalEntry[]
+  journalLines       JournalLine[]
+  financeReceipts    FinanceCommandReceipt[]
+  id                 String                  @id @default(uuid()) @db.Uuid
+  organizationId     String                  @map("organization_id") @db.Uuid
+  name               String
+  archivedAt         DateTime?               @map("archived_at") @db.Timestamptz(3)
+  organization       Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  accessVersion      Int                     @default(0) @map("access_version")
+  registrations      CompanyRegistration[]
+  accessEvents       AuditEvent[]
+  accessCommands     AccessCommandReceipt[]
+  ownershipRequests  OwnershipRequest[]
+  memberships        Membership[]
+  roles              Role[]
 
   @@index([organizationId])
   @@map("companies")
@@ -640,4 +645,91 @@ model Document {
   @@index([companyId, transactionId])
   @@index([companyId, invoiceId])
   @@map("documents")
+}
+
+// Pro bookkeeping: a double-entry ledger per registration, kept apart from the Lite transactions.
+model AccountingAccount {
+  id             String              @db.Uuid
+  companyId      String              @map("company_id") @db.Uuid
+  registrationId String              @map("registration_id") @db.Uuid
+  code           String              @db.VarChar(20)
+  name           String              @db.VarChar(120)
+  type           String
+  parentId       String?             @map("parent_id") @db.Uuid
+  posting        Boolean
+  active         Boolean             @default(true)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  company        Company             @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  parent         AccountingAccount?  @relation("AccountTree", fields: [companyId, registrationId, parentId], references: [companyId, registrationId, id], onDelete: Restrict, onUpdate: Restrict)
+  children       AccountingAccount[] @relation("AccountTree")
+  lines          JournalLine[]
+
+  @@id([companyId, id])
+  @@unique([companyId, registrationId, id])
+  @@unique([companyId, registrationId, code])
+  @@map("accounting_accounts")
+}
+
+model AccountingPeriod {
+  id             String         @db.Uuid
+  companyId      String         @map("company_id") @db.Uuid
+  registrationId String         @map("registration_id") @db.Uuid
+  startDate      DateTime       @map("start_date") @db.Date
+  endDate        DateTime       @map("end_date") @db.Date
+  status         String
+  version        Int            @default(1)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  closedAt       DateTime?      @map("closed_at") @db.Timestamptz(3)
+  company        Company        @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  entries        JournalEntry[]
+
+  @@id([companyId, id])
+  @@unique([companyId, registrationId, id])
+  @@index([companyId, registrationId, startDate])
+  @@map("accounting_periods")
+}
+
+model JournalEntry {
+  id             String           @db.Uuid
+  companyId      String           @map("company_id") @db.Uuid
+  registrationId String           @map("registration_id") @db.Uuid
+  periodId       String           @map("period_id") @db.Uuid
+  operationDate  DateTime         @map("operation_date") @db.Date
+  memo           String           @db.VarChar(200)
+  status         String
+  kind           String
+  reversalOf     String?          @map("reversal_of") @db.Uuid
+  version        Int              @default(1)
+  authorId       String           @map("author_id") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  postedAt       DateTime?        @map("posted_at") @db.Timestamptz(3)
+  company        Company          @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  author         User             @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  period         AccountingPeriod @relation(fields: [companyId, registrationId, periodId], references: [companyId, registrationId, id], onDelete: Restrict, onUpdate: Restrict)
+  original       JournalEntry?    @relation("Reversal", fields: [companyId, reversalOf], references: [companyId, id], onDelete: Restrict, onUpdate: Restrict)
+  reversal       JournalEntry?    @relation("Reversal")
+  lines          JournalLine[]
+
+  @@id([companyId, id])
+  @@unique([companyId, registrationId, id])
+  @@unique([companyId, reversalOf])
+  @@index([companyId, registrationId, periodId, operationDate])
+  @@map("journal_entries")
+}
+
+model JournalLine {
+  companyId      String            @map("company_id") @db.Uuid
+  registrationId String            @map("registration_id") @db.Uuid
+  entryId        String            @map("entry_id") @db.Uuid
+  lineNo         Int               @map("line_no") @db.SmallInt
+  accountId      String            @map("account_id") @db.Uuid
+  side           String
+  amount         Decimal           @db.Decimal(17, 2)
+  company        Company           @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  entry          JournalEntry      @relation(fields: [companyId, registrationId, entryId], references: [companyId, registrationId, id], onDelete: Restrict, onUpdate: Restrict)
+  account        AccountingAccount @relation(fields: [companyId, registrationId, accountId], references: [companyId, registrationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([companyId, entryId, lineNo])
+  @@index([companyId, registrationId, accountId])
+  @@map("journal_lines")
 }
