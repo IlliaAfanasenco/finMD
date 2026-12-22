@@ -53,8 +53,9 @@ export async function journalRequest(
       );
     }
     const create = path.length === 1;
+    const transfer = path.length === 2 && id === 'transfer';
     const change = path.length === 3 && ['confirm', 'cancel', 'reverse'].includes(action);
-    if (request.method !== 'POST' || resource !== 'transactions' || !(create || change))
+    if (request.method !== 'POST' || resource !== 'transactions' || !(create || transfer || change))
       throw new AuthFailure(404, 'denied');
     if (request.headers.get('origin') !== settings.origin) throw new AuthFailure(403, 'denied');
     if (params.size) throw new AuthFailure(400, 'invalid');
@@ -69,8 +70,8 @@ export async function journalRequest(
       await createJournalCommandService(database())(secret, {
         ...body,
         companyId,
-        ...(id ? { id } : {}),
-        action: create ? 'create' : action,
+        ...(id && !transfer ? { id } : {}),
+        action: create ? 'create' : transfer ? 'transfer' : action,
         key: request.headers.get('idempotency-key'),
       }),
       { headers },

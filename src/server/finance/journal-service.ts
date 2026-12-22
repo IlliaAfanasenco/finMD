@@ -20,12 +20,14 @@ export function businessDate(now: Date) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Chisinau' }).format(now);
 }
 
-const permissions: Record<'create' | 'confirm' | 'cancel' | 'reverse', Permission[]> = {
-  create: ['finance.create'],
-  confirm: ['finance.update', 'finance.confirm'],
-  cancel: ['finance.update', 'finance.archive'],
-  reverse: ['finance.update', 'finance.archive', 'finance.create', 'finance.confirm'],
-};
+const permissions: Record<'create' | 'transfer' | 'confirm' | 'cancel' | 'reverse', Permission[]> =
+  {
+    create: ['finance.create'],
+    transfer: ['finance.create', 'finance.confirm'],
+    confirm: ['finance.update', 'finance.confirm'],
+    cancel: ['finance.update', 'finance.archive'],
+    reverse: ['finance.update', 'finance.archive', 'finance.create', 'finance.confirm'],
+  };
 
 // PostgreSQL rejects NUL and lone surrogates, so they are refused as input errors.
 function unsafeText(value: unknown): boolean {
@@ -184,13 +186,26 @@ export function createJournalCommandService(db: Database, clock = () => new Date
           direction: data.type,
           now,
         });
+      } else if (cmd.action === 'transfer') {
+        const { data } = cmd;
+        inRegistration(data.date);
+        // A fixed order keeps two opposite transfers from locking each other.
+        for (const accountId of [data.fromAccountId, data.toAccountId].sort())
+          await openAccount(accountId, data.date);
+        await enough(data.fromAccountId, data.amount);
+        result = await repo.createTransfer({ data, authorId: actorId, currency, now });
       } else {
         const transactionId = await repo.lock(cmd.id);
         const current = transactionId ? await repo.entry(cmd.id) : undefined;
         if (!transactionId || !current) throw new FinanceFailure(404, 'denied');
         if (current.version !== cmd.expectedVersion) throw new FinanceFailure(409, 'conflict');
         if (cmd.action === 'reverse') {
-          if (current.status !== 'posted' || current.isReversal || current.reversed)
+          if (
+            current.type === 'transfer' ||
+            current.status !== 'posted' ||
+            current.isReversal ||
+            current.reversed
+          )
             throw new FinanceFailure(422, 'locked');
           inRegistration(cmd.data.date);
           if (cmd.data.date < current.date) throw new FinanceFailure(422, 'opening');
