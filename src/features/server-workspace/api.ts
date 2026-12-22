@@ -68,3 +68,16 @@ export function useLoad<T>(url: string | undefined, onExpired: () => void) {
   const current = state.url === url ? state : {};
   return { data: current.data, error: current.error, reload };
 }
+
+// A file goes as the raw request body; its name and the idempotency key travel in headers.
+export async function sendFile<T>(url: string, file: File, key: string) {
+  return call<T>(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/octet-stream',
+      'X-File-Name': encodeURIComponent(file.name),
+      'Idempotency-Key': key,
+    },
+    body: file,
+  });
+}

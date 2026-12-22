@@ -2357,6 +2357,30 @@
       "keep": "Keep",
       "cancelLocked": "Cannot cancel: the invoice has a payment. Cancel the payment entry first.",
       "overdue": "overdue by {days, plural, one {# day} other {# days}}"
+    },
+    "documents": {
+      "upload": "Upload a receipt or document",
+      "pick": "Choose a PDF, JPG, PNG or WebP file up to 5 MB.",
+      "tooBig": "The file is larger than 5 MB.",
+      "wrongType": "Only PDF, JPG, PNG and WebP files are accepted.",
+      "empty": "No documents yet",
+      "emptyHint": "Upload a photo of a receipt or a PDF and it will be kept with the company.",
+      "uploading": "Uploading…",
+      "uploaded": "File saved.",
+      "link": "Linked operation",
+      "noLink": "Not linked to an operation",
+      "linkTo": "Link to an operation",
+      "linkChoose": "Choose an operation",
+      "linkSave": "Link",
+      "download": "Download",
+      "archive": "Remove from the list",
+      "archiveHint": "The file stays in the company archive but disappears from the list.",
+      "archivedTitle": "Removed documents",
+      "added": "Added",
+      "size": "Size",
+      "kb": "{count} KB",
+      "mb": "{count} MB",
+      "invoice": "Invoice"
     }
   },
   "AccountShell": {

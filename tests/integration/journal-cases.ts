@@ -15,6 +15,11 @@ import {
   createInvoiceQueryService,
 } from '@/server/finance/invoice-service';
 import type { InvoiceList } from '@/server/finance/invoice-contracts';
+import {
+  createDocumentCommandService,
+  createDocumentQueryService,
+} from '@/server/finance/document-service';
+import type { DocumentCard, DocumentFile } from '@/server/finance/document-contracts';
 import { accessFixture } from './access-fixture';
 
 const now = () => new Date('2026-12-20T10:00:00Z');
@@ -24,6 +29,8 @@ export function journalCases(db: PrismaClient) {
   const write = createJournalCommandService(db, now);
   const query = createJournalQueryService(db, randomUUID(), now);
   const invoices = createInvoiceCommandService(db, now);
+  const documents = createDocumentCommandService(db, now);
+  const documentList = createDocumentQueryService(db);
   const invoiceList = createInvoiceQueryService(db, now) as (
     secret: string,
     input: object,
@@ -294,6 +301,80 @@ export function journalCases(db: PrismaClient) {
       await expect(invoice({ number: 'INV-2026-0001' })).rejects.toMatchObject({
         code: 'duplicate',
       });
+    });
+
+    it('stores receipts by their real type, links them and keeps them per registration', async () => {
+      const t = await setup();
+      const pdf = Buffer.from('%PDF-1.4\nreceipt');
+      const upload = (content: Buffer, extra: object = {}, key = randomUUID()) =>
+        documents(
+          t.secret,
+          { ...t.pmr, action: 'upload', key, name: 'Receipt: 1/2.pdf', ...extra },
+          content,
+        );
+      const created = await t.create(t.pmr, t.entry());
+      const key = randomUUID();
+      const first = await upload(pdf, { entryId: created.id }, key);
+      expect(await upload(pdf, { entryId: created.id }, key)).toMatchObject({ id: first.id });
+      await expect(upload(Buffer.from('MZ not a receipt'))).rejects.toMatchObject({ status: 400 });
+      await expect(upload(Buffer.alloc(0))).rejects.toMatchObject({ status: 400 });
+      await expect(
+        upload(Buffer.concat([pdf, Buffer.alloc(5 * 1024 * 1024)])),
+      ).rejects.toMatchObject({
+        status: 400,
+      });
+      await expect(upload(pdf, { entryId: randomUUID() })).rejects.toMatchObject({ status: 404 });
+      const loose = await upload(pdf);
+      const list = (await documentList(t.secret, { ...t.pmr, view: 'list' })) as {
+        items: DocumentCard[];
+      };
+      expect(list.items).toHaveLength(2);
+      expect(list.items.find((row) => row.id === first.id)).toMatchObject({
+        name: 'Receipt: 1_2.pdf',
+        mime: 'application/pdf',
+        size: pdf.length,
+        entryId: created.id,
+      });
+      const only = (await documentList(t.secret, {
+        ...t.pmr,
+        view: 'list',
+        entryId: created.id,
+      })) as { items: DocumentCard[] };
+      expect(only.items.map((row) => row.id)).toEqual([first.id]);
+      await documents(t.secret, {
+        ...t.pmr,
+        action: 'link',
+        id: loose.id,
+        expectedVersion: 1,
+        entryId: created.id,
+        key: randomUUID(),
+      });
+      const file = (await documentList(t.secret, {
+        ...t.pmr,
+        view: 'file',
+        id: first.id,
+      })) as DocumentFile;
+      expect(Buffer.from(file.content).equals(pdf)).toBe(true);
+      await expect(
+        documentList(t.secret, { ...t.md, view: 'file', id: first.id }),
+      ).rejects.toMatchObject({ status: 404 });
+      const archived = await documents(t.secret, {
+        ...t.pmr,
+        action: 'archive',
+        id: first.id,
+        expectedVersion: 1,
+        key: randomUUID(),
+      });
+      expect(archived.version).toBe(2);
+      await expect(
+        documents(t.secret, {
+          ...t.pmr,
+          action: 'archive',
+          id: first.id,
+          expectedVersion: 2,
+          key: randomUUID(),
+        }),
+      ).rejects.toMatchObject({ code: 'locked' });
     });
 
     it('never lets a posted outgoing amount make an account balance negative', async () => {
