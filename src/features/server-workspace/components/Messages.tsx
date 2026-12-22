@@ -15,6 +15,7 @@ const known = [
   'future',
   'insufficient',
   'overpaid',
+  'period',
   'invalid',
   'limited',
   'network',

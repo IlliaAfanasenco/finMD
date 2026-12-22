@@ -2262,7 +2262,8 @@
       "network": "Nu există legătură cu serverul. Nimic nu este substituit, încercați din nou.",
       "unavailable": "Serverul nu este disponibil. Reveniți mai târziu.",
       "email": "Verificați adresa de e-mail.",
-      "overpaid": "Suma depășește ce a rămas de plătit pe această factură."
+      "overpaid": "Suma depășește ce a rămas de plătit pe această factură.",
+      "period": "Nu există o perioadă pentru această dată. Creați mai întâi una."
     },
     "none": "Nespecificat",
     "more": "Afișează mai multe",
@@ -2410,5 +2411,110 @@
     "settings": "Numele, limba, modul și parola contului real.",
     "openSettings": "Deschide setările contului",
     "companies": "Companiile dumneavoastră de pe server"
+  },
+  "ServerAccounting": {
+    "title": "Contabilitate",
+    "hint": "Datele sunt păstrate pe server și sunt vizibile tuturor celor cu acces la evidență.",
+    "noCompany": "Nu există companii disponibile.",
+    "noRegistration": "Compania nu are înregistrare.",
+    "noAccess": "Nu aveți acces la evidența acestei înregistrări.",
+    "company": "Compania",
+    "registration": "Înregistrarea",
+    "sections": "Secțiunile contabilității",
+    "required": "Completați câmpul",
+    "currency": {
+      "PRB": "rub. PMR",
+      "MDL": "lei"
+    },
+    "tabs": {
+      "chart": "Planul de conturi",
+      "periods": "Perioade",
+      "journal": "Jurnal",
+      "trial-balance": "Balanța de verificare",
+      "ledger": "Cartea mare"
+    },
+    "types": {
+      "asset": "Activ",
+      "liability": "Datorie",
+      "equity": "Capital",
+      "revenue": "Venit",
+      "expense": "Cheltuială"
+    },
+    "chart": {
+      "add": "Adaugă cont",
+      "code": "Cod",
+      "name": "Denumire",
+      "type": "Tip",
+      "status": "Stare",
+      "actions": "Acțiuni",
+      "group": "grup",
+      "active": "Activ",
+      "inactive": "Dezactivat",
+      "activate": "Activează",
+      "deactivate": "Dezactivează",
+      "parent": "Aparține grupului",
+      "noParent": "Fără grup",
+      "postingHint": "Cont pentru înregistrări (nu grup)",
+      "save": "Salvează contul",
+      "empty": "Planul de conturi este gol",
+      "emptyHint": "Adăugați conturile folosite de contabilul dvs."
+    },
+    "periods": {
+      "add": "Adaugă perioadă",
+      "start": "Început",
+      "end": "Sfârșit",
+      "status": "Stare",
+      "open": "Deschisă",
+      "closed": "Închisă",
+      "close": "Închide",
+      "reopen": "Redeschide",
+      "invalid": "Indicați perioada: sfârșitul nu este înaintea începutului.",
+      "empty": "Nu există perioade încă",
+      "emptyHint": "Creați o perioadă pentru a ține jurnalul.",
+      "closeHint": "O perioadă poate fi închisă când nu are ciorne. În perioada închisă nu se poate înregistra nimic."
+    },
+    "journal": {
+      "period": "Perioada",
+      "add": "Înregistrare nouă",
+      "date": "Data",
+      "memo": "Conținut",
+      "lines": "Rânduri",
+      "account": "Cont",
+      "chooseAccount": "Alegeți contul",
+      "side": "Partea",
+      "debit": "Debit",
+      "credit": "Credit",
+      "amount": "Suma",
+      "addLine": "Adaugă rând",
+      "removeLine": "Elimină",
+      "balanced": "Debitul este egal cu creditul",
+      "difference": "Diferență până la echilibru: {amount}",
+      "fix": "Completați toate câmpurile și echilibrați debitul cu creditul.",
+      "postNow": "Înregistrează imediat",
+      "save": "Salvează",
+      "post": "Înregistrează",
+      "discard": "Anulează ciorna",
+      "reverse": "Stornează",
+      "reverseMemo": "Storno: {memo}",
+      "reversal": "Storno",
+      "status": {
+        "draft": "Ciornă",
+        "posted": "Înregistrată",
+        "void": "Anulată"
+      },
+      "empty": "Nu există înregistrări în perioadă",
+      "emptyHint": "Adăugați prima înregistrare.",
+      "noPeriod": "Nu există perioadă",
+      "noPeriodHint": "Creați mai întâi o perioadă în fila Perioade."
+    },
+    "reports": {
+      "empty": "Nu există înregistrări în perioadă",
+      "emptyHint": "Înregistrați operațiunile și raportul se va completa.",
+      "total": "Total",
+      "unbalanced": "Nu se echilibrează",
+      "balance": "Sold",
+      "opening": "Sold inițial",
+      "closing": "Sold final"
+    }
   }
 }

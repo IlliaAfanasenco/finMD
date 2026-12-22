@@ -118,7 +118,8 @@ export class FinanceFailure extends Error {
       | 'locked'
       | 'future'
       | 'insufficient'
-      | 'overpaid',
+      | 'overpaid'
+      | 'period',
   ) {
     super(code);
   }

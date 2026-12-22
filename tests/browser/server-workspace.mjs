@@ -320,7 +320,52 @@ try {
     for (const text of ['Оплата за услуги', 'Тестовая компания'])
       assert.ok(!(await main(page)).includes(figures(text)), text);
     await shot(page, 'pro-demo');
-    await openLite(page);
+
+    stage = 'pro bookkeeping on the server';
+    const pro = ru.ServerAccounting;
+    const tab = (name) => page.getByRole('button', { name, exact: true }).click();
+    await page.goto(base + '/ru/accounting/chart');
+    await page.getByRole('heading', { name: pro.title, level: 1 }).waitFor();
+    for (const [code, name, type] of [
+      ['1100', 'Касса', 'asset'],
+      ['6100', 'Выручка', 'revenue'],
+    ]) {
+      await page.getByRole('button', { name: pro.chart.add, exact: true }).click();
+      await page.getByLabel(pro.chart.code, { exact: true }).fill(code);
+      await page.getByLabel(pro.chart.name, { exact: true }).fill(name);
+      await page.getByLabel(pro.chart.type, { exact: true }).selectOption(type);
+      await page.getByRole('button', { name: pro.chart.save, exact: true }).click();
+      await shows(page, name);
+    }
+    await accessible(page, 'chart of accounts');
+    await tab(pro.tabs.periods);
+    await page.getByLabel(pro.periods.start, { exact: true }).fill('2026-01-01');
+    await page.getByLabel(pro.periods.end, { exact: true }).fill('2026-12-31');
+    await page.getByRole('button', { name: pro.periods.add, exact: true }).click();
+    await shows(page, pro.periods.open);
+    await tab(pro.tabs.journal);
+    await page.getByRole('button', { name: pro.journal.add, exact: true }).click();
+    await page.getByLabel(pro.journal.memo, { exact: true }).fill('Продажа за наличные');
+    const accountsBox = page.getByLabel(pro.journal.account, { exact: true });
+    await accountsBox.nth(0).selectOption({ label: '1100 Касса' });
+    await accountsBox.nth(1).selectOption({ label: '6100 Выручка' });
+    const amounts = page.getByLabel(pro.journal.amount, { exact: true });
+    await amounts.nth(0).fill('100,50');
+    await amounts.nth(1).fill('100,50');
+    await page.getByLabel(pro.journal.postNow, { exact: true }).check();
+    await page.getByRole('button', { name: pro.journal.save, exact: true }).click();
+    await shows(page, pro.journal.status.posted);
+    await accessible(page, 'journal');
+    await tab(pro.tabs['trial-balance']);
+    await shows(page, '100,50');
+    await shows(page, pro.journal.balanced);
+    await accessible(page, 'trial balance');
+    await shot(page, 'pro-bookkeeping');
+    await page.goto(base + '/ru/dashboard');
+    await page.getByRole('button', { name: ru.AccountShell.openLite }).click();
+    await page.getByRole('navigation', { name: t.navigation }).first().waitFor();
+    // A reload forgets the chosen registration, so the PMR books are chosen again.
+    await registrationBar.getByRole('button', { name: /PRB/ }).click();
 
     stage = 'documents, invoices and deadlines';
     for (const [name, text] of [
